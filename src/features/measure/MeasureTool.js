@@ -196,6 +196,24 @@ export class MeasureTool {
             (type === 'polygon' && this.activeMode === 'area')) {
 
             e._handledByTool = 'measure';
+
+            // Guard against a double-fired draw:created (e.g. a tap that both
+            // finishes the shape and re-triggers Finish): never record the same
+            // layer twice, or an identical line/area within 1.5 s, so a single
+            // measurement draws a single line.
+            const sig = JSON.stringify(this._extractLatLngs(layer).map((p) => [
+                Math.round(p.lat * 1e6), Math.round(p.lng * 1e6)
+            ]));
+            const now = Date.now();
+            const last = this._lastCreated;
+            if (this.layerGroup.hasLayer(layer) ||
+                (last && last.type === type && last.sig === sig && now - last.at < 1500)) {
+                this.deactivate();
+                document.dispatchEvent(new CustomEvent(EVENTS.TOOL_DEACTIVATED, { detail: { tool: 'measure' } }));
+                return;
+            }
+            this._lastCreated = { type, sig, at: now };
+
             this.layerGroup.addLayer(layer);
 
             const id = Date.now() + Math.random().toString(36).substring(2, 11);

@@ -41,6 +41,7 @@
       "wrongBodyPrefix": "Switch Body Selector (top-left) to",
       "offTargetPrefix": "Signal weak: reticle center is",
       "offTargetSuffix": "from target. Pan closer and scan again!",
+      "offTargetPlain": "Not there yet — the target is about {km} km {dir}. Move the map that way, then scan again!",
       "completedBadge": "COMPLETE"
     },
     "fr": {
@@ -78,6 +79,7 @@
       "wrongBodyPrefix": "Changez le sélecteur d'astre (en haut à gauche) sur",
       "offTargetPrefix": "Signal faible : le réticule est à",
       "offTargetSuffix": "de la cible. Rapprochez-vous et rescannez !",
+      "offTargetPlain": "Pas encore — la cible est à environ {km} km {dir}. Déplacez la carte dans cette direction, puis scannez à nouveau !",
       "completedBadge": "VALIDÉ"
     }
   },
@@ -299,11 +301,11 @@
           "correctClass": "forest",
           "maxPoints": 12,
           "en": {
-            "prompt": "Fly to 33.425°N, 5.155°W in the Middle Atlas uplands. Zoom to 10 m resolution and classify the dark, rough-textured chlorophyll-rich cover:",
+            "prompt": "Fly to 33.425°N, 5.155°W in the Middle Atlas uplands. Zoom to 10 m resolution and classify the dark, rough-textured chlorophyll-rich (full of the green pigment plants use to catch sunlight) cover:",
             "reveal": "Ifrane / Azrou Atlas Cedar Forest! Healthy tree canopy strongly absorbs visible red light for photosynthesis and appears deep dark green with coarse shadow texture."
           },
           "fr": {
-            "prompt": "Volez vers 33,425°N, 5,155°O dans le Moyen Atlas. Zoomez à 10 m et classifiez cette couverture sombre et texturée riche en chlorophylle :",
+            "prompt": "Volez vers 33,425°N, 5,155°O dans le Moyen Atlas. Zoomez à 10 m et classifiez cette couverture sombre et texturée riche en chlorophylle (le pigment vert qui permet aux plantes de capter la lumière) :",
             "reveal": "Cédraie d'Ifrane / Azrou ! La canopée forestière absorbe fortement la lumière rouge pour la photosynthèse et apparaît vert foncé avec une texture rugueuse."
           }
         },
@@ -316,7 +318,7 @@
           "correctClass": "urban",
           "maxPoints": 12,
           "en": {
-            "prompt": "Fly to 32.223°N, 7.953°W in Morocco's Rehamna Province! Inspect the high-albedo geometric street grids, campus boulevards, and infrastructure:",
+            "prompt": "Fly to 32.223°N, 7.953°W in Morocco's Rehamna Province! Inspect the high-albedo (bright, sunlight-reflecting) geometric street grids, campus boulevards, and infrastructure:",
             "reveal": "Ben Guerir & UM6P Urban Corridor! Concrete, asphalt, rooftops, and rectilinear road networks create unmistakable geometric patterns and bright reflectance."
           },
           "fr": {
@@ -396,15 +398,15 @@
           "hintCost": 4,
           "en": {
             "title": "Target 2A: Solar System's Tallest Volcano (30 pts)",
-            "clue": "Switch Body Selector to Mars and enable 'MOLA Colorized Elevation' in Layer Manager! Find the colossal white/red ~600 km shield volcano northwest of the 3 aligned Tharsis volcanoes.",
-            "hint1": "Look in Mars's western hemisphere around 18°N, 134°W (226°E), northwest of the three diagonal Tharsis Montes.",
-            "hint2": "Center your scanner reticle at 18.65°N, 133.8°W (226.2°E) over Olympus Mons's summit caldera."
+            "clue": "Switch Body Selector to Mars and enable 'MOLA Colorized Elevation' in Layer Manager! Find the colossal white/red ~600 km shield volcano (a huge, gently sloping volcano built up by runny lava flows) northwest of the 3 aligned Tharsis volcanoes.",
+            "hint1": "Look in Mars's western hemisphere (the west half of the planet), a little north of the equator — around 18°N, 134°W (226°E), northwest of the three diagonal Tharsis Montes (a row of three giant volcanoes).",
+            "hint2": "Center your scanner reticle at 18.65°N, 133.8°W (226.2°E) over Olympus Mons's summit caldera (the giant collapsed crater on its top)."
           },
           "fr": {
             "title": "Cible 2A : Le Plus Haut Volcan du Système Solaire (30 pts)",
-            "clue": "Passez sur Mars et activez « MOLA Colorized Elevation » dans Layer Manager ! Repérez l'immense volcan bouclier d'environ 600 km au nord-ouest des 3 volcans alignés de Tharsis.",
-            "hint1": "Cherchez dans l'hémisphère ouest de Mars vers 18°N, 134°O (226°E), au nord-ouest des trois volcans de Tharsis.",
-            "hint2": "Centrez le réticule sur 18,65°N, 133,8°O (226,2°E) au sommet d'Olympus Mons."
+            "clue": "Passez sur Mars et activez « MOLA Colorized Elevation » dans Layer Manager ! Repérez l'immense volcan bouclier (un volcan géant aux pentes douces, construit par des coulées de lave fluide) d'environ 600 km au nord-ouest des 3 volcans alignés de Tharsis.",
+            "hint1": "Cherchez dans l'hémisphère ouest de Mars (la moitié ouest de la planète), un peu au nord de l'équateur — vers 18°N, 134°O (226°E), au nord-ouest des trois volcans de Tharsis (une rangée de trois volcans géants).",
+            "hint2": "Centrez le réticule sur 18,65°N, 133,8°O (226,2°E) au sommet d'Olympus Mons (sa caldeira, le grand cratère effondré du sommet)."
           }
         },
         {
@@ -417,15 +419,15 @@
           "hintCost": 4,
           "en": {
             "title": "Target 2B: The 4,000 km Tectonic Canyon (30 pts)",
-            "clue": "Follow the Tharsis volcanic rise east just south of the equator to scan the deep blue/green 4,000 km canyon system that cracked Mars's crust 7 km deep.",
-            "hint1": "Look around 14°S between 90°W and 50°W (270°E to 310°E), east of the Tharsis volcanoes.",
-            "hint2": "Center the central Melas/Coprates trough near 13.9°S, 59.2°W (300.8°E)."
+            "clue": "Follow the Tharsis volcanic rise (a giant bulge in the crust covered with volcanoes) east just south of the equator to scan the deep blue/green 4,000 km canyon system that cracked Mars's crust 7 km deep.",
+            "hint1": "Look just south of the equator in Mars's western hemisphere — around 14°S, between 90°W and 50°W (270°E to 310°E), east of the Tharsis volcanoes.",
+            "hint2": "Center the central Melas/Coprates trough (the deep middle section of the canyon) near 13.9°S, 59.2°W (300.8°E)."
           },
           "fr": {
             "title": "Cible 2B : Le Canyon Tectonique de 4 000 km (30 pts)",
-            "clue": "Suivez le bombement de Tharsis vers l'est juste au sud de l'équateur et scannez le gigantesque réseau de canyons profond de 7 km.",
-            "hint1": "Cherchez vers 14°S entre 90°O et 50°O (270°E à 310°E), à l'est de Tharsis.",
-            "hint2": "Centrez la fosse centrale vers 13,9°S, 59,2°O (300,8°E)."
+            "clue": "Suivez le bombement de Tharsis (un gigantesque renflement de la croûte couvert de volcans) vers l'est juste au sud de l'équateur et scannez le gigantesque réseau de canyons profond de 7 km.",
+            "hint1": "Cherchez juste au sud de l'équateur, dans l'hémisphère ouest de Mars — vers 14°S entre 90°O et 50°O (270°E à 310°E), à l'est de Tharsis.",
+            "hint2": "Centrez la fosse centrale (la partie profonde au milieu du canyon) vers 13,9°S, 59,2°O (300,8°E)."
           }
         }
       ],
@@ -597,14 +599,14 @@
         "hintCost": 5,
         "en": {
           "title": "Step 5A: Scan Conamara Chaos on Europa (70 pts)",
-          "clue": "Switch Body Selector to Europa (Jupiter System)! Just north of the equator in the eastern hemisphere (~8.9°N, 86.2°E), right beneath the giant dark X-shaped intersection of two tectonic lineaments, center your reticle on the disrupted ice-raft chaos terrain!",
-          "hint1": "Switch Body Selector to Europa (under Jupiter System). Pan just north of the equator around +9°N, +86°E.",
+          "clue": "Switch Body Selector to Europa (Jupiter System)! Just north of the equator in the eastern hemisphere (~8.9°N, 86.2°E), right beneath the giant dark X-shaped intersection of two tectonic lineaments (long cracks in Europa's ice shell), center your reticle on the disrupted ice-raft chaos terrain (jumbled blocks of ice that broke apart and froze again)!",
+          "hint1": "Switch Body Selector to Europa (under Jupiter System). Move the map to just north of the equator (Europa's middle line), in the eastern hemisphere — around +9°N, +86°E.",
           "hint2": "Center your scanner at 8.85°N, 86.15°E right below the giant dark X crossing!"
         },
         "fr": {
           "title": "Étape 5A : Scanner Conamara Chaos sur Europe (70 pts)",
-          "clue": "Passez le sélecteur d'astre sur Europa (Jupiter System) ! Juste au nord de l'équateur vers 8,9°N, 86,2°E, juste sous le grand X sombre formé par deux fractures géantes, centrez le terrain chaotique de radeaux de glace !",
-          "hint1": "Sélectionnez Europa (section Jupiter System) et cherchez juste au nord de l'équateur vers +9°N, +86°E.",
+          "clue": "Passez le sélecteur d'astre sur Europa (Jupiter System) ! Juste au nord de l'équateur vers 8,9°N, 86,2°E, juste sous le grand X sombre formé par deux fractures géantes, centrez le terrain chaotique de radeaux de glace (des blocs de glace brisés puis regelés) !",
+          "hint1": "Sélectionnez Europa (section Jupiter System) et déplacez la carte juste au nord de l'équateur (la ligne du milieu d'Europe), dans l'hémisphère est — vers +9°N, +86°E.",
           "hint2": "Centrez le réticule sur 8,85°N, 86,15°E juste sous la grande croix sombre en X !"
         }
       },
