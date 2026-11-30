@@ -237,7 +237,7 @@ export class SpaceCampCopilot {
       if (lang === 'fr') {
         return `Capteur centré à (${latStr}, ${lonStr}) sur ${body.toUpperCase()} (${layers}). Activez « MOLA Colorized Elevation » dans Layer Manager : les édifices volcaniques géants ressortent en rouge/blanc (+21 km) à l'ouest de Tharsis, tandis que le grand rift tectonique s'ouvre en bleu/violet (-7 km) à l'est. Tracez ensuite un profil dans Tools -> Profiles !`;
       }
-      return `Scanner at (${latStr}, ${lonStr}) on ${body.toUpperCase()} (${layers}). Turn on 'MOLA Colorized Elevation' in Layer Manager: giant shield volcanoes glow white/red (+21 km) in western Tharsis, while Mars's deepest tectonic rift canyon drops into blue/purple (-7 km) further east. Then slice a cross-section in Tools -> Profiles!`;
+      return `Scanner at (${latStr}, ${lonStr}) on ${body.toUpperCase()} (${layers}). Turn on 'MOLA Colorized Elevation' in Layer Manager: giant shield volcanoes (wide, gently sloping volcanoes built by runny lava) glow white/red (+21 km) in western Tharsis, while Mars's deepest tectonic rift canyon drops into blue/purple (-7 km) further east. Then slice a cross-section in Tools -> Profiles!`;
     }
 
     if (rNum === 3) {

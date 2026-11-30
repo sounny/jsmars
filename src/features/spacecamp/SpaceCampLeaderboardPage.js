@@ -56,6 +56,7 @@ const COPY = {
     analystsCount: 'Active Operators',
     feedHeader: 'LIVE MISSION TELEMETRY FEED',
     feedEmpty: 'Awaiting telemetry packets from Space Data Analysts...',
+    boardLoading: 'Loading the live leaderboard…',
     boardEmpty: 'No scores logged for this filter yet. Open Mission Console and claim a callsign to take #1.',
     podiumHeader: 'WINNER’S CIRCLE · TOP SPACE DATA ANALYSTS',
     awardsHeader: 'SPECIALIST MISSION COMMENDATIONS',
@@ -83,6 +84,7 @@ const COPY = {
     analystsCount: 'Opérateurs Actifs',
     feedHeader: 'FLUX DE TÉLÉMÉTRIE EN DIRECT',
     feedEmpty: 'En attente des premières mesures des analystes spatiaux...',
+    boardLoading: 'Chargement du classement en direct…',
     boardEmpty: 'Aucun score enregistré pour ce filtre. Ouvrez la Console Mission pour prendre la 1re place.',
     podiumHeader: 'PODIUM DES LAURÉATS · MISSION JSMARS',
     awardsHeader: 'PRIX SPÉCIAUX PAR MISSION',
@@ -102,6 +104,9 @@ export class SpaceCampLeaderboardPage {
     this.filterMode = 'all'; // 'all' | 'today'
     this.rows = [];
     this.feed = [];
+    // False until the first leaderboard snapshot arrives, so the board shows
+    // "Loading…" instead of flashing the empty-board message.
+    this.boardLoaded = false;
     this.firebase = new SpaceCampFirebase();
 
     // Workshop countdown timer: defaults to 25:00 (5 trails × 5m) with 5m & 60m presets
@@ -119,6 +124,7 @@ export class SpaceCampLeaderboardPage {
     this.render();
     this.firebase.subscribeLeaderboard((rows) => {
       this.rows = rows;
+      this.boardLoaded = true;
       this.render();
     });
     this.firebase.subscribeFeed((events) => {
@@ -251,8 +257,8 @@ export class SpaceCampLeaderboardPage {
         }
         return h('div', { class: `sc-podium-card ${m.cls}`, style: 'padding: 22px 18px; gap: 10px;' },
           h('div', { class: 'sc-kicker', style: 'font-size:11px;', text: m.badge }),
-          h('div', { style: 'font-family: var(--sc-mono); font-size: 24px; font-weight: 700; color: #f8fafc;', text: `@${p.handle}` }),
-          h('div', { style: 'font-family: var(--sc-mono); font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; color: var(--sc-emerald-bright);', text: `${p.score} / 600 PTS` }),
+          h('div', { class: 'sc-lb-handle', style: 'font-family: var(--sc-mono); font-size: clamp(17px, 5.6vw, 24px); font-weight: 700; color: #f8fafc;', text: `@${p.handle}` }),
+          h('div', { style: 'font-family: var(--sc-mono); font-variant-numeric: tabular-nums; font-size: clamp(20px, 6.4vw, 28px); font-weight: 700; color: var(--sc-emerald-bright);', text: `${p.score} / 600 PTS` }),
           h('div', { style: 'font-family: var(--sc-mono); font-size: 11.5px; color: var(--sc-subtle-light);', text: this.lang === 'fr' ? `${p.completedRounds || 0} / 5 Parcours Validés` : `${p.completedRounds || 0} / 5 Trails Verified` }),
           this._renderRoundBars(p.roundScores || {})
         );
@@ -304,8 +310,8 @@ export class SpaceCampLeaderboardPage {
         ? rows.map((r, idx) =>
             h('div', { class: `sc-lb-row ${r.playerId === this.identity.playerId ? 'is-self' : ''}`, style: 'padding: 10px 14px;' },
               h('strong', { style: 'font-family: var(--sc-mono); font-variant-numeric: tabular-nums; color:var(--sc-subtle-light); font-size:15px;', text: `#${String(idx + 1).padStart(2, '0')}` }),
-              h('div', {},
-                h('div', { style: 'font-weight:700; color:#f8fafc; font-family: var(--sc-mono); font-size:15px;', text: `@${r.handle}` }),
+              h('div', { style: 'min-width:0;' },
+                h('div', { class: 'sc-lb-handle', style: 'font-weight:700; color:#f8fafc; font-family: var(--sc-mono); font-size:15px;', text: `@${r.handle}` }),
                 h('div', { style: 'font-family: var(--sc-mono); font-size:10.5px; color:var(--sc-subtle);', text: this.lang === 'fr' ? `M${r.currentRound || 1}/5 · ${r.completedRounds || 0} validés` : `T${r.currentRound || 1}/5 · ${r.completedRounds || 0} verified` })
               ),
               h('span', { class: 'sc-body-tag', style: 'font-family: var(--sc-mono); font-size:11px; font-weight:700; color:var(--sc-cyan); text-transform:uppercase;', text: r.currentBody || 'earth' }),
@@ -313,7 +319,7 @@ export class SpaceCampLeaderboardPage {
               h('strong', { style: 'font-family: var(--sc-mono); font-variant-numeric: tabular-nums; color:var(--sc-emerald-bright); font-size:16px; text-align:right;', text: `${r.score} PTS` })
             )
           )
-        : [h('div', { class: 'sc-feedback', style: 'font-size:13.5px; padding:16px;', text: this.t('boardEmpty') })])
+        : [h('div', { class: 'sc-feedback', style: 'font-size:13.5px; padding:16px;', role: 'status', 'aria-live': 'polite', text: this.boardLoaded ? this.t('boardEmpty') : this.t('boardLoading') })])
     );
 
     const feedPanel = h('aside', {
@@ -325,8 +331,8 @@ export class SpaceCampLeaderboardPage {
             h('div', {
               style: 'padding: 7px 10px; border-radius: 4px; background: var(--sc-bg-recessed); border: 1px solid var(--sc-border-subtle); font-size: 12px;'
             },
-              h('div', { style: 'display:flex; justify-content:space-between; font-family: var(--sc-mono); font-weight:700;' },
-                h('span', { style: 'color:var(--sc-cyan);', text: `@${ev.handle}` }),
+              h('div', { style: 'display:flex; justify-content:space-between; gap:8px; font-family: var(--sc-mono); font-weight:700;' },
+                h('span', { class: 'sc-lb-handle', style: 'color:var(--sc-cyan); min-width:0;', text: `@${ev.handle}` }),
                 h('span', { style: 'color:var(--sc-emerald-bright);', text: `+${ev.points} PTS` })
               ),
               h('div', { style: 'color:var(--sc-muted); margin-top:2px; font-size:11.5px;', text: `R${ev.roundNum || 1} · ${this.lang === 'fr' ? (ev.labelFr || ev.labelEn) : (ev.labelEn || ev.labelFr)}` })

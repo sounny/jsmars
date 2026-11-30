@@ -1,5 +1,14 @@
 # Change Log
 
+## [Unreleased]
+
+### Fixed
+- **Space Camp phone layout (kid playthrough, Nov 25 2026)** (`spacecamp.css`, `spacecamp/leaderboard/index.html`, `SpaceCampLeaderboardPage.js`, `SpaceCampOverlay.js`): on `<= 768px` the mission panel, its collapse tab and the active-tool coach now sit above the 64px "JSMARS Menu & Tools" peek strip (previously 34px of the panel and the coach's Finish button were underneath it); long 20-character callsigns wrap so the projector leaderboard fits 360–414px; both leaderboards show "Loading…" until the first snapshot instead of flashing "No scores logged".
+- **Map-drawing tools keep the menu off the map on small screens** (`app-init.js`): launching Measurement, Profiles, Investigate or Crater Counting from Space Camp or `Ctrl+K` at `<= 900px` no longer opens the sidebar over the map (a child's first tap used to land on Layer Manager); an open sidebar/sheet is folded away instead. `MeasureTool` also ignores a double-fired `draw:created` for the same geometry so one measurement draws one line.
+- **Kid-friendly Space Camp copy (EN/FR)** (`spacecamp-missions.json`, `SpaceCampOverlay.js`, `SpaceCampCopilot.js`): plain-language glosses next to *shield volcano*, *high-albedo*, *chlorophyll*, *caldera*, *trough*, *lineaments* and *chaos terrain*, hemisphere hints explained, and the off-target scan message rewritten ("Not there yet — the target is about 7,700 km to the north-west (NW). Move the map that way, then scan again!").
+- **Hint-cost display matches scoring** (`SpaceCampOverlay.js`): each hint level costs `hintCost` once (`points − hintsUsed × hintCost`), so Hint 2 now reads "−8p total" (or "−4p" after Hint 1) instead of implying −4 then −8 more, and a solved target shows the math (e.g. "30 pts − 2 hints × 4 = 22 pts").
+- **Status-bar load pill no longer cut off at 361–414px** (`style.css`): icon-only on screen there, label kept for screen readers.
+
 ## [0.13.0] - 2026-11-11
 
 ### Added
