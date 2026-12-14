@@ -56,6 +56,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 2. Resize the ghost circle cursor using the mouse scroll wheel, and click to digitize craters.
 3. The integrated **CSFD Chart** plots cumulative size-frequency distribution ($N(>D)/\text{km}^2$) against Hartmann & Neukum isochron models ($10\text{ Ma} - 4.3\text{ Ga}$).
 4. The system calculates model surface age and geological epoch (Amazonian / Hesperian / Noachian).
+5. **Craterstats .diam:** open **Craterstats .diam**, enter the header title and the counting area in square kilometers, then download the **2014 format** (`diameter lon lat`) or the **old format** (one diameter per line). These files match the desktop JMARS Craterstats export. The counting area is the value you type. It is not measured from the map.
 
 ### Educational Mineral-Index Visualizer
 1. Open the **Mineral Index Visualizer** section under Tools.
