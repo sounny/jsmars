@@ -56,6 +56,7 @@ import { ContourLayer } from '../src/features/contour/ContourLayer.js';
 import { CustomMapManager } from '../src/features/custom-map/CustomMapManager.js';
 import { LandingSitesLayer } from '../src/features/landing/LandingSitesLayer.js';
 import { RadialProfileTool } from '../src/features/profile/RadialProfileTool.js';
+import { normalizeProfileLineWidth } from '../src/features/profile/profileLineWidth.js';
 import { EnhancedProfileTool } from '../src/features/profile/EnhancedProfileTool.js';
 import { ProfileChart } from '../src/features/profile/ProfileChart.js';
 import { MeasureTool } from '../src/features/measure/MeasureTool.js';
@@ -19144,6 +19145,65 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Profile line width (desktop 1–10, default 2)', () => {
+    it('snaps widths onto the desktop choices', () => {
+        expect(normalizeProfileLineWidth(2)).to.equal(2);
+        expect(normalizeProfileLineWidth(2.4)).to.equal(2);
+        expect(normalizeProfileLineWidth(0)).to.equal(1);
+        expect(normalizeProfileLineWidth(11)).to.equal(10);
+        expect(normalizeProfileLineWidth('nope')).to.equal(2);
+    });
+
+    it('restyles radial preview lines and finished spokes', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const tool = new RadialProfileTool(map);
+        try {
+            expect(tool.lineWidth).to.equal(2);
+            tool.setLineWidth(6);
+            tool.center = L.latLng(0, 0);
+            tool.onMouseMove({ latlng: L.latLng(1, 1) });
+            expect(tool.previewLine.options.weight).to.equal(6);
+            const spoke = L.polyline([[0, 0], [1, 1]], { weight: 2 }).addTo(tool.layerGroup);
+            tool.setLineWidth(9);
+            expect(spoke.options.weight).to.equal(9);
+            expect(tool.previewLine.options.weight).to.equal(9);
+            tool.setLineWidth(40);
+            expect(tool.lineWidth).to.equal(10);
+        } finally {
+            tool.deactivate();
+            map.remove();
+            mapDiv.remove();
+        }
+    });
+
+    it('restyles a linear profile line and the active draw stroke', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const tool = new EnhancedProfileTool(map);
+        const drawn = L.polyline([[0, 0], [1, 1]], { weight: 3 }).addTo(tool.featureGroup);
+        tool.drawControl = {
+            options: { shapeOptions: { weight: 3 } },
+            _poly: { weight: 3, setStyle(style) { this.weight = style.weight; } }
+        };
+        try {
+            expect(tool.lineWidth).to.equal(2);
+            tool.setLineWidth(5);
+            expect(drawn.options.weight).to.equal(5);
+            expect(tool.drawControl.options.shapeOptions.weight).to.equal(5);
+            expect(tool.drawControl._poly.weight).to.equal(5);
+        } finally {
+            tool.deactivate();
+            map.remove();
+            mapDiv.remove();
+        }
     });
 });
 

@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Profile line width
+
+- **Profile line width** (`RadialProfileTool`, `EnhancedProfileTool`, `profileLineWidth.js`): Profiles has the desktop **Select width** control, integers 1 through 10. The default stays 2. It restyles radial lines, the radius preview, the linear draw stroke, and lines already on the map. Shell cache `jsmars-shell-v1.8.20`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

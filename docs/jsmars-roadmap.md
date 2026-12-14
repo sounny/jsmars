@@ -41,6 +41,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Algorithm**: Sample elevation along N radiating lines from a center point.
 - [x] **Mock Data**: Use noise function or base map pixel intensity.
 - [x] **UI**: Controls for Line Count, Angular Offset, Length.
+- [x] **Line width**: Map profile strokes from 1 to 10 pixels, default 2.
 - [x] **Visualization**: Multi-line chart.
 
 ### 3.3 Custom Shapes & Geologic Patterns (Completed, v0.12.0)
