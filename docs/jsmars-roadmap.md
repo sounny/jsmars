@@ -74,6 +74,8 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Footprint metadata inspection and CSV export.
 - [x] **Ground Track**:
     - [x] Visualize spacecraft orbits (MRO, ODY, MAVEN, MEX, MGS).
+- [x] **Landing Sites**:
+    - [x] **Display**: Fill sites, fill alpha, outline thickness 1–5, solid or dashed outline, and visible site axes.
 - [x] **Time Awareness**: Time slider for temporal WMS layers and astronomical state.
 - [x] **3D Visualization**: Replaced by the Cesium globe view (v0.10.0). The earlier sidebar widget was a procedural three.js globe, not MOLA terrain.
 - [x] **Production Hardening**: Tile caching, debouncing, comprehensive test suite.

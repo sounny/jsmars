@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Landing site display
+
+- **Landing ellipse display** (`LandingSitesLayer`): Fill sites, fill alpha (0–255, default 150), outline thickness 1–5 (default 2), solid or dashed outline (dashed by default), and visible site axes. An axis label reads like `140km x 50km`. Names and descriptions are set with `textContent`. Shell cache `jsmars-shell-v1.8.23`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
