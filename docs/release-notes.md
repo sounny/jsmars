@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Contour base elevation
+
+- **Contour base** (`ContourLayer`, `ContourPanel`): A Base field sets the elevation datum in meters. Contours fall on that base and every interval after it. The default base is 0, matching the desktop contour stage. Shell cache `jsmars-shell-v1.8.25`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
