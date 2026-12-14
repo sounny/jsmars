@@ -28,7 +28,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Map Tools**:
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport.
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
-- [x] **Scalebar**: Custom metric/imperial scalebar.
+- [x] **Scalebar**: Custom scale bar in **SI (km/m)** or **Imperial (mi/ft)** (Display Overlays → Scale units; desktop conversion factors).
     - [x] **North Arrow**: Simple directional indicator.
 
 ## Phase 3: Science Tools (Feature Modules)
