@@ -1,5 +1,10 @@
 # JSMARS Release Notes
 
+## JMARS GML shape import and export
+**Date:** 2026-12-14
+
+### Highlights
+- **Shapes** can read and write the desktop JMARS GML dialect from `edu.asu.jmars.util.GML`: points, lines, and polygon rings, with the `gml:id` and `gml:description` attributes and float coordinates printed like `DecimalFormat("#.######")`. Consecutive polygons stay inside one `gml:Polygon`, matching `GML.File.write`. Service worker shell cache is `jsmars-shell-v1.8.11`.
 
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12

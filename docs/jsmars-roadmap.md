@@ -46,7 +46,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 ### 3.3 Custom Shapes & Geologic Patterns (Completed, v0.12.0)
 - [x] **Pattern Library**: Planetary SVG `<pattern>` library for Ejecta Blanket, Crater Material, Volcanic Plains, Fracture Zone, Layered Deposits, and Chaos/Breccia (`StyleEditor.js`).
 - [x] **Style Manager**: Right-click context Style Editor applying SVG geologic fill patterns, stroke dash arrays, colors, and opacities to polygon/circle/rectangle shapes.
-- [x] **Drawing & GIS Attributes**: Points, Lines, Polygons, Circles, and Rectangles with multi-body geodesic buffering, custom attribute columns (`+ Column`), WKT (`.wkt`), and binary ESRI Shapefile triad (`.shp`/`.shx`/`.dbf`) import/export (`ShapeLayer.js`, `ShapeTable.js`, `ShapeIO.js`).
+- [x] **Drawing & GIS Attributes**: Points, Lines, Polygons, Circles, and Rectangles with multi-body geodesic buffering, custom attribute columns (`+ Column`), WKT (`.wkt`), binary ESRI Shapefile triad (`.shp`/`.shx`/`.dbf`), and desktop JMARS GML (`.gml`) import/export (`ShapeLayer.js`, `ShapeTable.js`, `ShapeIO.js`, `GmlIO.js`).
 - [x] **Measurements**: Independent geodesic distance & area tools isolated from `ShapeLayer`, computing forward geodesic Azimuth ($0^\circ\text{–}360^\circ$), Length, Perimeter, and Spherical Area with per-row deletion (`MeasureTool.js`, `MeasurementTable.js`).
 
 ### 3.4 Investigate Tool (New)
@@ -172,7 +172,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 
 ## Phase 11: JMARS Desktop Parity — Geologic Patterns, Shapefiles, Command Palette & Mobile HUD (Completed, 2026-11-10)
 - [x] **Geologic SVG Fill Patterns**: 6 planetary geologic unit patterns injected into Leaflet SVG `<defs>` and persisted in GeoJSON/Session exports.
-- [x] **ESRI Shapefile Triad & Multi-Feature WKT I/O**: Pure browser binary `.shp` + `.shx` + `.dbf` export and `.shp` + `.dbf` / `.wkt` import alongside GeoJSON, CSV, and KML.
+- [x] **ESRI Shapefile Triad & Multi-Feature WKT I/O**: Pure browser binary `.shp` + `.shx` + `.dbf` export and `.shp` + `.dbf` / `.wkt` import alongside GeoJSON, CSV, KML, and desktop JMARS GML.
 - [x] **Custom Attribute Table & Multi-Body Geodesic Buffering**: Dynamic custom attribute columns (`+ Column`) with XSS-safe inline editing, and planet-scaled geodesic buffers across Mars, Moon, Earth, and Europa.
 - [x] **Independent Geodesic Azimuth & Perimeter**: Forward bearing ($0^\circ\text{–}360^\circ$) on polylines, perimeter on polygons, and `_exclusiveDrawOwner` draw isolation preventing `ShapeLayer` hijacking.
 - [x] **Global `Ctrl+K` Command Palette & Mobile HUD Fix**: Unified Command & Navigation Palette (`QuickActions.js`) and responsive `#map-top-hud` placement resolving mobile 2D/3D overlap with `#status-bar`.
