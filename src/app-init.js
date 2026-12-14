@@ -207,6 +207,7 @@ export function initJSMARSApp(options = {}) {
 
   // Initialize Tools
   const craterLayer = new CraterLayer(jmars.map);
+  craterLayer.mountDisplayControls(document.getElementById('crater-display-settings'));
   const craterTable = new CraterTable('crater-table-container');
   const craterBtn = document.getElementById('crater-tool-btn');
 
