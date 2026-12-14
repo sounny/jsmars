@@ -65,6 +65,12 @@ import { SamplingTool } from '../src/features/sampling/SamplingTool.js';
 import { NomenclatureTool } from '../src/features/nomenclature/NomenclatureTool.js';
 import { ColorRampEngine } from '../src/util/ColorRampEngine.js';
 import { ShapeIO } from '../src/features/shapes/ShapeIO.js';
+import {
+    formatJmarsCsv,
+    formatJmarsCsvCoord,
+    looksLikeJmarsCsv,
+    parseJmarsCsv
+} from '../src/features/shapes/CsvShapeIO.js';
 import { PlacesManager } from '../src/features/places/PlacesManager.js';
 import { ExportTool } from '../src/features/export/ExportTool.js';
 import { URLStateEngine } from '../src/util/URLStateEngine.js';
@@ -19144,6 +19150,53 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('JMARS CSV shape files', () => {
+    it('prints point coordinates like DecimalFormat("#.#####")', () => {
+        expect(formatJmarsCsvCoord(77.58)).to.equal('77.58');
+        expect(formatJmarsCsvCoord(18.123456)).to.equal('18.12346');
+        expect(formatJmarsCsvCoord(18.123455)).to.equal('18.12345');
+        expect(formatJmarsCsvCoord(1.000005)).to.equal('1.00001');
+        expect(formatJmarsCsvCoord(5e-6)).to.equal('0');
+        expect(formatJmarsCsvCoord(-5e-6)).to.equal('-0');
+        expect(formatJmarsCsvCoord(0)).to.equal('0');
+        expect(formatJmarsCsvCoord(-0)).to.equal('-0');
+    });
+
+    it('writes longitude, latitude, and a typed label, and quotes commas', () => {
+        const file = formatJmarsCsv([
+            { type: 'point', name: 'Jezero', attributes: { description: 'floor, rim' }, positions: [[77.58, 18.123456]] },
+            { type: 'point', name: 'A "B"', attributes: {}, positions: [[-77.5, 1]] }
+        ]);
+        expect(file).to.equal([
+            'longitude,latitude,Label:string,description:string',
+            '77.58,18.12346,Jezero,"floor, rim"',
+            '-77.5,1,"A ""B""",',
+            ''
+        ].join('\n'));
+        expect(looksLikeJmarsCsv(file)).to.equal(true);
+        expect(looksLikeJmarsCsv('id,type,latitude,longitude,name\n1,marker,1,2,Hi\n')).to.equal(false);
+    });
+
+    it('reads west-leading longitudes, hemisphere suffixes, and a geometry column', () => {
+        const points = parseJmarsCsv('# lon_dir = west\nlongitude,latitude,Label:string\n10,18.5,Site\n10E,-5S,East\n');
+        expect(points[0].positions[0]).to.deep.equal([Math.fround(-10), Math.fround(18.5)]);
+        expect(points[0].name).to.equal('Site');
+        expect(points[1].positions[0]).to.deep.equal([Math.fround(10), Math.fround(-5)]);
+        expect(points[1].name).to.equal('East');
+
+        const mixed = formatJmarsCsv([
+            { type: 'point', name: 'P', attributes: {}, positions: [[1, 2]] },
+            { type: 'polygon', name: '<img src=x onerror=alert(1)>', attributes: {}, positions: [[0, 0], [1, 0], [1, 1]] }
+        ]);
+        expect(mixed).to.include('"POLYGON ((0 0, 1 0, 1 1, 0 0))"');
+        expect(mixed.split('\n')[2]).to.include(',<img src=x onerror=alert(1)>');
+        const back = parseJmarsCsv(mixed, (wkt) => ShapeIO.parseWKT(wkt));
+        expect(back.map(feature => feature.type)).to.deep.equal(['point', 'polygon']);
+        expect(back[1].name).to.equal('<img src=x onerror=alert(1)>');
+        expect(back[1].positions[0]).to.deep.equal([0, 0]);
     });
 });
 

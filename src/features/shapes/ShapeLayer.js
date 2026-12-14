@@ -3,6 +3,7 @@ import { jmarsState } from '../../jmars-state.js';
 import { normalizeBodyKey } from '../../util/body.js';
 import { computeBufferPolygon, computeEllipsePolygon, getPlanetaryRadius } from '../../util/geo.js';
 import { applyLeafletDrawPatch } from '../../util/leaflet-draw-patch.js';
+import { formatJmarsCsv, parseJmarsCsv } from './CsvShapeIO.js';
 import { applyGeologicPatternToLayer } from './StyleEditor.js';
 import { ShapeIO } from './ShapeIO.js';
 
@@ -585,6 +586,91 @@ export class ShapeLayer {
     document.dispatchEvent(new CustomEvent(EVENTS.SHAPES_IMPORTED, {
       detail: { count: this.shapes.length }
     }));
+  }
+
+  /**
+   * Import a desktop JMARS CSV shape file (longitude/latitude or a geometry column).
+   * @param {string} csvText
+   * @returns {number} Shapes added
+   */
+  fromJmCSV(csvText) {
+    const features = parseJmarsCsv(csvText, (wkt) => ShapeIO.parseWKT(wkt));
+    let added = 0;
+    const style = { color: '#4dabf7', weight: 2, fillOpacity: 0.2 };
+    features.forEach((feature) => {
+      const id = this.nextId++;
+      const name = feature.name || (feature.type === 'line' ? `Line ${id}` : feature.type === 'polygon' ? `Polygon ${id}` : `Point ${id}`);
+      const attributes = { ...feature.attributes, name };
+      if (!attributes.description) delete attributes.description;
+      let layer = null;
+      const type = feature.type === 'point' ? 'marker' : feature.type;
+      if (feature.type === 'point') {
+        const [lon, lat] = feature.positions[0];
+        layer = L.marker([lat, lon]);
+      } else if (feature.type === 'line') {
+        layer = L.polyline(feature.positions.map(([lon, lat]) => [lat, lon]), { color: style.color, weight: style.weight });
+      } else if (feature.type === 'polygon') {
+        layer = L.polygon(feature.positions.map(([lon, lat]) => [lat, lon]), style);
+      }
+      if (!layer) return;
+      this._registerShape({
+        id,
+        layer,
+        type,
+        attributes,
+        style: feature.type === 'point' ? {} : { ...style }
+      });
+      added++;
+    });
+    if (added > 0) {
+      document.dispatchEvent(new CustomEvent(EVENTS.SHAPES_IMPORTED, {
+        detail: { count: this.shapes.length }
+      }));
+    }
+    return added;
+  }
+
+  /**
+   * Download shapes as a desktop JMARS CSV file.
+   * @returns {number} Rows written
+   */
+  downloadJmCSV() {
+    const features = [];
+    this.shapes.forEach((shape) => {
+      const geometry = shape.layer?.toGeoJSON?.()?.geometry;
+      if (!geometry) return;
+      const attributes = { ...(shape.attributes || {}) };
+      const name = attributes.name || '';
+      delete attributes.name;
+      if (geometry.type === 'Point') {
+        const [lon, lat] = geometry.coordinates;
+        features.push({ type: 'point', name, attributes, positions: [[lon, lat]] });
+      } else if (geometry.type === 'LineString') {
+        features.push({
+          type: 'line',
+          name,
+          attributes,
+          positions: geometry.coordinates.map((pair) => [pair[0], pair[1]])
+        });
+      } else if (geometry.type === 'Polygon') {
+        features.push({
+          type: 'polygon',
+          name,
+          attributes,
+          positions: (geometry.coordinates[0] || []).map((pair) => [pair[0], pair[1]])
+        });
+      }
+    });
+    if (!features.length) return 0;
+    const csv = formatJmarsCsv(features);
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shapes_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    return features.length;
   }
 
   /**
