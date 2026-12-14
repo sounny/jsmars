@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Planetographic latitude readout
+
+- **Ocentric / Ographic** (`ProjectionManager`, `StatusBar`): Map Options can show planetographic latitude on the coordinate card and the status bar. The conversion is the desktop one, `atan(tan(lat) / (polar/equatorial)²)`, using the body's radii. Longitude **W360** is on the status-bar cycle and follows the same panel. Map positions stay planetocentric. Shell cache `jsmars-shell-v1.8.16`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
