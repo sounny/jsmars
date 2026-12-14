@@ -493,6 +493,7 @@ export function computePolygonPerimeter(points, body = 'mars') {
  * @param {string} [options.lonFormat='east180'] - 'east180' (-180 to 180), 'east360' (0 to 360), 'west360' (0W to 360W)
  * @param {string} [options.latFormat='centric'] - 'centric' or 'graphic'
  * @param {string} [options.notation='decimal'] - 'decimal' or 'dms'
+ * @param {string} [options.order='latlon'] - 'latlon' or 'lonlat' (desktop coordinate order)
  * @param {string} [options.body='mars'] - Body for conversions
  * @returns {string} - Formatted string
  */
@@ -502,6 +503,7 @@ export function formatLatLon(lat, lon, options = {}) {
     lonFormat = 'east180',
     latFormat = 'centric',
     notation = 'decimal',
+    order = 'latlon',
     body = 'mars'
   } = options;
 
@@ -523,11 +525,13 @@ export function formatLatLon(lat, lon, options = {}) {
     displayLon = to180(lon);
   }
 
-  // Format output
+  const latText = notation === 'dms' ? toDMS(displayLat, true) : displayLat.toFixed(precision);
+  const lonText = notation === 'dms' ? toDMS(displayLon, false) : displayLon.toFixed(precision);
+  const lonFirst = order === 'lonlat';
   if (notation === 'dms') {
-    return `${toDMS(displayLat, true)} ${toDMS(displayLon, false)}`;
+    return lonFirst ? `${lonText} ${latText}` : `${latText} ${lonText}`;
   }
-  return `${displayLat.toFixed(precision)}, ${displayLon.toFixed(precision)}`;
+  return lonFirst ? `${lonText}, ${latText}` : `${latText}, ${lonText}`;
 }
 
 /**

@@ -30,6 +30,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
     - [x] **North Arrow**: Simple directional indicator.
+    - [x] **Coordinate order**: Lat, Lon or Lon, Lat on the status bar and coordinate card.
 
 ## Phase 3: Science Tools (Feature Modules)
 ### 3.1 Crater Counting Tool (Foundation Implemented)

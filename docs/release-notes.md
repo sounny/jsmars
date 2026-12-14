@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Coordinate order
+
+- **Lat, Lon / Lon, Lat** (`ProjectionManager`, `StatusBar`, `formatLatLon`): Map Options can switch the desktop coordinate order. The status bar, the coordinate card, and copy follow it. The default stays latitude first. Shell cache `jsmars-shell-v1.8.18`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

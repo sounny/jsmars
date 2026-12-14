@@ -39,6 +39,9 @@ export class StatusBar {
       { label: 'DMS', lonFormat: 'east180', notation: 'dms', precision: 4 }
     ];
 
+    /** @type {'latlon' | 'lonlat'} Desktop coordinate order. */
+    this.coordOrder = 'latlon';
+
     /** @type {string} Current planetary body key */
     this.currentBody = (jmarsState.get('body') || 'mars').toLowerCase();
 
@@ -68,8 +71,8 @@ export class StatusBar {
     // 1. Bottom Status Bar
     this.container.innerHTML = `
       <div class="status-item status-coords-pill" id="status-coords" title="Live Cursor Coordinates (Click to copy)" style="cursor: pointer;">
-        <span style="color: #38bdf8; font-weight: 600;">📍 Lat:</span> <span id="status-lat-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span>
-        <span style="color: #fbbf24; font-weight: 600; margin-left: 8px;">Lon:</span> <span id="status-lon-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span>
+        <span id="status-lat-group"><span style="color: #38bdf8; font-weight: 600;">Lat:</span> <span id="status-lat-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span></span>
+        <span id="status-lon-group" style="margin-left: 8px;"><span style="color: #fbbf24; font-weight: 600;">Lon:</span> <span id="status-lon-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span></span>
       </div>
       <div class="status-item status-elev-pill" id="status-elev" style="font-family: monospace; font-size: 11px; color: #4ade80;">
         <span style="color: #94a3b8;">Elev:</span> <span id="status-elev-val">0 m</span>
@@ -90,6 +93,8 @@ export class StatusBar {
     this.coordsEl = this.container.querySelector('#status-coords');
     this.latValEl = this.container.querySelector('#status-lat-val');
     this.lonValEl = this.container.querySelector('#status-lon-val');
+    this.latGroupEl = this.container.querySelector('#status-lat-group');
+    this.lonGroupEl = this.container.querySelector('#status-lon-group');
     this.elevValEl = this.container.querySelector('#status-elev-val');
     this.formatBtn = this.container.querySelector('#status-coord-format');
     this.zoomEl = this.container.querySelector('#status-zoom');
@@ -171,7 +176,9 @@ export class StatusBar {
 
     // Click on status coordinates to copy
     this.coordsEl.addEventListener('click', () => {
-      const text = `${this.latValEl.textContent}, ${this.lonValEl.textContent}`;
+      const latText = this.latValEl.textContent;
+      const lonText = this.lonValEl.textContent;
+      const text = this.coordOrder === 'lonlat' ? `${lonText}, ${latText}` : `${latText}, ${lonText}`;
       navigator.clipboard.writeText(text).then(() => {
         const origLat = this.latValEl.textContent;
         this.latValEl.textContent = 'Copied!';
@@ -208,13 +215,19 @@ export class StatusBar {
 
     // Listen for coordinate format changes from ProjectionManager
     document.addEventListener(EVENTS.COORD_FORMAT_CHANGED, (e) => {
+      if (e.detail?.order === 'lonlat' || e.detail?.order === 'latlon') {
+        this.coordOrder = e.detail.order;
+        this.applyCoordOrder();
+      }
       if (e.detail?.lonFormat) {
         const found = this.formats.findIndex(f => f.lonFormat === e.detail.lonFormat);
         if (found !== -1) {
           this.formatIndex = found;
           this.formatBtn.textContent = this.formats[found].label;
-          this.updateCoords(this.is3D && this._last3DState ? this._last3DState : this.map.getCenter());
         }
+      }
+      if (e.detail?.order || e.detail?.lonFormat) {
+        this.updateCoords(this.is3D && this._last3DState ? this._last3DState : this.map.getCenter());
       }
     });
 
@@ -237,6 +250,21 @@ export class StatusBar {
         this.updateScale(detail.lat, detail.zoom);
       }
     });
+  }
+
+  /**
+   * Put longitude before latitude when the desktop order is Lon, Lat.
+   */
+  applyCoordOrder() {
+    if (!this.coordsEl || !this.latGroupEl || !this.lonGroupEl) return;
+    const lonFirst = this.coordOrder === 'lonlat';
+    const first = lonFirst ? this.lonGroupEl : this.latGroupEl;
+    const second = lonFirst ? this.latGroupEl : this.lonGroupEl;
+    if (this.coordsEl.firstElementChild !== first) {
+      this.coordsEl.insertBefore(first, second);
+    }
+    this.latGroupEl.style.marginLeft = lonFirst ? '8px' : '0';
+    this.lonGroupEl.style.marginLeft = lonFirst ? '0' : '8px';
   }
 
   /**
