@@ -65,6 +65,12 @@ import { SamplingTool } from '../src/features/sampling/SamplingTool.js';
 import { NomenclatureTool } from '../src/features/nomenclature/NomenclatureTool.js';
 import { ColorRampEngine } from '../src/util/ColorRampEngine.js';
 import { ShapeIO } from '../src/features/shapes/ShapeIO.js';
+import {
+    formatAsciiCoord,
+    formatAsciiPolygons,
+    looksLikeAsciiPolygons,
+    parseAsciiPolygons
+} from '../src/features/shapes/AsciiShapeIO.js';
 import { PlacesManager } from '../src/features/places/PlacesManager.js';
 import { ExportTool } from '../src/features/export/ExportTool.js';
 import { URLStateEngine } from '../src/util/URLStateEngine.js';
@@ -19144,6 +19150,43 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('JMARS ASCII polygon files', () => {
+    it('formats coordinates like US NumberFormat with three fraction digits', () => {
+        expect(formatAsciiCoord(77.58)).to.equal('77.58');
+        expect(formatAsciiCoord(18.1234)).to.equal('18.123');
+        expect(formatAsciiCoord(18.1235)).to.equal('18.123');
+        expect(formatAsciiCoord(18.1236)).to.equal('18.124');
+        expect(formatAsciiCoord(1.2345)).to.equal('1.234');
+        expect(formatAsciiCoord(0.0015)).to.equal('0.002');
+        expect(formatAsciiCoord(0.0004)).to.equal('0');
+        expect(formatAsciiCoord(-0.0004)).to.equal('-0');
+        expect(formatAsciiCoord(-0)).to.equal('-0');
+        expect(formatAsciiCoord(999.9996)).to.equal('1,000');
+        expect(formatAsciiCoord(359.9996)).to.equal('360');
+    });
+
+    it('writes one polygon per line and skips points', () => {
+        const file = formatAsciiPolygons([
+            { type: 'polygon', positions: [[0, 0], [1, 0], [1, 1], [0, 0]] },
+            { type: 'point', positions: [[5, 5]] },
+            { type: 'polygon', positions: [[77.58, 18.1234], [-77.5, 1.2345], [10, -0.0004]] }
+        ]);
+        expect(file.saved).to.equal(2);
+        expect(file.ignored).to.equal(1);
+        expect(file.text).to.equal('0,0,1,0,1,1\n77.58,18.123,-77.5,1.234,10,-0\n');
+    });
+
+    it('reads that file back as float coordinates and leaves WKT .txt alone', () => {
+        const features = parseAsciiPolygons('0,0,1,0,1,1\n77.58,18.123,-77.5,1.234,10,-0\n');
+        expect(features).to.have.length(2);
+        expect(features[0].positions).to.deep.equal([[0, 0], [1, 0], [1, 1]]);
+        expect(features[1].positions[0][0]).to.equal(Math.fround(77.58));
+        expect(looksLikeAsciiPolygons('0,0,1,0,1,1\n')).to.equal(true);
+        expect(looksLikeAsciiPolygons('POLYGON((0 0, 1 0, 1 1, 0 0))')).to.equal(false);
+        expect(() => parseAsciiPolygons('0,0,1,0,not-a-number,1\n')).to.throw('non-numeric');
     });
 });
 
