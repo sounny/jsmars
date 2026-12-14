@@ -16,6 +16,7 @@
  * registered via `on()` will silently stop receiving events.
  */
 import { EVENTS } from './constants.js';
+import { NORTH_ARROW_DEFAULTS, normalizeNorthArrowSettings } from './ui/NorthArrow.js';
 
 /**
  * @class JMARSState
@@ -32,7 +33,8 @@ export class JMARSState {
         panner: false,
         labels: false,
         scalebar: true,
-        northArrow: false
+        northArrow: false,
+        northArrowSettings: { ...NORTH_ARROW_DEFAULTS }
       },
       view: {
         lat: 0,
@@ -168,6 +170,20 @@ export class JMARSState {
     this.emit(EVENTS.OVERLAYS_CHANGED, this.state.overlays);
   }
 
+  /**
+   * Update the desktop north-arrow style (fill, size, colors, "N").
+   * @param {object} partial
+   */
+  setNorthArrowSettings(partial) {
+    const next = normalizeNorthArrowSettings({
+      ...NORTH_ARROW_DEFAULTS,
+      ...(this.state.overlays.northArrowSettings || {}),
+      ...(partial || {})
+    });
+    this.state.overlays = { ...this.state.overlays, northArrowSettings: next };
+    this.emit(EVENTS.OVERLAYS_CHANGED, this.state.overlays);
+  }
+
   // ── Event System ──────────────────────────────────────────
 
   /**
@@ -230,7 +246,8 @@ export class JMARSState {
         panner: false,
         labels: false,
         scalebar: true,
-        northArrow: false
+        northArrow: false,
+        northArrowSettings: { ...NORTH_ARROW_DEFAULTS }
       },
       view: {
         lat: 0,

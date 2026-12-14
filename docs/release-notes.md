@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Desktop north arrow
+
+- **North Arrow** (`NorthArrow.js`, Display Overlays): the map can show the desktop north arrow in the lower right. Size 1–5 uses `scale = 1 + (size − 1) × 0.2` on the 36×50 outline with the 30px notch. The right half is filled by default; the left half, outline, colors, and the **N** match `NorthSettings`. The arrow was previously a module that nothing mounted. Shell cache `jsmars-shell-v1.8.15`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
