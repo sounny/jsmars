@@ -1,4 +1,5 @@
 import { to180 } from '../util/geo.js';
+import { parseDesktopCoordinateQuery } from '../util/coordinateQuery.js';
 
 /**
  * @module KeyboardShortcuts
@@ -139,18 +140,12 @@ export class KeyboardShortcuts {
    * Fallback coordinate navigation if QuickActions is not wired.
    */
   _goToCoordinates() {
-    const input = prompt('Go to coordinates (lat, lon):');
+    const input = prompt('Go to coordinates (lat, lon or DMS):');
     if (!input) return;
 
-    const cleaned = input.replace(/[°'"NSEW]/gi, ' ').trim();
-    const match = cleaned.match(/^(-?\d+\.?\d*)[,\s]+(-?\d+\.?\d*)$/);
-    if (match) {
-      const lat = parseFloat(match[1]);
-      const rawLon = parseFloat(match[2]);
-      if (lat >= -90 && lat <= 90 && rawLon >= -180 && rawLon <= 360) {
-        const lon = to180(rawLon);
-        this.map.setView([lat, lon], Math.max(this.map.getZoom(), 6));
-      }
+    const hit = parseDesktopCoordinateQuery(input);
+    if (hit) {
+      this.map.setView([hit.lat, to180(hit.lon)], Math.max(this.map.getZoom(), 6));
     }
   }
 
