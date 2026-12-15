@@ -67,6 +67,7 @@ import { ColorRampEngine } from '../src/util/ColorRampEngine.js';
 import { ShapeIO } from '../src/features/shapes/ShapeIO.js';
 import { PlacesManager } from '../src/features/places/PlacesManager.js';
 import { ExportTool } from '../src/features/export/ExportTool.js';
+import { geographicPrjWkt } from '../src/features/export/georeferencePrj.js';
 import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
@@ -19144,6 +19145,18 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop georeference projection', () => {
+    it('writes a spherical GEOGCS using the body mean radius in meters', () => {
+        const mars = geographicPrjWkt('mars');
+        expect(mars).to.equal('GEOGCS["GCS_Mars",DATUM["D_Mars",SPHEROID["S_Mars",3389500.0,0.0]],PRIMEM["Reference_Meridian",0.0],UNIT["degree",0.0174532925199433]]');
+        const moon = geographicPrjWkt('Moon');
+        expect(moon).to.contain('GCS_Moon');
+        expect(moon).to.contain('1737400.0,0.0');
+        expect(geographicPrjWkt('not-a-body')).to.equal(mars);
+        expect(geographicPrjWkt('earth')).to.contain('6371000.0,0.0');
     });
 });
 

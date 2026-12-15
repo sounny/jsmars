@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Georeference projection file
+
+- **Map export** (`georeferencePrj.js`): Export World File also downloads a `.prj` geographic coordinate system. The body is a sphere of mean radius in meters with inverse flattening 0, matching the desktop georeference export. Shell cache `jsmars-shell-v1.8.45`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

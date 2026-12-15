@@ -84,7 +84,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.
-- Click **Export World File** to download `.pgw` or `.jgw` georeferencing sidecar files for direct import into QGIS, ArcGIS, and GDAL.
+- Click **Export World File** to download a `.pgw` georeferencing sidecar and a `.prj` geographic coordinate system. The projection is a sphere of the body's mean radius in meters, matching the desktop georeference export, for QGIS, ArcGIS, and GDAL.
 
 ## Independent Geodesic Measurement (Distance, Azimuth, Area & Perimeter)
 1. Open **Measurement** under **Measure & Inspect** in the sidebar.
