@@ -86,6 +86,7 @@ import { ShapeLayer } from '../src/features/shapes/ShapeLayer.js';
 import { ShapeTable } from '../src/features/shapes/ShapeTable.js';
 import { GEOLOGIC_PATTERNS, applyGeologicPatternToLayer } from '../src/features/shapes/StyleEditor.js';
 import { MeasurementTable } from '../src/features/measure/MeasurementTable.js';
+import { TABLE_FONT_SIZE, TABLE_ROW_HEIGHT, measureRowBackground } from '../src/features/measure/measureTableStyle.js';
 import { QuickActions } from '../src/ui/QuickActions.js';
 import { Sidebar } from '../src/ui/Sidebar.js';
 import {
@@ -19144,6 +19145,16 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop measurement table style', () => {
+    it('uses 28px rows, 13px type, alternating colors, and the selection gray', () => {
+        expect(TABLE_ROW_HEIGHT).to.equal(28);
+        expect(TABLE_FONT_SIZE).to.equal(13);
+        expect(measureRowBackground(0, false)).to.equal('rgb(38, 50, 56)');
+        expect(measureRowBackground(1, false)).to.equal('rgb(120, 144, 156)');
+        expect(measureRowBackground(1, true)).to.equal('rgb(126, 132, 153)');
     });
 });
 
