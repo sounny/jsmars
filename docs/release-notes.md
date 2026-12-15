@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Panner view outline
+
+- **Panner** (`Panner`): The overview rectangle matches the desktop panner. It is a red (`#ff0000`) hairline outline with no fill. Clicking the overview still recenters the main map. Shell cache `jsmars-shell-v1.8.33`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

@@ -5,6 +5,7 @@ Welcome to JSMARS, a web-based planetary GIS viewer.
 ## Getting Started
 1. Open `index.html` in your browser.
 2. The map will load centered on Mars (Lat 0, Lon 0). Use the grouped planetary body selector at the top of the sidebar (or press **Ctrl+K** and type a world's name) to switch across **26 verified Solar System worlds** organized into 7 planetary systems (*Inner Planets & Moon*, *Mars Moons*, *Asteroids & Dwarf Planets*, *Jupiter System*, *Saturn System*, *Neptune System*, and *Pluto System*).
+3. Turn on **Panner View** under Display Overlays to show the overview map. The current view is a red outline with no fill. Click the overview to recenter the main map.
 
 ## Managing Layers
 - **Add/Remove:** Use the buttons in the "Layer Manager" panel (top-right) to add layers from the available list or remove active layers.
