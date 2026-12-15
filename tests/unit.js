@@ -4,6 +4,7 @@ import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
+import { applyShapeSelection } from '../src/features/shapes/shapeSelection.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
 import { CraterTable } from '../src/features/crater-counting/CraterTable.js';
@@ -19144,6 +19145,22 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop shape selection', () => {
+    it('paints the selected outline yellow at width 3 and restores the previous shape', () => {
+        const first = { id: 1, style: { color: '#4dabf7', weight: 2 }, applied: null, layer: null };
+        first.layer = { setStyle(next) { first.applied = next; } };
+        const second = { id: 2, style: { color: '#ffffff', weight: 1 }, applied: null, layer: null };
+        second.layer = { setStyle(next) { second.applied = next; } };
+
+        expect(applyShapeSelection(first)).to.equal(true);
+        expect(first.applied).to.deep.equal({ color: '#ffff00', weight: 3 });
+
+        applyShapeSelection(second);
+        expect(first.applied).to.deep.equal({ color: '#4dabf7', weight: 2 });
+        expect(second.applied).to.deep.equal({ color: '#ffff00', weight: 3 });
     });
 });
 

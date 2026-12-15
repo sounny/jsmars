@@ -95,7 +95,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 1. Open the **Shapes** section under **Cartography & Geology** (or use the map draw toolbar).
 2. Select a geometry tool: **Point**, **Line**, **Polygon**, **Circle**, or **Rectangle**.
 3. **Geologic Fill Patterns:** Right-click any polygon, circle, or rectangle on the map to open the **Style Editor** and apply stroke/fill colors, dash styles, and SVG geologic unit patterns (*Ejecta Blanket*, *Crater Material*, *Volcanic Plains*, *Fracture Zone*, *Layered Deposits*, *Chaos / Breccia*).
-4. **Custom Attributes & Geodesic Buffers:** Click **+ Column** in the shape table toolbar to add custom attribute fields (double-click any cell to edit inline), or select a shape and click **Buffer** to generate a planet-scaled geodesic buffer polygon in kilometers.
+4. **Custom Attributes & Geodesic Buffers:** Click **+ Column** in the shape table toolbar to add custom attribute fields (double-click any cell to edit inline), or select a shape and click **Buffer** to generate a planet-scaled geodesic buffer polygon in kilometers. A selected shape uses the desktop outline: yellow, with a line width of 3.
 5. **GIS Import / Export:** Import and export **GeoJSON**, **WKT (`.wkt`)**, **ESRI Shapefile triads (`.shp` + `.shx` + `.dbf`)**, **CSV**, or **KML**. Select both `.shp` and `.dbf` together when importing a shapefile to preserve all attribute columns. Shapes, patterns, and attributes are also saved inside JSMARS Session `.json` files.
 
 ## Navigation & Quick Command Palette (`Ctrl+K`)
