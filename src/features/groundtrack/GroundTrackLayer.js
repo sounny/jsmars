@@ -1,5 +1,11 @@
 import { EVENTS } from '../../constants.js';
 import { getPlanetaryRadius } from '../../util/geo.js';
+import {
+  DEFAULT_GROUND_TRACK_COLOR,
+  DEFAULT_GROUND_TRACK_WEIGHT,
+  mixGroundTrackColor,
+  normalizeGroundTrackColor
+} from './groundTrackColor.js';
 
 /**
  * GroundTrackLayer visualizes spacecraft ground tracks on the map.
@@ -15,6 +21,9 @@ export class GroundTrackLayer {
     this.trackGroup = L.layerGroup();
     this.isActive = false;
     this.activeTracks = new Map(); // spacecraft -> L.Polyline[]
+    this.begColor = DEFAULT_GROUND_TRACK_COLOR;
+    this.endColor = DEFAULT_GROUND_TRACK_COLOR;
+    this._syncGroup();
 
     /**
      * Approximate orbital parameters for Mars orbiters.
@@ -96,6 +105,31 @@ export class GroundTrackLayer {
   }
 
   /**
+   * Set the desktop start and end colors and redraw tracks already on the map.
+   * @param {string} beg
+   * @param {string} end
+   * @returns {{beg: string, end: string}}
+   */
+  setColors(beg, end) {
+    const nextBeg = normalizeGroundTrackColor(beg, this.begColor);
+    const nextEnd = normalizeGroundTrackColor(end, this.endColor);
+    const changed = nextBeg !== this.begColor || nextEnd !== this.endColor;
+    this.begColor = nextBeg;
+    this.endColor = nextEnd;
+    this._syncGroup();
+    if (changed) {
+      for (const id of [...this.activeTracks.keys()]) this._generateTrack(id);
+    }
+    return { beg: this.begColor, end: this.endColor };
+  }
+
+  _syncGroup() {
+    this.trackGroup.options.groundTrackBeg = this.begColor;
+    this.trackGroup.options.groundTrackEnd = this.endColor;
+    this.trackGroup.options.groundTrackWeight = DEFAULT_GROUND_TRACK_WEIGHT;
+  }
+
+  /**
    * Toggle visibility of a specific spacecraft track.
    * @param {string} scId - Spacecraft ID (e.g., 'MRO')
    * @param {boolean} show - Whether to show
@@ -166,6 +200,9 @@ export class GroundTrackLayer {
 
     // Create polylines and swath corridors
     const layers = [];
+    let pointCursor = 0;
+    const totalSteps = tracks.reduce((sum, segment) => sum + Math.max(0, segment.length - 1), 0);
+    let popupBound = false;
     tracks.forEach(segment => {
       // Swath footprint corridor (translucent background buffer)
       const swath = L.polyline(segment, {
@@ -178,25 +215,29 @@ export class GroundTrackLayer {
       this.trackGroup.addLayer(swath);
       layers.push(swath);
 
-      // Track centerline
-      const pl = L.polyline(segment, {
-        color: sc.color,
-        weight: 2,
-        opacity: 0.85,
-        dashArray: '6,4',
-        className: 'groundtrack-line'
+      const span = Math.max(1, segment.length - 1);
+      const t0 = totalSteps === 0 ? 0 : pointCursor / totalSteps;
+      pointCursor += span;
+      const t1 = totalSteps === 0 ? 1 : pointCursor / totalSteps;
+      const pieces = this._centerlinePieces(segment, t0, t1);
+      pieces.forEach((piece) => {
+        const pl = L.polyline(piece.latlngs, {
+          color: piece.color,
+          weight: DEFAULT_GROUND_TRACK_WEIGHT,
+          opacity: 0.85,
+          dashArray: '6,4',
+          className: 'groundtrack-line',
+          groundTrackRole: 'centerline',
+          groundTrackColor: piece.color,
+          groundTrackWeight: DEFAULT_GROUND_TRACK_WEIGHT
+        });
+        if (!popupBound) {
+          pl.bindPopup(this._trackPopup(sc));
+          popupBound = true;
+        }
+        this.trackGroup.addLayer(pl);
+        layers.push(pl);
       });
-      pl.bindPopup(`
-        <div style="font-family:sans-serif; font-size:11px;">
-          <b>${sc.name}</b><br>
-          Altitude: ${sc.altitude} km<br>
-          Period: ${sc.period} min<br>
-          Inclination: ${sc.inclination}°<br>
-          Instrument Swath: ~${sc.swathKm || 30} km
-        </div>
-      `);
-      this.trackGroup.addLayer(pl);
-      layers.push(pl);
     });
 
     // Add orbit label at the midpoint
@@ -220,6 +261,47 @@ export class GroundTrackLayer {
     document.dispatchEvent(new CustomEvent(EVENTS.GROUNDTRACK_LOADED, {
       detail: { spacecraft: scId, segments: tracks.length }
     }));
+  }
+
+  _centerlinePieces(segment, t0, t1) {
+    if (!segment || segment.length < 2) return [];
+    if (this.begColor === this.endColor) {
+      return [{ latlngs: segment, color: this.begColor }];
+    }
+    const pieces = [];
+    const chunk = 20;
+    for (let i = 0; i < segment.length - 1; i += chunk) {
+      const slice = segment.slice(i, Math.min(segment.length, i + chunk + 1));
+      const reachesEnd = i + chunk >= segment.length - 1;
+      const local = reachesEnd || segment.length <= 1 ? 1 : i / (segment.length - 1);
+      const t = t0 + (t1 - t0) * local;
+      pieces.push({
+        latlngs: slice,
+        color: mixGroundTrackColor(this.begColor, this.endColor, t)
+      });
+    }
+    return pieces;
+  }
+
+  _trackPopup(sc) {
+    const root = document.createElement('div');
+    root.style.cssText = 'font-family:sans-serif; font-size:11px;';
+    const title = document.createElement('strong');
+    title.textContent = sc.name;
+    root.appendChild(title);
+    for (const line of [
+      `Altitude: ${sc.altitude} km`,
+      `Period: ${sc.period} min`,
+      `Inclination: ${sc.inclination}°`,
+      `Instrument Swath: ~${sc.swathKm || 30} km`,
+      'Approximate Keplerian track, not a live ephemeris.'
+    ]) {
+      root.appendChild(document.createElement('br'));
+      const row = document.createElement('span');
+      row.textContent = line;
+      root.appendChild(row);
+    }
+    return root;
   }
 
   /**
