@@ -58,6 +58,10 @@ import { LandingSitesLayer } from '../src/features/landing/LandingSitesLayer.js'
 import { RadialProfileTool } from '../src/features/profile/RadialProfileTool.js';
 import { EnhancedProfileTool } from '../src/features/profile/EnhancedProfileTool.js';
 import { ProfileChart } from '../src/features/profile/ProfileChart.js';
+import {
+    defaultProfileTickStyle,
+    normalizeProfileTickColor
+} from '../src/features/profile/profileTickColor.js';
 import { MeasureTool } from '../src/features/measure/MeasureTool.js';
 import { GroundTrackLayer } from '../src/features/groundtrack/GroundTrackLayer.js';
 import { HillshadeLayer } from '../src/features/hillshade/HillshadeLayer.js';
@@ -19144,6 +19148,17 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Profile chart tick colors', () => {
+    it('uses the desktop white 12px tick labels', () => {
+        const style = defaultProfileTickStyle();
+        expect(style.domain).to.equal('#ffffff');
+        expect(style.range).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
+        expect(normalizeProfileTickColor('#00FF00', '#ffffff')).to.equal('#00ff00');
+        expect(normalizeProfileTickColor('<svg>', '#ffffff')).to.equal('#ffffff');
     });
 });
 
