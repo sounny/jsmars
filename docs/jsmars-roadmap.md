@@ -27,6 +27,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Unified fuzzy search across IAU landmarks, saved bookmarks, direct `lat, lon` coordinates, planetary body switches, 2D/3D view modes, science tools, and session actions.
 - [x] **Map Tools**:
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport.
+    - [x] **Overview outline**: The overview draws the current view in red with a hairline stroke and no fill.
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
     - [x] **North Arrow**: Simple directional indicator.

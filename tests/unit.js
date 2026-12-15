@@ -82,6 +82,7 @@ import { parseDXF, parseSVG, featureBounds, placeFeatures } from '../src/feature
 import { localFrame, cropGrid, terrainToOBJ, gridToGeoTIFF, featuresToDXF, toCSV } from '../src/features/lunar-site/Exporters.js';
 import { segmentDistance, polygonStats, polygonArea } from '../src/features/lunar-site/PlannerCad.js';
 import { SearchBar } from '../src/ui/SearchBar.js';
+import { MINIMAP_VIEW_COLOR, MINIMAP_VIEW_WEIGHT, minimapViewRectOptions } from '../src/ui/minimapOutline.js';
 import { ShapeLayer } from '../src/features/shapes/ShapeLayer.js';
 import { ShapeTable } from '../src/features/shapes/ShapeTable.js';
 import { GEOLOGIC_PATTERNS, applyGeologicPatternToLayer } from '../src/features/shapes/StyleEditor.js';
@@ -19144,6 +19145,19 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop overview outline', () => {
+    it('draws the current view in red with a hairline stroke and no fill', () => {
+        const style = minimapViewRectOptions();
+        expect(MINIMAP_VIEW_COLOR).to.equal('#ff0000');
+        expect(MINIMAP_VIEW_WEIGHT).to.equal(1);
+        expect(style.color).to.equal('#ff0000');
+        expect(style.weight).to.equal(1);
+        expect(style.fill).to.equal(false);
+        expect(style.fillOpacity).to.equal(0);
+        expect(style.dashArray).to.equal(undefined);
     });
 });
 
