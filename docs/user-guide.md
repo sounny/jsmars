@@ -49,7 +49,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 2. Choose **1D Analytical Physics Model** (offline) or **LMD MCD v6.1 Live GCM**. Live fetch is a climate model, not a spacecraft profile; failures are labeled **Offline Fallback**.
 3. Pick a location or specify coordinates, elevation, and local solar hour.
 4. Click **Calculate Profile** to generate vertical profiles up to 50 km altitude.
-5. Toggle between **Temp** $T(z)$, **Pressure** $P(z)$ (log scale), and **Wind** speed curves.
+5. Toggle between **Temp** $T(z)$, **Pressure** $P(z)$ (log scale), and **Wind** speed curves. Each curve is gold and the tick labels are white at 12px, matching the desktop chart. The profile remains a model, not a spacecraft measurement.
 
 ### Crater Counting & CSFD Isochron Dating
 1. Under **Crater Counting**, click **Start Crater Counting**.
