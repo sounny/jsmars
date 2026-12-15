@@ -3,6 +3,7 @@ import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
+import { normalizeTimeDelay, timeDelayMs } from '../src/features/slider/timeDelay.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
@@ -19144,6 +19145,21 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Mars time slider delay', () => {
+    it('uses the desktop 1 second default and the 0.5 second steps', () => {
+        expect(normalizeTimeDelay(undefined, 1)).to.equal(1);
+        expect(timeDelayMs(1)).to.equal(1000);
+        expect(normalizeTimeDelay(0.5, 1)).to.equal(0.5);
+        expect(normalizeTimeDelay(5, 1)).to.equal(5);
+        expect(normalizeTimeDelay(2.5, 1)).to.equal(2.5);
+        expect(normalizeTimeDelay(0.7, 1)).to.equal(1);
+        expect(normalizeTimeDelay(9, 2)).to.equal(2);
+        expect(normalizeTimeDelay('', 1.5)).to.equal(1.5);
+        expect(normalizeTimeDelay('nope', 1)).to.equal(1);
+        expect(timeDelayMs(0.5)).to.equal(500);
     });
 });
 
