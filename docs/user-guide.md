@@ -15,7 +15,7 @@ Welcome to JSMARS, a web-based planetary GIS viewer.
 
 ## Tool Categories & Organization
 The sidebar organizes 23 tools into 5 structured, accessible categories:
-1. **📐 Measure & Inspect**: Point investigation, distance & area measurement, radial & linear elevation profiles, reproducible statistical sampling, and lat/lon coordinate grids.
+1. **📐 Measure & Inspect**: Point investigation, distance & area measurement, radial & linear elevation profiles, reproducible statistical sampling, and lat/lon coordinate grids. An investigate click also drops a named spike. The marker starts as an 8px green circle with a black outline, and the label is white at 15px. Circle or square, fill, outline, label color, label size, and show or hide are in the Investigate panel. A blank or duplicate name is refused.
 2. **🌋 Cartography & Geology**: Crater counting with CSFD isochron dating, IAU planetary nomenclature, contour lines, dynamic hillshade relief, custom GeoTIFF upload, and vector shapes.
 3. **🛰️ Planetary Data & Orbital Layers**: Spacecraft landing sites (including updated NASA Artemis III October 2024 candidate regions), USGS ODE instrument footprint browser (Stamp), Keplerian orbit ground tracks, and interplanetary transfer trajectory planning.
 4. **🔬 Physical Models & Simulations [Modeled]**: KRC 1D thermal conduction, MCD vertical atmospheric profiler, subsurface radar sounding, and multispectral mineral ratio proxies.
