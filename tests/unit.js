@@ -3,6 +3,13 @@ import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
+import {
+    defaultKrcDisplay,
+    defaultKrcPointName,
+    normalizeKrcColor,
+    normalizeKrcLabelSize,
+    uniqueKrcName
+} from '../src/features/krc/krcDisplay.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
@@ -19144,6 +19151,30 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('KRC point display', () => {
+    it('uses the desktop white point, black outline, and 12px label', () => {
+        const display = defaultKrcDisplay();
+        expect(display.showPoint).to.equal(true);
+        expect(display.showLabel).to.equal(true);
+        expect(display.fill).to.equal('#ffffff');
+        expect(display.outline).to.equal('#000000');
+        expect(display.labelColor).to.equal('#ffffff');
+        expect(display.labelSize).to.equal(12);
+        expect(defaultKrcPointName(0)).to.equal('KRC Point 1');
+        expect(defaultKrcPointName(1)).to.equal('KRC Point 2');
+        expect(normalizeKrcLabelSize(18, 12)).to.equal(18);
+        expect(normalizeKrcLabelSize(9, 12)).to.equal(12);
+        expect(normalizeKrcLabelSize(12.5, 12)).to.equal(12);
+        expect(normalizeKrcColor('#FFFFFF', '#000000')).to.equal('#ffffff');
+        expect(normalizeKrcColor('<svg>', '#000000')).to.equal('#000000');
+        expect(uniqueKrcName('  ', [])).to.deep.equal({ ok: false, reason: 'blank' });
+        expect(uniqueKrcName('KRC Point 1', ['KRC Point 1'])).to.deep.equal({ ok: false, reason: 'duplicate' });
+        const accepted = uniqueKrcName(' <b>xss</b> ', []);
+        expect(accepted.ok).to.equal(true);
+        expect(accepted.name).to.equal('<b>xss</b>');
     });
 });
 

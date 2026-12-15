@@ -18,7 +18,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 1. **📐 Measure & Inspect**: Point investigation, distance & area measurement, radial & linear elevation profiles, reproducible statistical sampling, and lat/lon coordinate grids.
 2. **🌋 Cartography & Geology**: Crater counting with CSFD isochron dating, IAU planetary nomenclature, contour lines, dynamic hillshade relief, custom GeoTIFF upload, and vector shapes.
 3. **🛰️ Planetary Data & Orbital Layers**: Spacecraft landing sites (including updated NASA Artemis III October 2024 candidate regions), USGS ODE instrument footprint browser (Stamp), Keplerian orbit ground tracks, and interplanetary transfer trajectory planning.
-4. **🔬 Physical Models & Simulations [Modeled]**: KRC 1D thermal conduction, MCD vertical atmospheric profiler, subsurface radar sounding, and multispectral mineral ratio proxies.
+4. **🔬 Physical Models & Simulations [Modeled]**: KRC 1D thermal conduction, MCD vertical atmospheric profiler, subsurface radar sounding, and multispectral mineral ratio proxies. A KRC run also drops a named point: an 8px circle with a white fill and a black outline, and a white 12px label. Label sizes run from 10 to 18. A blank or duplicate name is refused. The temperatures remain a simulation.
 5. **🚀 Mission Planning & 3D Visualization**: Full-screen Lunar Base Site Planner (LOLA South Pole DEMs, slope hazards, blast buffers, DXF/SVG CAD site imports), 3D interactive globe and terrain viewer, Mars solar time slider, and publication cartographic map export.
 
 ## Accessibility & Keyboard Navigation
