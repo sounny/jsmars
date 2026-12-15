@@ -6,6 +6,7 @@ import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
+import { defaultCsfdChartStyle } from '../src/features/crater-counting/csfdChartStyle.js';
 import { CraterTable } from '../src/features/crater-counting/CraterTable.js';
 import { StampLayer } from '../src/features/stamp/StampLayer.js';
 import { BandMathEngine } from '../src/features/bands/BandMathEngine.js';
@@ -19144,6 +19145,15 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('CSFD chart style', () => {
+    it('uses the desktop gold series and white 12px ticks', () => {
+        const style = defaultCsfdChartStyle();
+        expect(style.plot).to.equal('#f9c062');
+        expect(style.tick).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
     });
 });
 

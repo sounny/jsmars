@@ -95,6 +95,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Crater Counting CSFD & Isochron Age Dating**:
     - [x] Cumulative log-log size-frequency distribution ($N(>D)/\text{km}^2$).
     - [x] Hartmann & Neukum isochron overlays (10 Ma to 4.3 Ga) and model age estimation.
+    - [x] Measured series uses the desktop gold plot color, and tick labels are white at 12px.
 - [x] **Spectral Band Math & Mineralogy**:
     - [x] Mineral parameter presets (BD530 Ferric iron, BD1900 Hydrated minerals, BD1500 Water ice, D2300 Smectite, Olivine).
     - [x] Colormaps (Viridis, Magma, Coolwarm, Jet, Rainbow).
