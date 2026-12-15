@@ -4,6 +4,7 @@ import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
+import { applyDesktopPoint, desktopPointIcon, SHAPE_POINT_SIZE } from '../src/features/shapes/shapePoint.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
 import { CraterTable } from '../src/features/crater-counting/CraterTable.js';
@@ -19144,6 +19145,28 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop shape points', () => {
+    it('uses a 3px red square with a white outline', () => {
+        const icon = desktopPointIcon(opts => opts);
+        expect(SHAPE_POINT_SIZE).to.equal(3);
+        expect(icon.iconSize).to.deep.equal([3, 3]);
+        expect(icon.iconAnchor).to.deep.equal([1.5, 1.5]);
+        expect(icon.html).to.include('#ff0000');
+        expect(icon.html).to.include('#ffffff');
+        expect(icon.html).to.include('width:3px');
+    });
+
+    it('restyles markers and skips path layers', () => {
+        const marker = { icon: null, setIcon(icon) { this.icon = icon; } };
+        const original = globalThis.L;
+        globalThis.L = { divIcon: opts => opts };
+        expect(applyDesktopPoint(marker)).to.equal(true);
+        expect(marker.icon.iconSize).to.deep.equal([3, 3]);
+        expect(applyDesktopPoint({ setIcon() {}, setStyle() {} })).to.equal(false);
+        globalThis.L = original;
     });
 });
 
