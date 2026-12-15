@@ -91,6 +91,10 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 2. Click **Distance** to draw a multi-segment polyline (computes planet-scaled geodesic length and initial forward **Azimuth** bearing $0^\circ\text{–}360^\circ$) or **Area** to draw a polygon (computes spherical **Area** and geodesic **Perimeter**).
 3. Measurements stay strictly isolated from the **Shapes** layer. Review values in the table, delete individual rows with **×**, or export to **GeoJSON** / **CSV**.
 
+## Custom GeoTIFF
+1. Open **Custom GeoTIFF** in the Tools list and choose a local `.tif` file.
+2. The layer opens at full opacity. **Ignore value** can stay blank. One number, such as `0`, hides that value in every band. A list such as `255,255,0` or `0,-,-` hides a color the way the desktop upload dialog does.
+
 ## Drawing Shapes, Geologic Patterns & Shapefile/WKT I/O
 1. Open the **Shapes** section under **Cartography & Geology** (or use the map draw toolbar).
 2. Select a geometry tool: **Point**, **Line**, **Polygon**, **Circle**, or **Rectangle**.
