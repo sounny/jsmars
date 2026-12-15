@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Sample value readout
+
+- **Point sampling** (`sampleValue.js`): Numeric layer values in the sample popup and table use the desktop five-decimal readout (`0.00000`, half-even). Layer names and returned values are inserted as text. Shell cache `jsmars-shell-v1.8.46`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
