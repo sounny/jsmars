@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { formatGraticuleLatitude, formatGraticuleLongitude } from '../src/layers/graticuleLabel.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,18 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Graticule labels', () => {
+    it('labels latitude with N and S and longitude as east 0 to 360', () => {
+        expect(formatGraticuleLatitude(10)).to.equal('10°N');
+        expect(formatGraticuleLatitude(-30)).to.equal('30°S');
+        expect(formatGraticuleLatitude(0)).to.equal('0°');
+        expect(formatGraticuleLongitude(40)).to.equal('40°E');
+        expect(formatGraticuleLongitude(-10)).to.equal('350°E');
+        expect(formatGraticuleLongitude(-180)).to.equal('180°E');
+        expect(formatGraticuleLatitude(10.5)).to.equal('10.5°N');
     });
 });
 

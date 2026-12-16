@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Graticule labels
+
+- **Lat/Lon Grid** (`GraticuleLayer.js`): The overlay lines are solid. Each 10° line is labeled at the edge of the view. Latitude uses N and S. Longitude is east 0–360. Shell cache `jsmars-shell-v1.8.55`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

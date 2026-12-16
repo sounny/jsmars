@@ -79,7 +79,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 ## Planetary Cartography & Overlays
 
 ### Planetary Lat/Lon Graticule Grid
-- Toggle the **Lat/Lon Grid** in the sidebar to overlay adaptive planetary coordinate graticule lines.
+- Toggle the **Lat/Lon Grid** in Map Options to overlay solid 10° parallels and meridians. Labels sit at the edge of the view: latitude reads N or S, and longitude reads east 0–360, such as `40°E` and `30°S`.
 - Customize line color, opacity, major/minor divisions, and coordinate notation formats ($0^\circ-360^\circ\text{ E}$, $\pm 180^\circ$, $0^\circ-360^\circ\text{ W}$).
 
 ### Publication Cartography & GIS World File Export
