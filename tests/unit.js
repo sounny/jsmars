@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { SHOW_LAYER_MANAGER_LABEL, showLayerManagerShortcut } from '../src/ui/showLayerManager.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,18 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Show Layer Manager', () => {
+    it('recognizes the desktop Ctrl+H accelerator', () => {
+        expect(SHOW_LAYER_MANAGER_LABEL).to.equal('Show Layer Manager');
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true })).to.equal(true);
+        expect(showLayerManagerShortcut({ key: 'H', ctrlKey: true })).to.equal(true);
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true, shiftKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'h', metaKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true, altKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'g', ctrlKey: true })).to.equal(false);
     });
 });
 
