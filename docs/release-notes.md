@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Center Window
+
+- **Map menu**: Right-click the map and choose **Center Window** to move that point to the middle of the view. The zoom stays the same. Shell cache `jsmars-shell-v1.8.57`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

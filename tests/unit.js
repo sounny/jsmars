@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { centerWindowTarget } from '../src/ui/centerWindow.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,15 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Center Window', () => {
+    it('keeps the zoom and clamps the clicked point into the map', () => {
+        expect(centerWindowTarget({ lat: 20, lng: 40 }, 5)).to.deep.equal({ lat: 20, lng: 40, zoom: 5 });
+        expect(centerWindowTarget({ lat: 95, lng: -10 }, 3)).to.deep.equal({ lat: 90, lng: -10, zoom: 3 });
+        expect(centerWindowTarget({ lat: 0, lng: 12 }, Number.NaN)).to.deep.equal({ lat: 0, lng: 12, zoom: 0 });
+        expect(centerWindowTarget({ lat: 'x', lng: 1 }, 2)).to.equal(null);
     });
 });
 
