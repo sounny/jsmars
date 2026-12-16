@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { MEASURE_TITLE, measureShortcut } from '../src/ui/measureShortcut.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,17 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Measure shortcut', () => {
+    it('recognizes the desktop Measure accelerator', () => {
+        expect(MEASURE_TITLE).to.equal('Measure   Ctrl+\u21E7-M');
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(measureShortcut({ key: 'M', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(measureShortcut({ key: 'n', ctrlKey: true, shiftKey: true })).to.equal(false);
     });
 });
 
