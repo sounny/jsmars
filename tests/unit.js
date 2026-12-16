@@ -68,6 +68,7 @@ import { ShapeIO } from '../src/features/shapes/ShapeIO.js';
 import { PlacesManager } from '../src/features/places/PlacesManager.js';
 import { ExportTool } from '../src/features/export/ExportTool.js';
 import { URLStateEngine } from '../src/util/URLStateEngine.js';
+import { AUTOCLOSE_LABEL, AUTOCLOSE_TITLE, readAutocloseAddLayer, writeAutocloseAddLayer } from '../src/ui/autocloseAddLayer.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
@@ -19144,6 +19145,32 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Autoclose Add Layer', () => {
+    const key = 'jsmars.closeAddLayerOnSelection';
+    let previous;
+
+    beforeEach(() => {
+        previous = localStorage.getItem(key);
+        localStorage.removeItem(key);
+    });
+
+    afterEach(() => {
+        if (previous == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+    });
+
+    it('stays off until the desktop yes value is saved', () => {
+        expect(AUTOCLOSE_LABEL).to.equal('Autoclose Add Layer');
+        expect(AUTOCLOSE_TITLE).to.include('close the add layer dialog');
+        expect(readAutocloseAddLayer()).to.equal(false);
+        writeAutocloseAddLayer(true);
+        expect(localStorage.getItem(key)).to.equal('yes');
+        expect(readAutocloseAddLayer()).to.equal(true);
+        writeAutocloseAddLayer(false);
+        expect(readAutocloseAddLayer()).to.equal(false);
     });
 });
 
