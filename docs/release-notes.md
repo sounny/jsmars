@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Reset projection
+
+- **Map** (`resetProjection.js`): **0N, 0E** recenters the map on the equator and prime meridian and keeps the current zoom. Shell cache `jsmars-shell-v1.8.53`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

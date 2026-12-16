@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { resetProjectionTarget } from '../src/ui/resetProjection.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,14 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Reset projection', () => {
+    it('returns to 0N, 0E and keeps the current zoom', () => {
+        expect(resetProjectionTarget(5)).to.deep.equal({ lat: 0, lng: 0, zoom: 5 });
+        expect(resetProjectionTarget(2.5).zoom).to.equal(2.5);
+        expect(resetProjectionTarget(Number.NaN).zoom).to.equal(0);
     });
 });
 
