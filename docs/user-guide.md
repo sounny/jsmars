@@ -89,7 +89,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 ## Independent Geodesic Measurement (Distance, Azimuth, Area & Perimeter)
 1. Open **Measurement** under **Measure & Inspect** in the sidebar.
 2. Click **Distance** to draw a multi-segment polyline (computes planet-scaled geodesic length and initial forward **Azimuth** bearing $0^\circ\text{–}360^\circ$) or **Area** to draw a polygon (computes spherical **Area** and geodesic **Perimeter**).
-3. Measurements stay strictly isolated from the **Shapes** layer. Review values in the table, delete individual rows with **×**, or export to **GeoJSON** / **CSV**.
+3. Measurements stay strictly isolated from the **Shapes** layer. Review values in the table, delete individual rows with **×**, or export to **GeoJSON** / **CSV**. **Export Table (.tab)** writes the visible columns as a tab-separated file, the same layout as the desktop table export.
 
 ## Drawing Shapes, Geologic Patterns & Shapefile/WKT I/O
 1. Open the **Shapes** section under **Cartography & Geology** (or use the map draw toolbar).
