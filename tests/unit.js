@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { formatDesktopDistance, pathAngularDegrees, pixelsPerDegree } from '../src/ui/measureDistance.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,15 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Measure distance status', () => {
+    it('formats the desktop DISTANCE line at the current pixels per degree', () => {
+        const ppd = pixelsPerDegree(4);
+        expect(formatDesktopDistance(10, 100, ppd, 3396.2)).to.equal('DISTANCE   |   10.00° = 100 KM  ');
+        expect(pathAngularDegrees([{ lat: 0, lng: 0 }, { lat: 0, lng: 10 }])).to.be.closeTo(10, 1e-9);
+        expect(formatDesktopDistance(Number.NaN, 1, ppd, 3396.2)).to.equal('DISTANCE   |   ° = 1 KM  ');
     });
 });
 
