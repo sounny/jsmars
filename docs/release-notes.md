@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Resize Main View
+
+- **Map**: **Resize** arms a drag box. Releasing a box fits the map to that extent, matching the desktop Resize View tool. **Undo** restores the previous center and zoom. Escape or a second click cancels before the drag. Shell cache `jsmars-shell-v1.8.71`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
