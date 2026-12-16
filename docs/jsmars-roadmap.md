@@ -47,6 +47,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Pattern Library**: Planetary SVG `<pattern>` library for Ejecta Blanket, Crater Material, Volcanic Plains, Fracture Zone, Layered Deposits, and Chaos/Breccia (`StyleEditor.js`).
 - [x] **Style Manager**: Right-click context Style Editor applying SVG geologic fill patterns, stroke dash arrays, colors, and opacities to polygon/circle/rectangle shapes.
 - [x] **Drawing & GIS Attributes**: Points, Lines, Polygons, Circles, and Rectangles with multi-body geodesic buffering, custom attribute columns (`+ Column`), WKT (`.wkt`), and binary ESRI Shapefile triad (`.shp`/`.shx`/`.dbf`) import/export (`ShapeLayer.js`, `ShapeTable.js`, `ShapeIO.js`).
+- [x] **Draw Shape shortcut**: `Ctrl+Shift+X` starts a polygon, matching the desktop Draw Shape command, and leaves an in-progress shape draw selected.
 - [x] **Measurements**: Independent geodesic distance & area tools isolated from `ShapeLayer`, computing forward geodesic Azimuth ($0^\circ\text{–}360^\circ$), Length, Perimeter, and Spherical Area with per-row deletion (`MeasureTool.js`, `MeasurementTable.js`).
 
 ### 3.4 Investigate Tool (New)

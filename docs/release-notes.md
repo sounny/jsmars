@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Draw Shape shortcut
+
+- **Tools**: **Ctrl+Shift+X** starts a polygon, the same accelerator as the desktop Draw Shape command. If a shape is already being drawn, the shortcut leaves that draw selected. The polygon button tooltip reads `Draw Shape   Ctrl+⇧-X`. Shell cache `jsmars-shell-v1.8.69`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

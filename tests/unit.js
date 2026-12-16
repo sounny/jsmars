@@ -1,4 +1,5 @@
 import { jmarsState } from '../src/jmars-state.js';
+import { SHAPE_TITLE, shapeShortcut } from '../src/ui/shapeShortcut.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
@@ -19144,6 +19145,17 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Draw Shape shortcut', () => {
+    it('recognizes the desktop Draw Shape accelerator', () => {
+        expect(SHAPE_TITLE).to.equal('Draw Shape   Ctrl+\u21E7-X');
+        expect(shapeShortcut({ key: 'x', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(shapeShortcut({ key: 'X', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(shapeShortcut({ key: 'x', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(shapeShortcut({ key: 'x', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(shapeShortcut({ key: 'z', ctrlKey: true, shiftKey: true })).to.equal(false);
     });
 });
 
