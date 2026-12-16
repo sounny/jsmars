@@ -101,6 +101,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 ## Navigation & Quick Command Palette (`Ctrl+K`)
 - **Quick Command Palette (`Ctrl+K` / `⌘+K`):** Click **Search / Cmd** at the top of the map or press **Ctrl+K** anywhere to jump to IAU landmarks (typo-tolerant fuzzy search), fly directly to `lat, lon` coordinates, recall saved bookmarks, switch planetary bodies, toggle **2D | 3D**, or launch any science tool.
 - **Pan:** Click and drag the map.
+- **Previous Place / Next Place:** The arrows at the top-right of the map step through the last 20 views for the current body. A quick pan or zoom within half a second stays one view. **Alt+Left** and **Alt+Right** do the same.
 - **Zoom:** Use the +/- buttons or your mouse wheel.
 - **Coordinates:** View current Latitude/Longitude in the status bar. Click the format button to cycle between $E180$, $E360$, and $DMS$.
 - **Map Viewpoints:** Use the Map Options panel to jump between Global Equirectangular, North Polar (Planum Boreum), and South Polar (Planum Australe) views.
