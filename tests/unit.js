@@ -23,6 +23,7 @@ import {
     provenanceBannerHTML,
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
+import { SELECTION_TITLE, selectionShortcut } from '../src/ui/selectionTool.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
@@ -19144,6 +19145,17 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Selection tool', () => {
+    it('recognizes the desktop Selection accelerator', () => {
+        expect(SELECTION_TITLE).to.equal('Selection   Ctrl+\u21E7-D');
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(selectionShortcut({ key: 'D', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(selectionShortcut({ key: 'm', ctrlKey: true, shiftKey: true })).to.equal(false);
     });
 });
 
