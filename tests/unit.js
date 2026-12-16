@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { CONFIRM_EXIT_LABEL, CONFIRM_EXIT_MESSAGE, CONFIRM_EXIT_TITLE, leaveIsConfirmed, readConfirmExit, writeConfirmExit } from '../src/ui/confirmExit.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,27 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Confirm on exit', () => {
+    it('stays off until the user opts in, then requires a yes to leave', () => {
+        expect(CONFIRM_EXIT_LABEL).to.equal('Confirm on exit');
+        expect(CONFIRM_EXIT_TITLE).to.equal('Ask for a confirmation on exit of JMARS.');
+        expect(CONFIRM_EXIT_MESSAGE).to.equal('Exit JSMARS ?');
+        const store = {
+            value: null,
+            getItem() { return this.value; },
+            setItem(_key, value) { this.value = value; }
+        };
+        expect(readConfirmExit(store)).to.equal(false);
+        writeConfirmExit(store, true);
+        expect(readConfirmExit(store)).to.equal(true);
+        writeConfirmExit(store, false);
+        expect(readConfirmExit(store)).to.equal(false);
+        expect(leaveIsConfirmed(false, false)).to.equal(true);
+        expect(leaveIsConfirmed(true, true)).to.equal(true);
+        expect(leaveIsConfirmed(true, false)).to.equal(false);
     });
 });
 
