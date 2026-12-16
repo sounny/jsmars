@@ -106,6 +106,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **2D | 3D toggle.** 2D is the Leaflet map. 3D is a full-size CesiumJS globe, loaded from a pinned CDN release on first use.
 - [x] **Ellipsoids:** `Ellipsoid.MARS`, `Ellipsoid.MOON`, WGS84, and an IAU Europa ellipsoid. No Cesium ion token and no Earth basemap on other bodies.
 - [x] **Imagery drape** of the active WMS/XYZ layer. Camera syncs into 3D and back to 2D.
+- [x] **Sync 3D to Main View.** The globe looks at the 2D map center and keeps its camera distance.
 - [ ] **Elevation terrain** (MOLA / LOLA) is not implemented. The globe is the reference ellipsoid.
 
 ## Phase 7: Subsurface Geophysics & Advanced Cartography (Completed)

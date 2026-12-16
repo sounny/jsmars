@@ -22,6 +22,7 @@ import {
   formatGlobeCompactSummary,
   TWO_D_ONLY_TOOL_IDS
 } from './globeViewModel.js';
+import { sync3dTarget } from './syncToMainView.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -92,6 +93,13 @@ const ICONS = {
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
     { tag: 'line', attrs: { x1: '12', y1: '16', x2: '12', y2: '11.5' } },
     { tag: 'circle', attrs: { cx: '12', cy: '8', r: '0.6', fill: 'currentColor' } }
+  ],
+  sync: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '3' } },
+    { tag: 'line', attrs: { x1: '12', y1: '2', x2: '12', y2: '6' } },
+    { tag: 'line', attrs: { x1: '12', y1: '18', x2: '12', y2: '22' } },
+    { tag: 'line', attrs: { x1: '2', y1: '12', x2: '6', y2: '12' } },
+    { tag: 'line', attrs: { x1: '18', y1: '12', x2: '22', y2: '12' } }
   ],
   close: [
     { tag: 'line', attrs: { x1: '18', y1: '6', x2: '6', y2: '18' } },
@@ -166,6 +174,15 @@ export class ViewModeToggle {
       icon: ICONS.reset,
       onClick: () => this.resetView()
     });
+    this._syncBtn = this._iconButton({
+      id: 'globe-sync-btn',
+      label: 'Sync 3D to Main View',
+      srText: 'Sync',
+      tooltip: 'Sync 3D to Main View',
+      icon: ICONS.sync,
+      onClick: () => this.syncToMainView()
+    });
+    this._updateSyncEnabled();
 
     this._spinBtn = this._iconButton({
       id: 'globe-spin-btn',
@@ -228,6 +245,7 @@ export class ViewModeToggle {
     controls.appendChild(zoomIn);
     controls.appendChild(zoomOut);
     controls.appendChild(reset);
+    controls.appendChild(this._syncBtn);
     controls.appendChild(this._divider());
     controls.appendChild(this._spinBtn);
     controls.appendChild(this._gridBtn);
@@ -659,6 +677,7 @@ export class ViewModeToggle {
     this._globe.setAutoSpin(false);
     this._syncSpinLabel();
     this._applyCurrentLighting();
+    this._updateSyncEnabled();
   }
 
   _refreshFromMap(options) {
@@ -746,6 +765,27 @@ export class ViewModeToggle {
     btn3d.setAttribute('aria-pressed', is3d ? 'true' : 'false');
     document.body.classList.toggle('view-3d', is3d);
     if (this.noteEl) this.noteEl.hidden = !is3d;
+    this._updateSyncEnabled();
+  }
+
+  _updateSyncEnabled() {
+    if (!this._syncBtn) return;
+    const ready = this.mode === '3d' && !!this._globe.ready;
+    this._syncBtn.disabled = !ready;
+    this._syncBtn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+  }
+
+  /**
+   * Point the globe at the 2D map center without changing camera distance.
+   */
+  syncToMainView() {
+    if (this.mode !== '3d' || !this._globe.ready) return null;
+    const mapView = this.jmars.getViewState();
+    const camera = this._globe.getCameraView({ viewportHeightPx: this._viewportHeight() });
+    const target = sync3dTarget(mapView, camera);
+    if (!target) return null;
+    this._globe.setCameraView({ ...target, viewportHeightPx: this._viewportHeight() });
+    return target;
   }
 
   _setBusy(busy) {
