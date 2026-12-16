@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { zoomClickShortcut, zoomClickTarget } from '../src/ui/zoomClick.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,22 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Zoom click tools', () => {
+    it('recenters and steps one pixels-per-degree doubling', () => {
+        expect(zoomClickTarget({ lat: 10, lng: 20 }, 4, 'in', { min: 0, max: 18 }))
+            .to.deep.equal({ lat: 10, lng: 20, zoom: 5 });
+        expect(zoomClickTarget({ lat: 10, lng: 20 }, 4, 'out', { min: 0, max: 18 }))
+            .to.deep.equal({ lat: 10, lng: 20, zoom: 3 });
+        expect(zoomClickTarget({ lat: 95, lng: 0 }, 18, 'in', { min: 0, max: 18 }).zoom).to.equal(18);
+        expect(zoomClickTarget({ lat: 95, lng: 0 }, 18, 'in', { min: 0, max: 18 }).lat).to.equal(90);
+        expect(zoomClickTarget({ lat: 0, lng: 0 }, 0, 'out', { min: 0, max: 18 }).zoom).to.equal(0);
+        expect(zoomClickTarget({ lat: 'x', lng: 1 }, 4, 'in')).to.equal(null);
+        expect(zoomClickShortcut({ key: 'i', ctrlKey: true, shiftKey: true, altKey: false })).to.equal('in');
+        expect(zoomClickShortcut({ key: 'o', metaKey: true, shiftKey: true, altKey: false })).to.equal('out');
+        expect(zoomClickShortcut({ key: 'i', ctrlKey: true, shiftKey: false, altKey: false })).to.equal(null);
     });
 });
 
