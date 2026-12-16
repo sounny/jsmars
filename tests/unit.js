@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { PAN_TITLE, middlePanBy, panShortcut } from '../src/ui/panTool.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,18 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Pan tool', () => {
+    it('uses the desktop pan shortcut and middle-mouse drag direction', () => {
+        expect(PAN_TITLE).to.equal('Pan   Ctrl+\u21E7-P');
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(panShortcut({ key: 'P', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(middlePanBy(60, -10)).to.deep.equal([-60, 10]);
+        expect(middlePanBy(Number.NaN, 4)).to.deep.equal([0, 0]);
     });
 });
 
