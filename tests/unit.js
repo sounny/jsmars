@@ -1,5 +1,6 @@
 import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
+import { WINDOW_BOUNDS_LABEL, formatWindowBound, formatWindowBounds } from '../src/ui/windowBounds.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
@@ -19144,6 +19145,14 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Copy Window Bounds', () => {
+    it('writes north south east west in the desktop order', () => {
+        expect(WINDOW_BOUNDS_LABEL).to.equal('Copy Window Bounds');
+        expect(formatWindowBound(-0)).to.equal('0');
+        expect(formatWindowBounds(10.5, -20, 30, -40.25)).to.equal('10.5 -20 30 -40.25');
     });
 });
 
