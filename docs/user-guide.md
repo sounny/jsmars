@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **Check for Updates Schedule:** In Map Options, choose **Daily**, **Monthly** (30 days), **Never**, **On every start**, or **Weekly**. Opening the page records a check when one is due. **Never** leaves the last check time unchanged.
 
 ## Planetary Science Tools
 
