@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { ENTIRE_SURFACE_LABEL, ENTIRE_SURFACE_TITLE, MERIDIAN_CENTERED, MERIDIAN_LEFT, entireSurfaceTarget } from '../src/ui/entireSurface.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,22 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('View Entire Surface', () => {
+    it('names the two desktop meridians and their centers', () => {
+        expect(ENTIRE_SURFACE_LABEL).to.equal('View Entire Surface');
+        expect(ENTIRE_SURFACE_TITLE).to.equal('Resize to View Entire Surface');
+        expect(MERIDIAN_CENTERED).to.equal('Meridian centered (-180 to 180)');
+        expect(MERIDIAN_LEFT).to.equal('Meridian on left (0 to 360)');
+        expect(entireSurfaceTarget('centered')).to.deep.equal({
+            south: -90, west: -180, north: 90, east: 180, lat: 0, lng: 0
+        });
+        expect(entireSurfaceTarget('left')).to.deep.equal({
+            south: -90, west: 0, north: 90, east: 360, lat: 0, lng: 180
+        });
+        expect(entireSurfaceTarget('nope')).to.equal(null);
     });
 });
 

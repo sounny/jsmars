@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **View Entire Surface:** **View Entire Surface** fits the full map in the current window. Choose **Meridian centered (-180 to 180)** or **Meridian on left (0 to 360)**. Escape closes the menu.
 
 ## Planetary Science Tools
 
