@@ -23,6 +23,7 @@ import {
     provenanceBannerHTML,
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
+import { defaultHeap, heapChoices, parseHeapMegabytes, stackChoices, totalMemoryLine, usageLine, usagePercent } from '../src/ui/memorySettings.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
@@ -19144,6 +19145,29 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Memory Settings', () => {
+    it('builds the desktop heap and stack lists and reports the live heap', () => {
+        expect(heapChoices(8192)).to.include('512m');
+        expect(heapChoices(8192)).to.include('8G');
+        expect(heapChoices(8192)).to.not.include('9G');
+        expect(heapChoices(1000)).to.deep.equal(['512m', '768m']);
+        expect(heapChoices(1001)).to.include('1G');
+        expect(defaultHeap(heapChoices(8192))).to.equal('2G');
+        expect(defaultHeap(['512m', '768m'])).to.equal('768m');
+        const stacks = stackChoices();
+        expect(stacks[0]).to.equal('384k');
+        expect(stacks[stacks.length - 1]).to.equal('2016k');
+        expect(stacks).to.have.length(52);
+        expect(parseHeapMegabytes('512m')).to.equal(512);
+        expect(parseHeapMegabytes('2G')).to.equal(2048);
+        expect(usagePercent(250, 1000)).to.equal(25);
+        expect(usagePercent(1, 0)).to.equal(null);
+        expect(totalMemoryLine(8)).to.equal('You currently have 8192 MB total memory available.');
+        expect(totalMemoryLine(null)).to.contain('does not report total memory');
+        expect(usageLine(null, null)).to.contain('does not report how much of the heap');
     });
 });
 
