@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { CHECK_CANCEL, CHECK_CONTINUE, CHECK_UPDATES_LINES } from '../src/ui/checkUpdates.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,16 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Check for Updates', () => {
+    it('warns to save work and names the reload buttons', () => {
+        expect(CHECK_UPDATES_LINES[0]).to.equal('Reloading applies the latest JSMARS page.');
+        expect(CHECK_UPDATES_LINES[1]).to.equal('If you have work you would like to save in a session or layer file,');
+        expect(CHECK_UPDATES_LINES[2]).to.equal('make sure to save your work before reloading.');
+        expect(CHECK_CONTINUE).to.equal('CONTINUE');
+        expect(CHECK_CANCEL).to.equal('CANCEL');
     });
 });
 
