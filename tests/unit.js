@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { ALL_TUTORIALS_LABEL, HELP_TUTORIAL_LIST, JMARS_HOME_LABEL, parseTutorialList } from '../src/ui/helpLinks.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,18 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('JMARS Help links', () => {
+    it('keeps only JMARS https tutorial links and ignores markup', () => {
+        const items = parseTutorialList('Layer Manager\thttp://jmars.mars.asu.edu/introLayerManager\n<script>\tjavascript:alert(1)\n\nBad\thttps://example.com/nope\n');
+        expect(items).to.deep.equal([{ name: 'Layer Manager', href: 'https://jmars.mars.asu.edu/introLayerManager' }]);
+        const published = parseTutorialList(HELP_TUTORIAL_LIST);
+        expect(published).to.have.length(18);
+        expect(published[0].href).to.match(/^https:\/\/jmars\.mars\.asu\.edu\//);
+        expect(JMARS_HOME_LABEL).to.equal('JMARS HomePage');
+        expect(ALL_TUTORIALS_LABEL).to.equal('All Video Tutorials');
     });
 });
 
