@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **Latitude System:** Map Options → **Latitude System** shows the map center as **Ocentric** or **Ographic**. Ographic uses the body ellipsoid. The choice is remembered in this browser.
 
 ## Planetary Science Tools
 
