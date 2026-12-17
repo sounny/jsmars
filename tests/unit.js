@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { J2000_MS, ORBIT_UNAVAILABLE, SCLK_UNAVAILABLE, formatDefaultTime, normalizeTimeFormat } from '../src/ui/timeFormat.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,18 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Default time format', () => {
+    it('formats ET past J2000 and UTC, and does not invent a spacecraft clock', () => {
+        expect(formatDefaultTime(new Date(J2000_MS), 'et')).to.equal('et:69');
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'utc')).to.equal('utc:2026-12-17 11:00:00');
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'orbit')).to.equal(ORBIT_UNAVAILABLE);
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'sclk')).to.equal(SCLK_UNAVAILABLE);
+        expect(formatDefaultTime('nope', 'et')).to.equal('');
+        expect(normalizeTimeFormat('utc')).to.equal('utc');
+        expect(normalizeTimeFormat('nope')).to.equal('et');
     });
 });
 
