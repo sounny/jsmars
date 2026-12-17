@@ -23,6 +23,7 @@ import {
     provenanceBannerHTML,
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
+import { confirmMessage, pendingNotice, themeToApply } from '../src/ui/uiTheme.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
@@ -19144,6 +19145,18 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('UI Theme', () => {
+    it('keeps the current theme until a pending choice is reloaded', () => {
+        expect(themeToApply('dark', '')).to.equal('dark');
+        expect(themeToApply('dark', 'light')).to.equal('light');
+        expect(themeToApply('light', null)).to.equal('light');
+        expect(themeToApply('nope', 'nope')).to.equal('dark');
+        expect(confirmMessage('light')).to.contain("JMARS 'light' UI mode");
+        expect(confirmMessage('light')).to.contain('reload JSMARS');
+        expect(pendingNotice('dark')).to.equal('Next time you reload JSMARS, dark mode will take effect.');
     });
 });
 

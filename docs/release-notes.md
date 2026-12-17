@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — UI Theme
+
+- **Options**: **UI Theme** offers Dark mode and Light mode. Confirming a change saves it for the next reload, then the sidebar, status bar, and tool chrome use that theme. Map imagery is unchanged. Shell cache `jsmars-shell-v1.8.96`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
