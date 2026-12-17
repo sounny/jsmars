@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { downloadNameWithLocation, fileLocationPrefix } from '../src/ui/fileLocation.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,19 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Set Default File Location', () => {
+    it('keeps the last folder name and prefixes saved files', () => {
+        expect(fileLocationPrefix('C:\\\\Users\\\\me\\\\Mars Maps')).to.equal('Mars Maps');
+        expect(fileLocationPrefix('../maps')).to.equal('maps');
+        expect(fileLocationPrefix('  bad:*name  ')).to.equal('badname');
+        expect(fileLocationPrefix('')).to.equal('');
+        expect(downloadNameWithLocation('Mars Maps', 'notes.txt')).to.equal('Mars Maps-notes.txt');
+        expect(downloadNameWithLocation('Mars Maps', 'Mars Maps-notes.txt')).to.equal('Mars Maps-notes.txt');
+        expect(downloadNameWithLocation('', 'notes.txt')).to.equal('notes.txt');
+        expect(downloadNameWithLocation('maps', '')).to.equal('maps-download');
     });
 });
 

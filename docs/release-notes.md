@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Set Default File Location
+
+- **Options**: **Set Default File Location** remembers the last folder name. The browser still chooses the download folder. That name is added to the start of files saved from this page. **SELECT DIRECTORY** uses the browser folder picker when it is available. Shell cache `jsmars-shell-v1.8.94`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

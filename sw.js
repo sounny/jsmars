@@ -1,6 +1,6 @@
 /**
  * JSMARS - Service Worker (Application Shell & Offline Cache)
- * Version: jsmars-shell-v1.8.9
+ * Version: jsmars-shell-v1.8.94
  * 
  * Rules:
  * 1. Cache-first strategy for versioned owned local application shell assets.
@@ -12,7 +12,7 @@
  * 7. User-prompted update flow via SKIP_WAITING to avoid interrupting active workflows.
  */
 
-const CACHE_NAME = 'jsmars-shell-v1.8.9';
+const CACHE_NAME = 'jsmars-shell-v1.8.94';
 
 const PRECACHE_ASSETS = [
   './',
@@ -68,6 +68,7 @@ const PRECACHE_ASSETS = [
   './src/features/lunar-site/LunarSitePlanner.js',
   './src/features/lunar-site/PlannerCad.js',
   './src/features/lunar-site/PlannerCadExport.js',
+  './src/ui/fileLocation.js',
   './src/features/lunar-site/PlannerCharts.js',
   './src/features/lunar-site/PlannerExport.js',
   './src/features/lunar-site/PlannerRenderers.js',
