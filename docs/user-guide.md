@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **Set Default Web Browser:** In Map Options, choose **New tab** or **This tab**. A web page cannot start another program, so the desktop `%URL%` command is not used. **CLEAR** returns the choice to **New tab**. **OK** saves it.
 
 ## Planetary Science Tools
 

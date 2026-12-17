@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { linkOpensInThisTab, normalizeBrowserTarget } from '../src/ui/defaultBrowser.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,22 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Set Default Web Browser', () => {
+    const page = 'http://127.0.0.1/index.html';
+
+    it('defaults to a new tab and keeps this tab only for real links', () => {
+        expect(normalizeBrowserTarget('nope')).to.equal('new-tab');
+        expect(normalizeBrowserTarget('this-tab')).to.equal('this-tab');
+        expect(linkOpensInThisTab('new-tab', 'about.html', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'about.html', page)).to.equal(true);
+        expect(linkOpensInThisTab('this-tab', 'https://jmars.mars.asu.edu/', page)).to.equal(true);
+        expect(linkOpensInThisTab('this-tab', '#map', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'javascript:alert(1)', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'http://127.0.0.1/index.html', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'mailto:help@jmars.asu.edu', page)).to.equal(false);
     });
 });
 
