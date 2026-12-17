@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { clampFramePosition, shouldUndock } from '../src/ui/dockLayerManager.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,16 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Dock Layer Manager', () => {
+    it('undocks after a real drag and keeps the frame on screen', () => {
+        expect(shouldUndock({ x: 0, y: 0 }, { x: 4, y: 4 })).to.equal(false);
+        expect(shouldUndock({ x: 10, y: 10 }, { x: 30, y: 10 })).to.equal(true);
+        expect(shouldUndock(null, { x: 1, y: 1 })).to.equal(false);
+        expect(clampFramePosition(-40, 20, 360, 240, 1280, 900)).to.deep.equal({ x: 8, y: 20 });
+        expect(clampFramePosition(1200, 800, 360, 240, 1280, 900)).to.deep.equal({ x: 912, y: 652 });
     });
 });
 
