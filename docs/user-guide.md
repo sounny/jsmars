@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **Memory Meter:** In Map Options, **Memory Meter** shows a status-bar bar for the JavaScript heap, as a percent of the heap limit. It stays off until you turn it on. Clicking the bar runs garbage collection only when the browser exposes it.
 
 ## Planetary Science Tools
 
