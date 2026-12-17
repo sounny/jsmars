@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Longitude System
+
+- **Options**: Map Options → **Longitude System** offers Positive East 0 to 360, Positive East -180 to 180, Positive West 0 to 360, and Positive West -180 to 180. The readout follows the map center, and the choice is saved in this browser. Shell cache `jsmars-shell-v1.8.83`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
