@@ -34,6 +34,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 ## Phase 3: Science Tools (Feature Modules)
 ### 3.1 Crater Counting Tool (Foundation Implemented)
 - [x] **Interaction**: "Ghost Circle" cursor, Scroll to resize, Click to place.
+- [x] **Center on crater** and **Remove last crater** for the latest logged crater.
 - [x] **Data**: Table view (ID, Lat, Lon, Diameter).
 - [x] **Export**: CSV and GeoJSON format.
 
