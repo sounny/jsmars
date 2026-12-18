@@ -23,6 +23,7 @@ import {
     provenanceBannerHTML,
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
+import { ensureSessionName, replaceMessage, shouldConfirmReplace } from '../src/ui/saveSessionAs.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
@@ -19144,6 +19145,20 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Save Session As', () => {
+    it('names a session file and asks before replacing one already saved', () => {
+        expect(ensureSessionName('gale')).to.equal('gale.json');
+        expect(ensureSessionName('gale.JSON')).to.equal('gale.JSON');
+        expect(ensureSessionName(' folder/gale ')).to.equal('foldergale.json');
+        expect(ensureSessionName('  ')).to.equal('');
+        expect(shouldConfirmReplace('gale', ['gale.json'])).to.equal(true);
+        expect(shouldConfirmReplace('gale', ['other.json'])).to.equal(false);
+        expect(shouldConfirmReplace('  ', ['gale.json'])).to.equal(false);
+        expect(replaceMessage('gale')).to.contain('gale.json');
+        expect(replaceMessage('gale')).to.contain('Replace it?');
     });
 });
 
