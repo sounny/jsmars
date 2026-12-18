@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Undo Entire Surface Resize
+
+- **View**: **Resize to View Entire Surface** fits the whole body and remembers the center and zoom. **Undo Entire Surface Resize** restores that view once. Shell cache `jsmars-shell-v1.8.100`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

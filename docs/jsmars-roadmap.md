@@ -22,6 +22,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [ ] **Navigation Bar**:
     - Top bar with Zoom controls, Lat/Lon readout.
     - Unified Search/Landmark tool.
+- [x] **Undo Entire Surface Resize**: Restore the center and zoom from before the last whole-surface fit.
 - [x] **Quick Actions Palette (`Ctrl+K`)**:
     - [x] Accessible modal Command & Navigation Palette (`#quick-command-backdrop`) and top-HUD trigger (`#quick-cmd-trigger`).
     - [x] Unified fuzzy search across IAU landmarks, saved bookmarks, direct `lat, lon` coordinates, planetary body switches, 2D/3D view modes, science tools, and session actions.
