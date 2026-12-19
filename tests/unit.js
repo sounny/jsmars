@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { formatLatitudeSystem, normalizeLatitudeSystem } from '../src/ui/latitudeSystem.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,22 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Latitude System', () => {
+    it('shows ocentric latitude and converts ographic latitude with the body ellipsoid', () => {
+        expect(formatLatitudeSystem(45, 'ocentric', 'mars')).to.equal('45.000°');
+        expect(formatLatitudeSystem(0, 'ographic', 'mars')).to.equal('0.000°');
+        expect(formatLatitudeSystem(90, 'ographic', 'mars')).to.equal('90.000°');
+        expect(formatLatitudeSystem(-90, 'ographic', 'mars')).to.equal('-90.000°');
+        const graphic = `${toGraphic(45, 'mars').toFixed(3)}°`;
+        expect(formatLatitudeSystem(45, 'ographic', 'mars')).to.equal(graphic);
+        expect(graphic).to.not.equal('45.000°');
+        expect(formatLatitudeSystem(-45, 'ographic', 'mars')).to.equal(`${toGraphic(-45, 'mars').toFixed(3)}°`);
+        expect(formatLatitudeSystem(10, 'nope', 'mars')).to.equal('');
+        expect(normalizeLatitudeSystem('ographic')).to.equal('ographic');
+        expect(normalizeLatitudeSystem('nope')).to.equal('ocentric');
     });
 });
 
