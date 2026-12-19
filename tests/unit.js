@@ -24,6 +24,12 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    normalizeLayerName,
+    readLayerNames,
+    resolveLayerName,
+    writeLayerName
+} from '../src/ui/layerRename.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19150,27 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Layer rename', () => {
+    it('keeps a custom name and restores the default when the name is blank', () => {
+        expect(normalizeLayerName('  Ridge map  ')).to.equal('Ridge map');
+        expect(resolveLayerName('MOLA Color', 'Ridge map')).to.equal('Ridge map');
+        expect(resolveLayerName('MOLA Color', '   ')).to.equal('MOLA Color');
+        expect(resolveLayerName('MOLA Color', '<b>ridge</b>')).to.equal('<b>ridge</b>');
+    });
+
+    it('stores custom layer names and drops a blank name', () => {
+        const memory = new Map();
+        const storage = {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => { memory.set(key, String(value)); }
+        };
+        writeLayerName('mola', '  <b>ridge</b>  ', storage);
+        expect(readLayerNames(storage)).to.deep.equal({ mola: '<b>ridge</b>' });
+        writeLayerName('mola', '   ', storage);
+        expect(readLayerNames(storage)).to.deep.equal({});
     });
 });
 
