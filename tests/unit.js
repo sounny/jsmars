@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { formatDesktopCursor } from '../src/ui/cursorStatus.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,17 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop cursor status', () => {
+    it('formats the planetocentric east-longitude cursor line', () => {
+        expect(formatDesktopCursor(0, 10)).to.equal('OCENTRIC  0°N, 10°E ');
+        expect(formatDesktopCursor(-30.5, -10)).to.equal('OCENTRIC  30.5°S, 350°E ');
+        expect(formatDesktopCursor(10.1235, 10.1235)).to.equal('OCENTRIC  10.124°N, 10.124°E ');
+        expect(formatDesktopCursor(0, 10.1245)).to.equal('OCENTRIC  0°N, 10.124°E ');
+        expect(formatDesktopCursor(0, -180)).to.equal('OCENTRIC  0°N, 180°E ');
+        expect(formatDesktopCursor(Number.NaN, 10)).to.equal('');
     });
 });
 
