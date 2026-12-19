@@ -2045,6 +2045,25 @@ html {
   }
 }
 
+/* 361–414px phones (e.g. 375/390/414): the "Loaded" / "Loading (12)" label
+   pushed the pill past the right edge, so it was cut off. Keep the pill
+   icon-only on screen there; the label stays available to screen readers
+   (role="status" + aria-live) via a visually-hidden span. */
+@media (min-width: 361px) and (max-width: 414px) {
+  #status-bar #status-load-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 /* ==========================================================================
    32. PWA Install & Offline Network Status Banners
    ========================================================================== */
