@@ -23,6 +23,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 
 ## Accessibility & Keyboard Navigation
 - **Tool Accordions & Sections:** Every collapsible section header is fully keyboard accessible (`role="button"`). Press **Tab** to navigate and **Enter** or **Space** to toggle any tool panel open or closed.
+- **Selection:** Press **Ctrl+Shift+D** or click **Selection** on the map to return to the pointer. The shortcut leaves Selection on if it is already selected.
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
