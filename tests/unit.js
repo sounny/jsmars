@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { MEMORY_METER_UNAVAILABLE, cleanMemory, memoryMeterSample } from '../src/ui/memoryMeter.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,25 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Memory Meter', () => {
+    it('reports heap percent against the heap limit', () => {
+        const sample = memoryMeterSample({ usedJSHeapSize: 50 * 1024 * 1024, jsHeapSizeLimit: 200 * 1024 * 1024 }, true);
+        expect(sample.available).to.equal(true);
+        expect(sample.percent).to.equal(25);
+        expect(sample.limitMb).to.equal(200);
+        expect(sample.tooltip).to.equal('Memory: 25% of 200 MB used, click to clean');
+    });
+
+    it('stays honest when the heap or a collector is unavailable', () => {
+        expect(memoryMeterSample(null, false).tooltip).to.equal(MEMORY_METER_UNAVAILABLE);
+        expect(memoryMeterSample({ usedJSHeapSize: 10, jsHeapSizeLimit: 0 }, false).available).to.equal(false);
+        const hidden = memoryMeterSample({ usedJSHeapSize: 1024 * 1024, jsHeapSizeLimit: 2 * 1024 * 1024 }, false);
+        expect(hidden.percent).to.equal(50);
+        expect(hidden.tooltip).to.equal('Memory: 50% of 2 MB used. This browser does not expose a garbage collector.');
+        expect(cleanMemory()).to.equal(typeof gc === 'function');
     });
 });
 
