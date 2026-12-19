@@ -51,6 +51,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 
 ### 3.4 Investigate Tool (New)
 - [x] **Pixel Inspector**: Click to query WMS/Numeric values at a point.
+- [x] **Point sample readout**: Numeric map values use the desktop `0.00000` format, and the sample popup inserts layer names and returned values as text.
 - [ ] **Spectral Plot**: If multi-band data is available, plot spectrum.
 
 ## Phase 4: Data Management & Search

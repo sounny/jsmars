@@ -62,6 +62,7 @@ import { MeasureTool } from '../src/features/measure/MeasureTool.js';
 import { GroundTrackLayer } from '../src/features/groundtrack/GroundTrackLayer.js';
 import { HillshadeLayer } from '../src/features/hillshade/HillshadeLayer.js';
 import { SamplingTool } from '../src/features/sampling/SamplingTool.js';
+import { buildSamplePopup, displaySampleValue, formatDesktopNumeric } from '../src/features/sampling/sampleValue.js';
 import { NomenclatureTool } from '../src/features/nomenclature/NomenclatureTool.js';
 import { ColorRampEngine } from '../src/util/ColorRampEngine.js';
 import { ShapeIO } from '../src/features/shapes/ShapeIO.js';
@@ -19144,6 +19145,32 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop sample value readout', () => {
+    it('formats finite map values to five decimals with half-even rounding', () => {
+        expect(formatDesktopNumeric(1.2)).to.equal('1.20000');
+        expect(formatDesktopNumeric('1.234567')).to.equal('1.23457');
+        expect(formatDesktopNumeric('1.234565')).to.equal('1.23456');
+        expect(formatDesktopNumeric('1.234555')).to.equal('1.23456');
+        expect(formatDesktopNumeric(-1.234565)).to.equal('-1.23456');
+        expect(formatDesktopNumeric('nope')).to.equal(null);
+        expect(displaySampleValue('No Data')).to.equal('No Data');
+        expect(displaySampleValue('<b>1</b>')).to.equal('<b>1</b>');
+    });
+
+    it('builds the sample popup from text so markup-like values stay text', () => {
+        const el = buildSamplePopup({
+            id: '1',
+            lat: 18.65,
+            lng: 226.2,
+            values: [{ name: '<img src=x>', value: '1.2' }]
+        });
+        expect(el.querySelector('img')).to.equal(null);
+        expect(el.textContent).to.contain('<img src=x>');
+        expect(el.textContent).to.contain('1.20000');
+        expect(el.textContent).to.contain('Lat: 18.6500, Lon: 226.2000');
     });
 });
 
