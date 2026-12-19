@@ -15,9 +15,10 @@ export class NomenclatureTool {
   /**
    * @param {L.Map} map - The Leaflet map instance.
    * @param {string} containerId - DOM element ID for the tool's UI container.
+   * @param {NomenclatureLayer|null} [layer] - Existing layer, so Map Options does not draw a second copy.
    */
-  constructor(map, containerId) {
-    this.layer = new NomenclatureLayer(map);
+  constructor(map, containerId, layer = null) {
+    this.layer = layer || new NomenclatureLayer(map);
     this.container = document.getElementById(containerId);
     this.isActive = false;
     this.currentBody = (jmarsState.get('body') || 'mars').toLowerCase();
@@ -35,7 +36,7 @@ export class NomenclatureTool {
     });
 
     // Sync with jmarsState overlays
-    jmarsState.on('overlays-changed', (overlays) => {
+    jmarsState.on(EVENTS.OVERLAYS_CHANGED, (overlays) => {
       const shouldBeActive = !!overlays?.labels;
       if (this.isActive !== shouldBeActive) {
         this.isActive = shouldBeActive;
@@ -68,6 +69,7 @@ export class NomenclatureTool {
       jmarsState.toggleOverlay('labels', this.isActive);
     };
     this.container.appendChild(this.toggleBtn);
+    this.container.appendChild(this.buildDisplayControls());
 
     // Filters & Search container
     this.filterContainer = document.createElement('div');
@@ -139,6 +141,82 @@ export class NomenclatureTool {
 
     this.filterContainer.appendChild(typeGrid);
     this.container.appendChild(this.filterContainer);
+  }
+
+  /**
+   * Desktop point, label, color, and hover-tip controls.
+   * @returns {HTMLElement}
+   */
+  buildDisplayControls() {
+    const panel = document.createElement('div');
+    panel.className = 'nomenclature-display-settings';
+    panel.style.cssText = 'display:flex; flex-direction:column; gap:6px; margin-top:8px; font-size:12px; color:#cbd5e1;';
+
+    const points = this.labeledCheck('nomenclature-show-points', 'Show points', this.layer.showPoints, (checked) => {
+      this.layer.setDisplay({ showPoints: checked });
+    });
+    const labels = this.labeledCheck('nomenclature-show-labels', 'Show labels', this.layer.showLabels, (checked) => {
+      this.layer.setDisplay({ showLabels: checked });
+    });
+    const tips = this.labeledCheck('nomenclature-label-tips', 'Enable label tips', this.layer.enableTips, (checked) => {
+      this.layer.setDisplay({ enableTips: checked });
+    });
+    panel.append(
+      points,
+      this.colorRow('nomenclature-point-color', 'Point color', this.layer.pointColor, (value) => {
+        this.layer.setDisplay({ pointColor: value });
+      }),
+      labels,
+      this.colorRow('nomenclature-label-color', 'Label color', this.layer.labelColor, (value) => {
+        this.layer.setDisplay({ labelColor: value });
+      }),
+      tips
+    );
+    return panel;
+  }
+
+  /**
+   * @param {string} id
+   * @param {string} text
+   * @param {boolean} checked
+   * @param {(checked: boolean) => void} onChange
+   * @returns {HTMLLabelElement}
+   */
+  labeledCheck(id, text, checked, onChange) {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:32px;';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.id = id;
+    box.checked = checked;
+    box.setAttribute('aria-label', text);
+    box.addEventListener('change', () => onChange(box.checked));
+    label.append(box, document.createTextNode(text));
+    return label;
+  }
+
+  /**
+   * @param {string} id
+   * @param {string} text
+   * @param {string} value
+   * @param {(value: string) => void} onChange
+   * @returns {HTMLLabelElement}
+   */
+  colorRow(id, text, value, onChange) {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:32px;';
+    label.htmlFor = id;
+    const caption = document.createElement('span');
+    caption.textContent = text;
+    caption.style.flex = '1';
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.id = id;
+    input.value = value;
+    input.setAttribute('aria-label', text);
+    input.addEventListener('input', () => onChange(input.value));
+    label.append(caption, input);
+    return label;
   }
 
   // --- IAU Gazetteer Filtering & Spatial Metadata Solvers ---

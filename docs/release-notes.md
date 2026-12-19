@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Nomenclature display
+
+- **Nomenclature points, labels, and tips** (`NomenclatureLayer`, `NomenclatureTool`): The layer can hide points, hide labels, recolor them, and turn hover tips on or off. Defaults match the desktop: red points, white labels, both shown, tips on. A tip reads like `Olympus Mons  (18.65°, 226.2°,  624 km) ` plus the origin. Names are set with `textContent`. Map Options Feature Labels and the nomenclature tool draw one shared set of markers. Shell cache `jsmars-shell-v1.8.22`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

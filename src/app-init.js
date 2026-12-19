@@ -226,7 +226,11 @@ export function initJSMARSApp(options = {}) {
   const measureExportJsonBtn = document.getElementById('measure-export-json-btn');
   const measureExportCsvBtn = document.getElementById('measure-export-csv-btn');
 
-  const nomenclatureTool = new NomenclatureTool(jmars.map, 'nomenclature-tool-container');
+  const nomenclatureTool = new NomenclatureTool(
+    jmars.map,
+    'nomenclature-tool-container',
+    fixedOverlays.nomenclatureLayer
+  );
   const investigateTool = new InvestigateTool(jmars.map);
   const investigateBtn = document.getElementById('investigate-tool-btn');
 
