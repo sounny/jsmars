@@ -1,5 +1,10 @@
 # JSMARS Release Notes
 
+## JMARS ASCII polygon files
+**Date:** 2026-12-14
+
+### Highlights
+- **Shapes** can read and write the desktop JMARS ASCII polygon file (`FeatureProviderASCII`): one closed ring per line, east longitude then latitude, US number format with at most three fraction digits. Points and lines are omitted on export, and a `.txt` file of WKT is still imported as WKT. Service worker shell cache is `jsmars-shell-v1.8.12`.
 
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12

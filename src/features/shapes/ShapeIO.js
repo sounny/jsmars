@@ -1,6 +1,7 @@
 import { jmarsState } from '../../jmars-state.js';
 import { normalizeBodyKey } from '../../util/body.js';
 import { computeEllipsePolygon, getPlanetaryRadius } from '../../util/geo.js';
+import { looksLikeAsciiPolygons } from './AsciiShapeIO.js';
 
 /**
  * ShapeIO provides file import/export utilities for the Shape Layer.
@@ -115,8 +116,15 @@ export class ShapeIO {
           this.shapeLayer.fromKML(text);
           break;
         case 'wkt':
-        case 'txt':
           this.shapeLayer.fromWKT(text);
+          break;
+        case 'txt':
+          if (looksLikeAsciiPolygons(text)) {
+            const count = this.shapeLayer.fromASCII(text);
+            if (!count) this._notify('ASCII file has no polygons.', true);
+          } else {
+            this.shapeLayer.fromWKT(text);
+          }
           break;
         default:
           console.warn(`Unsupported file format: .${ext}`);
@@ -130,7 +138,7 @@ export class ShapeIO {
 
   /**
    * Export shapes in the selected format.
-   * @param {string} format - 'geojson', 'csv', 'kml', 'wkt', 'shp'
+   * @param {string} format - 'geojson', 'csv', 'kml', 'wkt', 'shp', 'ascii'
    */
   exportFile(format) {
     switch (format) {
@@ -146,6 +154,15 @@ export class ShapeIO {
       case 'wkt':
         this.shapeLayer.downloadWKT();
         break;
+      case 'ascii': {
+        const result = this.shapeLayer.downloadASCII();
+        if (!result.saved) {
+          this._notify('No polygons to export as JMARS ASCII.', true);
+        } else if (result.ignored) {
+          this._notify(`Saved ${result.saved} polygons. Ignored ${result.ignored} non-polygon shapes.`);
+        }
+        break;
+      }
       case 'shp':
         this._downloadShapefile();
         break;

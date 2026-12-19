@@ -3,6 +3,7 @@ import { jmarsState } from '../../jmars-state.js';
 import { normalizeBodyKey } from '../../util/body.js';
 import { computeBufferPolygon, computeEllipsePolygon, getPlanetaryRadius } from '../../util/geo.js';
 import { applyLeafletDrawPatch } from '../../util/leaflet-draw-patch.js';
+import { formatAsciiPolygons, parseAsciiPolygons, polygonFromGeometry } from './AsciiShapeIO.js';
 import { applyGeologicPatternToLayer } from './StyleEditor.js';
 import { ShapeIO } from './ShapeIO.js';
 
@@ -729,6 +730,61 @@ export class ShapeLayer {
     a.download = `shapes_${Date.now()}.kml`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  /**
+   * Import a desktop JMARS ASCII polygon file. Each line is one ring.
+   * @param {string} text
+   * @returns {number} Polygons added
+   */
+  fromASCII(text) {
+    const features = parseAsciiPolygons(text);
+    let added = 0;
+    const style = { color: '#4dabf7', weight: 2, fillOpacity: 0.2 };
+    features.forEach((feature) => {
+      const id = this.nextId++;
+      const layer = L.polygon(feature.positions.map(([lon, lat]) => [lat, lon]), style);
+      this._registerShape({
+        id,
+        layer,
+        type: 'polygon',
+        attributes: { name: `Polygon ${id}`, description: '' },
+        style: { ...style }
+      });
+      added++;
+    });
+    if (added > 0) {
+      document.dispatchEvent(new CustomEvent(EVENTS.SHAPES_IMPORTED, {
+        detail: { count: this.shapes.length }
+      }));
+    }
+    return added;
+  }
+
+  /**
+   * Download polygons as a JMARS ASCII .txt file. Points and lines are counted
+   * as ignored, matching FeatureProviderASCII.save.
+   * @returns {{ saved: number, ignored: number }}
+   */
+  downloadASCII() {
+    const features = [];
+    let ignored = 0;
+    this.shapes.forEach((shape) => {
+      const geometry = shape.layer?.toGeoJSON?.()?.geometry;
+      const polygon = polygonFromGeometry(geometry);
+      if (polygon) features.push(polygon);
+      else ignored++;
+    });
+    const result = formatAsciiPolygons(features);
+    if (!result.saved) return { saved: 0, ignored: ignored + result.ignored };
+    const blob = new Blob([result.text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shapes_${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    return { saved: result.saved, ignored: ignored + result.ignored };
   }
 
   /**
