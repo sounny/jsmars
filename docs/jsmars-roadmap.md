@@ -135,6 +135,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Planetary Hypsometric Tinting & Scientific Colormaps (`ColorRampEngine.js`)**:
     - [x] Multi-stop colormap generator (`mola_rainbow`, `viridis`, `magma`, `coolwarm`, `topographic`, `grayscale`).
     - [x] 256-step RGB LUT generation and array-to-RGBA direct buffer colorization.
+- [x] **Investigate spike markers** (`InvestigateTool`): Named spikes use the desktop DataSpike defaults — circle, green fill, black outline, white 15px label — with circle/square style and show or hide controls.
 - [x] **Topographic Slope & Landing Site Hazard Analysis (`ContourLayer.js`)**:
     - [x] Central difference numerical gradient estimator for terrain slope ($\theta^\circ$) and aspect facing directions ($\alpha^\circ$).
     - [x] Automated spatial safety categorization for lander/rover site certification.

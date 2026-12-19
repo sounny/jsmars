@@ -51,6 +51,14 @@ import { BodySelector } from '../src/ui/BodySelector.js';
 import { TrajectoryEngine } from '../src/features/orbit/TrajectoryEngine.js';
 import { ColorStretchControl } from '../src/ui/ColorStretchControl.js';
 import { InvestigateTool } from '../src/features/investigate/InvestigateTool.js';
+import {
+    defaultInvestigateDisplay,
+    defaultSpikeName,
+    normalizeSpikeColor,
+    normalizeSpikeLabelSize,
+    normalizeSpikeShape,
+    uniqueSpikeName
+} from '../src/features/investigate/investigateDisplay.js';
 import { ProjectionManager } from '../src/features/projections/ProjectionManager.js';
 import { ContourLayer } from '../src/features/contour/ContourLayer.js';
 import { CustomMapManager } from '../src/features/custom-map/CustomMapManager.js';
@@ -19144,6 +19152,33 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Investigate spike display', () => {
+    it('uses desktop DataSpike defaults and rejects blank or duplicate names', () => {
+        const display = defaultInvestigateDisplay();
+        expect(display.shape).to.equal('Circle');
+        expect(display.fill).to.equal('#00ff00');
+        expect(display.outline).to.equal('#000000');
+        expect(display.labelColor).to.equal('#ffffff');
+        expect(display.showMarker).to.equal(true);
+        expect(display.showLabel).to.equal(true);
+        expect(display.labelSize).to.equal(15);
+        expect(defaultSpikeName(0)).to.equal('Spike 0');
+        expect(normalizeSpikeShape('square', 'Circle')).to.equal('Square');
+        expect(normalizeSpikeShape('triangle', 'Circle')).to.equal('Circle');
+        expect(normalizeSpikeLabelSize(20, 15)).to.equal(20);
+        expect(normalizeSpikeLabelSize(9, 15)).to.equal(15);
+        expect(normalizeSpikeLabelSize(15.5, 15)).to.equal(15);
+        expect(normalizeSpikeColor('#00FF00', '#000000')).to.equal('#00ff00');
+        expect(normalizeSpikeColor('red', '#000000')).to.equal('#000000');
+        expect(normalizeSpikeColor('<svg>', '#ffffff')).to.equal('#ffffff');
+        expect(uniqueSpikeName('  ', ['Spike 0'])).to.deep.equal({ ok: false, reason: 'blank' });
+        expect(uniqueSpikeName('Spike 0', ['Spike 0'])).to.deep.equal({ ok: false, reason: 'duplicate' });
+        const accepted = uniqueSpikeName(' <b>xss</b> ', []);
+        expect(accepted.ok).to.equal(true);
+        expect(accepted.name).to.equal('<b>xss</b>');
     });
 });
 
