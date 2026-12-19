@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Measurement table export
+
+- **Measurement** (`tableExport.js`): **Export Table (.tab)** writes the visible measurement columns as tab-separated text with a header row. The delete column is omitted. Shell cache `jsmars-shell-v1.8.52`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

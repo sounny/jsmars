@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { formatTabTable, readHtmlTable } from '../src/features/measure/tableExport.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,44 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Measurement table export', () => {
+    it('writes a tab-separated table and skips a blank action column', () => {
+        const table = document.createElement('table');
+        const head = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        ['Name', 'Type', 'Value', ''].forEach((label) => {
+            const th = document.createElement('th');
+            th.textContent = label;
+            headRow.appendChild(th);
+        });
+        head.appendChild(headRow);
+        const body = document.createElement('tbody');
+        const row = document.createElement('tr');
+        const name = document.createElement('td');
+        const input = document.createElement('input');
+        input.value = 'Traverse\tA <b>';
+        name.appendChild(input);
+        const type = document.createElement('td');
+        type.textContent = 'Line (2)';
+        const value = document.createElement('td');
+        value.textContent = '12.5 km';
+        const action = document.createElement('td');
+        const del = document.createElement('button');
+        del.textContent = '×';
+        action.appendChild(del);
+        row.append(name, type, value, action);
+        body.appendChild(row);
+        table.append(head, body);
+
+        const parsed = readHtmlTable(table);
+        expect(parsed.headers).to.deep.equal(['Name', 'Type', 'Value']);
+        expect(formatTabTable(parsed.headers, parsed.rows)).to.equal(
+            'Name\tType\tValue\nTraverse A <b>\tLine (2)\t12.5 km\n'
+        );
+        expect(formatTabTable(['Name'], [])).to.equal('Name\n');
     });
 });
 
