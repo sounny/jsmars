@@ -1,6 +1,12 @@
 # JSMARS Release Notes
 
 
+## Craterstats .diam export
+**Date:** 2026-12-14
+
+### Highlights
+- **Crater counting** can write the two desktop JMARS Craterstats files (`FeatureProviderDIAM` and `FeatureProviderDIAM2014`): an older one-diameter-per-line `.diam`, and the 2014 `diameter lon lat` block. The header title and study area in km² are entered in the crater table, the same way the desktop asks for them before saving. Service worker shell cache is `jsmars-shell-v1.8.10`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

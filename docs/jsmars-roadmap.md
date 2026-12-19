@@ -35,7 +35,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 ### 3.1 Crater Counting Tool (Foundation Implemented)
 - [x] **Interaction**: "Ghost Circle" cursor, Scroll to resize, Click to place.
 - [x] **Data**: Table view (ID, Lat, Lon, Diameter).
-- [x] **Export**: CSV and GeoJSON format.
+- [x] **Export**: CSV, GeoJSON, and Craterstats `.diam` (old format and 2014 `diameter lon lat`).
 
 ### 3.2 Radial Profile Viewer (Foundation Implemented)
 - [x] **Algorithm**: Sample elevation along N radiating lines from a center point.
