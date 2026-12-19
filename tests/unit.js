@@ -24,6 +24,12 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    EDIT_BOOKMARK_LABEL,
+    cleanBookmarkName,
+    formatBookmarkPlace,
+    renameBookmark
+} from '../src/ui/bookmarkEdit.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19150,19 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Edit Bookmark', () => {
+    it('renames a bookmark and rejects an empty name', () => {
+        expect(EDIT_BOOKMARK_LABEL).to.equal('Edit Bookmark');
+        expect(cleanBookmarkName('  Gale  ')).to.equal('Gale');
+        const bookmark = { name: 'Olympus', lat: 18.65, lng: -133.8, body: 'mars' };
+        expect(renameBookmark(bookmark, '   ').ok).to.equal(false);
+        expect(bookmark.name).to.equal('Olympus');
+        expect(renameBookmark(bookmark, '  <b>Ridge</b>  ')).to.deep.equal({ ok: true, name: '<b>Ridge</b>' });
+        expect(bookmark.name).to.equal('<b>Ridge</b>');
+        expect(formatBookmarkPlace(bookmark)).to.equal('mars · 18.65°, -133.80°');
     });
 });
 
