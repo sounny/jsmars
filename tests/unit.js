@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { bookmarkDeleteMessage } from '../src/ui/bookmarkDelete.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,14 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Confirm bookmark deletion', () => {
+    it('names the bookmark in the desktop confirmation message', () => {
+        expect(bookmarkDeleteMessage('Olympus Mons')).to.equal('Are you sure you want to delete bookmarked Place named Olympus Mons');
+        expect(bookmarkDeleteMessage('<b>ridge</b>')).to.equal('Are you sure you want to delete bookmarked Place named <b>ridge</b>');
+        expect(bookmarkDeleteMessage('   ')).to.equal('Are you sure you want to delete bookmarked Place named Unnamed Bookmark');
     });
 });
 
