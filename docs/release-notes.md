@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Ground track colors
+
+- **Ground track start and end color** (`GroundTrackLayer`, `GroundTrackPanel`): The centerline is 3 pixels wide, matching the desktop ground-track stroke. It runs from a start color to an end color. Both begin as yellow (`#ffff00`). The blend uses the desktop shortest-path HSB mix. A non-hex entry keeps the previous color. Track names in the popup are set with `textContent`. The tracks remain an approximate Keplerian model, not a live ephemeris. Shell cache `jsmars-shell-v1.8.29`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

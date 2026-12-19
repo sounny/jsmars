@@ -3,6 +3,10 @@ import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
+import {
+    mixGroundTrackColor,
+    normalizeGroundTrackColor
+} from '../src/features/groundtrack/groundTrackColor.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
@@ -19144,6 +19148,21 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Ground track colors', () => {
+    it('starts at yellow and blends toward the end color', () => {
+        expect(normalizeGroundTrackColor('#FFFF00', '#000000')).to.equal('#ffff00');
+        expect(normalizeGroundTrackColor('yellow', '#ffff00')).to.equal('#ffff00');
+        expect(normalizeGroundTrackColor('<svg onload=alert(1)>', '#0000ff')).to.equal('#0000ff');
+        expect(mixGroundTrackColor('#ffff00', '#ffff00', 0.4)).to.equal('#ffff00');
+        expect(mixGroundTrackColor('#ffff00', '#ff0000', 0)).to.equal('#ffff00');
+        expect(mixGroundTrackColor('#ffff00', '#ff0000', 1)).to.equal('#ff0000');
+        const mid = mixGroundTrackColor('#ffff00', '#ff0000', 0.5);
+        expect(mid).to.match(/^#[0-9a-f]{6}$/);
+        expect(mid).to.not.equal('#ffff00');
+        expect(mid).to.not.equal('#ff0000');
     });
 });
 
