@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Bookmark Current Place shortcut
+
+- **Bookmarks**: **Ctrl+P** saves the current map view, matching the desktop Places shortcut. Shell cache `jsmars-shell-v1.8.112`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
