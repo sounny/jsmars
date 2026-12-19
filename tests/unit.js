@@ -420,6 +420,14 @@ describe('Geographic Utilities & Projections', () => {
         expect(east360).to.include('315');
     });
 
+    it('should format Lon, Lat when the desktop coordinate order is reversed', () => {
+        const swapped = formatLatLon(10, -45, { order: 'lonlat' });
+        expect(swapped).to.equal('-45.0000, 10.0000');
+        const dms = formatLatLon(10, -45, { order: 'lonlat', notation: 'dms' });
+        expect(dms.endsWith('N')).to.equal(true);
+        expect(dms.indexOf('W')).to.be.lessThan(dms.indexOf('N'));
+    });
+
     it('should compute spherical polygon area', () => {
         const polygon = [
             { lat: 0, lng: 0 },

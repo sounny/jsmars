@@ -20,6 +20,7 @@ export class ProjectionManager {
     this.currentProjection = 'cylindrical'; // 'cylindrical', 'north_polar', 'south_polar', 'orthographic', 'sinusoidal'
     this.latConvention = 'centric'; // 'centric' or 'graphic'
     this.lonConvention = 'east360'; // 'east360', 'east180', 'west360'
+    this.coordOrder = 'latlon'; // 'latlon' or 'lonlat'
 
     if (this.container) {
       this.init();
@@ -50,12 +51,12 @@ export class ProjectionManager {
               <span id="proj-copy-text">Copy</span>
             </button>
           </div>
-          <div class="telemetry-grid">
-            <div class="telemetry-stat">
+          <div class="telemetry-grid" id="proj-telemetry-grid">
+            <div class="telemetry-stat" id="proj-lat-stat">
               <span class="telemetry-stat-label">Latitude</span>
               <span id="proj-live-lat" class="telemetry-stat-value lat">0.0000°</span>
             </div>
-            <div class="telemetry-stat">
+            <div class="telemetry-stat" id="proj-lon-stat">
               <span class="telemetry-stat-label">Longitude</span>
               <span id="proj-live-lon" class="telemetry-stat-value lon">0.0000° E</span>
             </div>
@@ -126,6 +127,12 @@ export class ProjectionManager {
               </span>
             </div>
           </div>
+          <div class="custom-select-wrapper" style="margin-top: 8px;">
+            <select id="proj-order-select" aria-label="Coordinate order">
+              <option value="latlon">Lat, Lon</option>
+              <option value="lonlat">Lon, Lat</option>
+            </select>
+          </div>
         </div>
       </div>
     `;
@@ -135,7 +142,11 @@ export class ProjectionManager {
     this.btnSouth = this.container.querySelector('#proj-btn-south');
     this.latSelect = this.container.querySelector('#proj-lat-select');
     this.lonSelect = this.container.querySelector('#proj-lon-select');
+    this.orderSelect = this.container.querySelector('#proj-order-select');
 
+    this.telemetryGrid = this.container.querySelector('#proj-telemetry-grid');
+    this.latStatEl = this.container.querySelector('#proj-lat-stat');
+    this.lonStatEl = this.container.querySelector('#proj-lon-stat');
     this.liveLatEl = this.container.querySelector('#proj-live-lat');
     this.liveLonEl = this.container.querySelector('#proj-live-lon');
     this.copyCoordsBtn = this.container.querySelector('#proj-copy-coords-btn');
@@ -253,10 +264,18 @@ export class ProjectionManager {
       this.updateLiveCoordinates();
     });
 
+    this.orderSelect?.addEventListener('change', () => {
+      this.coordOrder = this.orderSelect.value === 'lonlat' ? 'lonlat' : 'latlon';
+      this.applyCoordOrder();
+      EventBus.emit(EVENTS.COORD_FORMAT_CHANGED, { order: this.coordOrder });
+    });
+
     // Copy Coordinates button with animated state
     if (this.copyCoordsBtn) {
       this.copyCoordsBtn.addEventListener('click', () => {
-        const text = `${this.liveLatEl?.textContent || ''}, ${this.liveLonEl?.textContent || ''}`;
+        const latText = this.liveLatEl?.textContent || '';
+        const lonText = this.liveLonEl?.textContent || '';
+        const text = this.coordOrder === 'lonlat' ? `${lonText}, ${latText}` : `${latText}, ${lonText}`;
         navigator.clipboard.writeText(text).then(() => {
           if (this.copyTextEl) this.copyTextEl.textContent = 'Copied!';
           this.copyCoordsBtn.classList.add('success');
@@ -315,6 +334,20 @@ export class ProjectionManager {
 
     this.liveLatEl.textContent = `${lat.toFixed(4)}°`;
     this.liveLonEl.textContent = displayLon;
+    this.applyCoordOrder();
+  }
+
+  /**
+   * Desktop coordinate order: Lat, Lon or Lon, Lat.
+   */
+  applyCoordOrder() {
+    if (!this.telemetryGrid || !this.latStatEl || !this.lonStatEl) return;
+    const lonFirst = this.coordOrder === 'lonlat';
+    const first = lonFirst ? this.lonStatEl : this.latStatEl;
+    const second = lonFirst ? this.latStatEl : this.lonStatEl;
+    if (this.telemetryGrid.firstElementChild !== first) {
+      this.telemetryGrid.insertBefore(first, second);
+    }
   }
 
   setProjection(proj) {
