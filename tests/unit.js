@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { formatLongitudeSystem, normalizeLongitudeSystem } from '../src/ui/longitudeSystem.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,22 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Longitude System', () => {
+    it('formats the four desktop longitude ranges from an east longitude', () => {
+        expect(formatLongitudeSystem(20, 'east360')).to.equal('20.000° E');
+        expect(formatLongitudeSystem(20, 'east180')).to.equal('20.000° E');
+        expect(formatLongitudeSystem(20, 'west360')).to.equal('340.000° W');
+        expect(formatLongitudeSystem(20, 'west180')).to.equal('-20.000° W');
+        expect(formatLongitudeSystem(-20, 'east180')).to.equal('-20.000° E');
+        expect(formatLongitudeSystem(-20, 'west360')).to.equal('20.000° W');
+        expect(formatLongitudeSystem(-20, 'west180')).to.equal('20.000° W');
+        expect(formatLongitudeSystem(190, 'east180')).to.equal('-170.000° E');
+        expect(formatLongitudeSystem(190, 'nope')).to.equal('');
+        expect(normalizeLongitudeSystem('west180')).to.equal('west180');
+        expect(normalizeLongitudeSystem('nope')).to.equal('east360');
     });
 });
 
