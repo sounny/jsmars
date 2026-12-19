@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **Set Default File Location:** In Map Options, enter a folder name. The browser still chooses the download folder. That name is added to the start of files saved from this page.
 
 ## Planetary Science Tools
 
