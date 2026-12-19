@@ -12,6 +12,12 @@ import { BandMathEngine } from '../src/features/bands/BandMathEngine.js';
 import { BandMathPanel } from '../src/features/bands/BandMathPanel.js';
 import { GridLayer } from '../src/features/grid/GridLayer.js';
 import { PlanetaryScaleBar } from '../src/ui/PlanetaryScaleBar.js';
+import {
+    sizeToScale,
+    northArrowGeometry,
+    normalizeNorthArrowSettings,
+    buildNorthArrowSvg
+} from '../src/ui/NorthArrow.js';
 import { RadarSounderEngine } from '../src/features/radar/RadarSounderEngine.js';
 import { RadarPanel } from '../src/features/radar/RadarPanel.js';
 import { KRCPanel } from '../src/features/krc/KRCPanel.js';
@@ -572,6 +578,54 @@ describe('Planetary Graphic Scale Bar', () => {
 
         const d3 = PlanetaryScaleBar.getFriendlyDistance(850000);
         expect(d3.text).to.equal('500 km');
+    });
+});
+
+describe('Desktop north arrow', () => {
+    it('should scale size 1–5 the way NorthArrow.java does', () => {
+        expect(sizeToScale(1)).to.equal(1);
+        expect(sizeToScale(3)).to.equal(1.4);
+        expect(sizeToScale(5)).to.equal(1.8);
+        expect(sizeToScale(0)).to.equal(1);
+        expect(sizeToScale(9)).to.equal(1.8);
+    });
+
+    it('should use the desktop 36×50 arrow with a notch at 30', () => {
+        const geo = northArrowGeometry(1);
+        expect(geo.tip).to.deep.equal([0, -25]);
+        expect(geo.botLeft).to.deep.equal([-18, 25]);
+        expect(geo.botCenter).to.deep.equal([0, 5]);
+        expect(geo.botRight).to.deep.equal([18, 25]);
+        expect(geo.outline).to.equal('M -18,25 L 0,-25 L 18,25 L 0,5 Z');
+        expect(geo.left).to.equal('M -18,25 L 0,-25 L 0,5 Z');
+        expect(geo.right).to.equal('M 0,-25 L 18,25 L 0,5 Z');
+    });
+
+    it('should default to a right-half fill and an N, and ignore markup colors', () => {
+        const settings = normalizeNorthArrowSettings(null);
+        expect(settings.fillLeft).to.equal(false);
+        expect(settings.fillRight).to.equal(true);
+        expect(settings.showText).to.equal(true);
+        expect(settings.arrowColor).to.equal('#000000');
+
+        const hostile = normalizeNorthArrowSettings({
+            arrowColor: '"><img src=x onerror=alert(1)>',
+            fillRight: false,
+            fillLeft: true,
+            showText: false
+        });
+        expect(hostile.arrowColor).to.equal('#000000');
+        expect(hostile.fillRight).to.equal(false);
+        expect(hostile.fillLeft).to.equal(true);
+        expect(hostile.showText).to.equal(false);
+
+        const svg = buildNorthArrowSvg(hostile);
+        const halves = svg.querySelectorAll('path[data-half]');
+        expect(halves.length).to.equal(1);
+        expect(halves[0].dataset.half).to.equal('left');
+        expect(halves[0].getAttribute('fill')).to.equal('#000000');
+        expect(svg.querySelector('text')).to.equal(null);
+        expect(svg.outerHTML).to.not.include('<img');
     });
 });
 
