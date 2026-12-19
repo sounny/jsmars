@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { LOCATION_INVALID, LOCATION_LATITUDE, LOCATION_TOOLTIP, parseLocationInput } from '../src/ui/locationInput.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,19 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Location field', () => {
+    it('recenters on coordinates and rejects the desktop error cases', () => {
+        expect(LOCATION_TOOLTIP).to.equal('Enter coordinates to update center of view.');
+        expect(LOCATION_INVALID).to.equal('Input error: Provided coordinates are not valid');
+        expect(LOCATION_LATITUDE).to.equal('Input error: Latitude may not exceed +/-90');
+        expect(parseLocationInput('10 S, 20 W')).to.deep.equal({ ok: true, lat: -10, lng: -20 });
+        expect(parseLocationInput('10 N, 190 E')).to.deep.equal({ ok: true, lat: 10, lng: -170 });
+        expect(parseLocationInput('   ')).to.deep.equal({ ok: false, empty: true });
+        expect(parseLocationInput('nope').error).to.equal(LOCATION_INVALID);
+        expect(parseLocationInput('95, 10').error).to.equal(LOCATION_LATITUDE);
     });
 });
 

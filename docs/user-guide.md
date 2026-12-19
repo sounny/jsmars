@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **Location field:** Type `lat, lon` (for example `10 S, 20 W`) and press Enter or **Go**. The map recenters and keeps its zoom. Invalid text reports “Input error: Provided coordinates are not valid”. A latitude past +/-90 reports “Input error: Latitude may not exceed +/-90”.
 
 ## Planetary Science Tools
 
