@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { navigationAction, panByHalfView } from '../src/ui/mapNavigation.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,23 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Map navigation keys', () => {
+    const view = { west: -20, east: 20, south: -10, north: 10 };
+
+    it('pans by half the view and zooms with the desktop page keys', () => {
+        expect(navigationAction('ArrowRight')).to.deep.equal({ type: 'pan', direction: 'right' });
+        expect(navigationAction('PageDown')).to.deep.equal({ type: 'zoom', delta: 1 });
+        expect(navigationAction('PageUp')).to.deep.equal({ type: 'zoom', delta: -1 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'right')).to.deep.equal({ lat: 0, lng: 20 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'left')).to.deep.equal({ lat: 0, lng: -20 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'up')).to.deep.equal({ lat: 10, lng: 0 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'down')).to.deep.equal({ lat: -10, lng: 0 });
+        expect(panByHalfView({ lat: 85, lng: 170 }, view, 'up').lat).to.equal(90);
+        expect(panByHalfView({ lat: 0, lng: 170 }, { west: 150, east: 190, south: -10, north: 10 }, 'right').lng).to.equal(-170);
+        expect(panByHalfView({ lat: 0, lng: 0 }, null, 'right')).to.equal(null);
     });
 });
 
