@@ -11,6 +11,7 @@ Welcome to JSMARS, a web-based planetary GIS viewer.
 - **Find Layers Faster:** Use the **Filter available layers** search box to narrow long layer lists by name or ID.
 - **Opacity:** Use the slider below each active layer name to adjust transparency.
 - **Settings:** Double-click an active layer, press **Enter/Space** when the layer item is focused, or use the **⚙ settings button** to open its settings panel with metadata, attribution, and a quick opacity control.
+- **Save and Load Layers:** In Session, **Save Layers...** downloads a JSON layer list. **Load Layers...** reads that list back onto the current body. Desktop `.jlf` files are Java archives and are refused. A list saved for another body is not loaded.
 
 
 ## Tool Categories & Organization

@@ -2,6 +2,13 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import {
+    JLF_MESSAGE,
+    bodyMismatchMessage,
+    buildLayerDocument,
+    mergeLoadedLayers,
+    parseLayerDocument
+} from '../src/ui/layerFiles.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19151,36 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Save and Load Layers', () => {
+    it('round-trips a JSON layer list and refuses a desktop jlf name', () => {
+        const doc = buildLayerDocument('Mars', [
+            { id: 'mars_viking', name: 'Viking', opacity: 0.5, visible: false },
+            { id: 'mola', opacity: 2, visible: true }
+        ]);
+        expect(doc.format).to.equal('jsmars-layers');
+        expect(doc.body).to.equal('mars');
+        expect(doc.layers[0]).to.deep.equal({ id: 'mars_viking', name: 'Viking', opacity: 0.5, visible: false });
+        expect(doc.layers[1].opacity).to.equal(1);
+        const parsed = parseLayerDocument(JSON.stringify(doc), 'layers.json');
+        expect(parsed.layers.map((layer) => layer.id)).to.deep.equal(['mars_viking', 'mola']);
+        expect(parseLayerDocument('not json', 'stack.jlf').error).to.equal(JLF_MESSAGE);
+        expect(parseLayerDocument('{', 'layers.json').error).to.include('not a JSMARS JSON layer list');
+        expect(bodyMismatchMessage('moon.json', 'moon', 'mars')).to.equal(
+            'Error - File moon.json is for planetary body: moon. The current body is: mars.'
+        );
+    });
+
+    it('adds loaded layers without dropping the rest of the stack', () => {
+        const merged = mergeLoadedLayers(
+            [{ id: 'base', opacity: 1, visible: true }, { id: 'old', opacity: 1, visible: true }],
+            [{ id: 'old', opacity: 0.25, visible: false }, { id: 'added', opacity: 1, visible: true }]
+        );
+        expect(merged.map((layer) => layer.id)).to.deep.equal(['base', 'old', 'added']);
+        expect(merged[1].opacity).to.equal(0.25);
+        expect(merged[1].visible).to.equal(false);
     });
 });
 
