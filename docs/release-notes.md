@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Check for Updates
+
+- **Help**: **Check for Updates** warns to save a session or layer file. **CONTINUE** reloads the page so the latest JSMARS shell can load. **CANCEL** closes the dialog. Shell cache `jsmars-shell-v1.8.88`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
