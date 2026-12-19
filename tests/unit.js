@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { FILE_CACHE_NOTE, FILE_CACHE_USING, formatCacheMegabytes } from '../src/ui/fileCache.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,17 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('File Cache Manager', () => {
+    it('reports cache size in ceiling megabytes and keeps the settings note', () => {
+        expect(formatCacheMegabytes(0)).to.equal('0 MB');
+        expect(formatCacheMegabytes(1)).to.equal('1 MB');
+        expect(formatCacheMegabytes(10 * 1024 * 1024)).to.equal('10 MB');
+        expect(formatCacheMegabytes(10 * 1024 * 1024 + 1)).to.equal('11 MB');
+        expect(FILE_CACHE_USING).to.equal('JSMARS is using: ');
+        expect(FILE_CACHE_NOTE).to.equal('Note that some disk space is always used for your settings.');
     });
 });
 
