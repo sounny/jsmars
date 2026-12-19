@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { REPORT_COPIED, REPORT_EMAIL_INVALID, REPORT_EMAIL_REQUIRED, buildReport, isReportEmail, reportDebugText, reportEmailLabel } from '../src/ui/reportProblem.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,27 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Report a Problem', () => {
+    it('requires a real email and keeps the debug summary local', () => {
+        expect(isReportEmail('a@b.c')).to.equal(true);
+        expect(isReportEmail('not-an-email')).to.equal(false);
+        expect(reportEmailLabel('', true)).to.equal(REPORT_EMAIL_REQUIRED);
+        expect(reportEmailLabel('bad', true)).to.equal(REPORT_EMAIL_INVALID);
+        expect(REPORT_COPIED).to.equal('Report copied to the clipboard');
+        const debug = reportDebugText({
+            body: 'mars', lat: 1, lng: 2, zoom: 3,
+            when: new Date('2026-12-17T07:00:00Z'),
+            userAgent: 'Test', language: 'en', screen: '800x600'
+        });
+        expect(debug).to.include('Current Body: mars');
+        expect(debug).to.not.include('IP');
+        const report = buildReport({ email: 'a@b.c', problem: 'pan the map', debug });
+        expect(report).to.include('Email: a@b.c');
+        expect(report).to.include('pan the map');
+        expect(report).to.include('Current Body: mars');
     });
 });
 
