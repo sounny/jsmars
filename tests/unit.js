@@ -53,6 +53,7 @@ import { ColorStretchControl } from '../src/ui/ColorStretchControl.js';
 import { InvestigateTool } from '../src/features/investigate/InvestigateTool.js';
 import { ProjectionManager } from '../src/features/projections/ProjectionManager.js';
 import { ContourLayer } from '../src/features/contour/ContourLayer.js';
+import { contourBin, parseContourBase } from '../src/features/contour/contourBase.js';
 import { CustomMapManager } from '../src/features/custom-map/CustomMapManager.js';
 import { LandingSitesLayer } from '../src/features/landing/LandingSitesLayer.js';
 import { RadialProfileTool } from '../src/features/profile/RadialProfileTool.js';
@@ -19144,6 +19145,29 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Contour base elevation', () => {
+    it('bins elevations from the desktop base and step', () => {
+        expect(contourBin(150, 0, 100)).to.equal(1);
+        expect(contourBin(50, 0, 100)).to.equal(0);
+        expect(contourBin(149, 50, 100)).to.equal(0);
+        expect(contourBin(150, 50, 100)).to.equal(1);
+        expect(contourBin(49, 50, 100)).to.equal(-1);
+        expect(contourBin(100, 0, 0)).to.equal(null);
+        expect(parseContourBase('-8200', 0)).to.equal(-8200);
+        expect(parseContourBase('nope', 0)).to.equal(0);
+        expect(parseContourBase('', 250)).to.equal(250);
+    });
+
+    it('keeps the last base when the field is not a number', () => {
+        const layer = new ContourLayer({});
+        expect(layer.baseElevation).to.equal(0);
+        layer.setParams({ baseElevation: 250 });
+        expect(layer.baseElevation).to.equal(250);
+        layer.setParams({ baseElevation: 'abc' });
+        expect(layer.baseElevation).to.equal(250);
     });
 });
 
