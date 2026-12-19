@@ -258,6 +258,7 @@ export function installLayerTooltip() {
   }
 
   function hideTip() {
+    window.clearTimeout(hideTimer);
     tip.hidden = true;
     tip.replaceChildren();
   }
@@ -315,6 +316,7 @@ export function installLayerTooltip() {
   }
 
   function showForEvent(event) {
+    window.clearTimeout(hideTimer);
     if (investigateActive()) {
       hideTip();
       return;
@@ -324,9 +326,14 @@ export function installLayerTooltip() {
       hideTip();
       return;
     }
-    const latlng = map.mouseEventToLatLng(event);
-    const containerPoint = map.mouseEventToContainerPoint(event);
-    lastPoint = { latlng, containerPoint, clientX: event.clientX, clientY: event.clientY, layerId: layer.id };
+    const latlng = event.latlng;
+    const containerPoint = event.containerPoint;
+    const origin = event.originalEvent || event;
+    if (!latlng || !containerPoint) {
+      hideTip();
+      return;
+    }
+    lastPoint = { latlng, containerPoint, clientX: origin.clientX, clientY: origin.clientY, layerId: layer.id };
     const queryable = layerIsQueryable(layer.id);
     renderTip(tooltipLines({
       name: layerName(layer.id),
@@ -334,7 +341,7 @@ export function installLayerTooltip() {
       lng: latlng.lng,
       pending: queryable,
       queryable
-    }), event.clientX, event.clientY);
+    }), origin.clientX, origin.clientY);
 
     querySerial += 1;
     const serial = querySerial;
