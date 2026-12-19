@@ -365,3 +365,9 @@ export class PlacesManager {
   }
 }
 
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit in the middle of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/layerRename.js').then((mod) => mod.scheduleLayerRename());
+}
+
