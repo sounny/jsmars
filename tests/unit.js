@@ -24,6 +24,11 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    bookmarkNameKey,
+    collapseDuplicateBookmarks,
+    upsertBookmarkByName
+} from '../src/ui/bookmarkUnique.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19149,32 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Unique bookmark names', () => {
+    it('treats names as the same when case and surrounding spaces differ', () => {
+        expect(bookmarkNameKey('  Ridge  ')).to.equal('ridge');
+        expect(bookmarkNameKey('<b>Ridge</b>')).to.equal('<b>ridge</b>');
+    });
+
+    it('replaces the existing bookmark and keeps its id', () => {
+        const next = upsertBookmarkByName([
+            { id: 'a', name: 'Ridge', lat: 1, lng: 2 },
+            { id: 'b', name: 'Other', lat: 3, lng: 4 }
+        ], { id: 'c', name: ' ridge ', lat: 9, lng: 8 });
+        expect(next).to.have.length(2);
+        expect(next[0]).to.include({ id: 'a', name: ' ridge ', lat: 9, lng: 8 });
+        expect(next[1].id).to.equal('b');
+    });
+
+    it('keeps the last bookmark when stored names collide', () => {
+        const collapsed = collapseDuplicateBookmarks([
+            { id: 'a', name: 'Ridge' },
+            { id: 'b', name: 'ridge' },
+            { id: 'c', name: '<b>ridge</b>' }
+        ]);
+        expect(collapsed.map((bookmark) => bookmark.id)).to.deep.equal(['b', 'c']);
     });
 });
 
