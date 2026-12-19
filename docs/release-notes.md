@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Autoclose Add Layer
+
+- **Layers**: **Layer Manager → Autoclose Add Layer** closes the available-layers list after a layer is added, matching the desktop option. It stays off until enabled, and the choice is remembered in this browser. Shell cache `jsmars-shell-v1.8.70`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
