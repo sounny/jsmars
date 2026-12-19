@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { isBookmarkShortcut } from '../src/ui/bookmarkShortcut.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,16 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Bookmark Current Place shortcut', () => {
+    it('accepts Ctrl+P and ignores typing in a field', () => {
+        expect(isBookmarkShortcut({ ctrlKey: true, key: 'p' })).to.equal(true);
+        expect(isBookmarkShortcut({ metaKey: true, key: 'P' })).to.equal(true);
+        expect(isBookmarkShortcut({ ctrlKey: true, shiftKey: true, key: 'p' })).to.equal(false);
+        expect(isBookmarkShortcut({ ctrlKey: true, key: 'p', target: { tagName: 'INPUT' } })).to.equal(false);
+        expect(isBookmarkShortcut({ key: 'p' })).to.equal(false);
     });
 });
 
