@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Bookmark path separators
+
+- **Bookmarks**: A bookmark name cannot contain `/` or `\`. Shell cache `jsmars-shell-v1.8.114`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

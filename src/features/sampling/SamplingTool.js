@@ -535,3 +535,8 @@ export class SamplingTool {
     }
 }
 
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit in the middle of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/bookmarkSeparator.js').then((mod) => mod.scheduleBookmarkSeparator());
+}
