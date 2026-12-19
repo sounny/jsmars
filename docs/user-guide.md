@@ -104,6 +104,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Zoom:** Use the +/- buttons or your mouse wheel.
 - **Coordinates:** View current Latitude/Longitude in the status bar. Click the format button to cycle between $E180$, $E360$, and $DMS$.
 - **Map Viewpoints:** Use the Map Options panel to jump between Global Equirectangular, North Polar (Planum Boreum), and South Polar (Planum Australe) views.
+- **Autosave:** Every 5 minutes, and when the page closes, JSMARS keeps a backup of the body, layers, and map view in this browser. In **Session**, **Restore Autosave** puts that backup back. Bookmarks already stay saved as you edit them. After 3 failed backups, autosave stops and asks you to use **Save Session**.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion.
 
 ## Troubleshooting

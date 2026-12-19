@@ -63,6 +63,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Session Management**:
     - [x] Save session (Active layers, order, opacity, craters, measurements, vector shapes with geologic patterns & custom attributes, bookmarks).
     - [x] Load session (JSON file upload with cross-body switch sequencing).
+    - [x] Autosave the body, layers, and map view every 5 minutes, with Restore Autosave.
 - [x] **Multi-body Support**:
     - [x] Body selector (Mars, Moon, Earth, Europa).
     - [ ] Configurable endpoints and coordinate systems.
