@@ -1,6 +1,6 @@
 /**
  * JSMARS - Service Worker (Application Shell & Offline Cache)
- * Version: jsmars-shell-v1.8.9
+ * Version: jsmars-shell-v1.8.113
  * 
  * Rules:
  * 1. Cache-first strategy for versioned owned local application shell assets.
@@ -12,7 +12,7 @@
  * 7. User-prompted update flow via SKIP_WAITING to avoid interrupting active workflows.
  */
 
-const CACHE_NAME = 'jsmars-shell-v1.8.9';
+const CACHE_NAME = 'jsmars-shell-v1.8.113';
 
 const PRECACHE_ASSETS = [
   './',
@@ -127,6 +127,7 @@ const PRECACHE_ASSETS = [
   './src/ui/QuickActions.js',
   './src/ui/ResetViewControl.js',
   './src/ui/SearchBar.js',
+  './src/ui/bookmarkEmptyName.js',
   './src/ui/SessionManager.js',
   './src/ui/ScienceProvenance.js',
   './src/ui/Sidebar.js',
