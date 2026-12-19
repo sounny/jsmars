@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Bookmarks by body
+
+- **Bookmarks**: The saved-views list and JSON export show the current body's bookmarks. Shell cache `jsmars-shell-v1.8.115`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

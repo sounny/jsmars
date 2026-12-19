@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { bookmarksForBody } from '../src/ui/bookmarkBody.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,21 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Bookmarks by body', () => {
+    it('keeps only the current body and treats markup as a name', () => {
+        const bookmarks = [
+            { id: 'mars-1', name: 'Olympus', body: 'Mars' },
+            { id: 'moon-1', name: '<b>Apollo</b>', body: 'moon' },
+            { id: 'mars-2', name: 'Jezero', body: 'mars' }
+        ];
+        const mars = bookmarksForBody(bookmarks, 'mars');
+        expect(mars.map((bookmark) => bookmark.id)).to.deep.equal(['mars-1', 'mars-2']);
+        const moon = bookmarksForBody(bookmarks, 'MOON');
+        expect(moon).to.have.length(1);
+        expect(moon[0].name).to.equal('<b>Apollo</b>');
     });
 });
 
