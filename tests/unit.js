@@ -111,6 +111,12 @@ import {
     SpaceCampCopilot
 } from '../src/features/spacecamp/SpaceCampCopilot.js';
 import { CraterLayer } from '../src/features/crater-counting/CraterLayer.js';
+import {
+    craterIncrementSteps,
+    defaultCraterIncrementMeters,
+    nextCraterDiameter,
+    normalizeCraterIncrement
+} from '../src/features/crater-counting/craterIncrement.js';
 import { applyLeafletDrawPatch } from '../src/util/leaflet-draw-patch.js';
 
 const expect = chai.expect;
@@ -19144,6 +19150,56 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Crater increment step size', () => {
+    it('uses the desktop body defaults and refuses a non-positive step', () => {
+        expect(defaultCraterIncrementMeters(3390)).to.equal(1000);
+        expect(defaultCraterIncrementMeters(200)).to.equal(100);
+        expect(defaultCraterIncrementMeters(50)).to.equal(10);
+        expect(defaultCraterIncrementMeters(0.5)).to.equal(1);
+        expect(normalizeCraterIncrement(250)).to.equal(250);
+        expect(normalizeCraterIncrement(0)).to.equal(null);
+        expect(normalizeCraterIncrement(-5)).to.equal(null);
+        expect(craterIncrementSteps({})).to.equal(10);
+        expect(craterIncrementSteps({ shiftKey: true })).to.equal(1);
+    });
+
+    it('changes the next diameter by ten steps, and stops at zero', () => {
+        expect(nextCraterDiameter(100000, -10, 1000)).to.equal(90000);
+        expect(nextCraterDiameter(100000, 1, 1000)).to.equal(101000);
+        expect(nextCraterDiameter(100, -10, 1000)).to.equal(0);
+    });
+
+    it('applies the step to the ghost circle instead of a percentage resize', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const crater = new CraterLayer(map);
+        try {
+            expect(crater.meterIncrement).to.equal(1000);
+            crater.setRadius(50000, { custom: true });
+            crater.adjustBySteps(-10);
+            expect(crater.currentRadius).to.equal(45000);
+            crater.onWheel({ deltaY: -1, shiftKey: true, preventDefault() {} });
+            expect(crater.currentRadius).to.equal(45000);
+            crater.isActive = true;
+            crater.onWheel({ deltaY: -1, shiftKey: true, preventDefault() {} });
+            expect(crater.currentRadius).to.equal(45500);
+            crater.onKeyDown({ key: ']', target: document.body, preventDefault() {} });
+            expect(crater.currentRadius).to.equal(50500);
+            expect(crater.setMeterIncrement(0)).to.equal(false);
+            expect(crater.meterIncrement).to.equal(1000);
+            expect(crater.setMeterIncrement(100)).to.equal(true);
+            crater.adjustBySteps(-1);
+            expect(crater.currentRadius).to.equal(50450);
+        } finally {
+            crater.deactivate();
+            map.remove();
+            mapDiv.remove();
+        }
     });
 });
 

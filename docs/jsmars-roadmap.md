@@ -34,6 +34,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 ## Phase 3: Science Tools (Feature Modules)
 ### 3.1 Crater Counting Tool (Foundation Implemented)
 - [x] **Interaction**: "Ghost Circle" cursor, Scroll to resize, Click to place.
+- [x] **Increment step size**: 10 km, 1 km, 100 m, 10 m, 1 m, or a custom metre step. A plain wheel notch changes the diameter by ten steps.
 - [x] **Data**: Table view (ID, Lat, Lon, Diameter).
 - [x] **Export**: CSV and GeoJSON format.
 
