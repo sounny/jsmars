@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Scale bar SI / Imperial units
+
+- **Scale units** (`PlanetaryScaleBar`, `StatusBar`, Display Overlays): the map scale bar and the status-bar scale can switch between **SI (km/m)** and **Imperial (mi/ft)**, matching the desktop scale layer (`ScaleLView` factors `0.621371192` mi/km and `3280.83989376` ft/km). Default remains SI. Shell cache `jsmars-shell-v1.8.14`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
