@@ -24,6 +24,11 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    globeGridDesired,
+    readGridGlobeVisible,
+    writeGridGlobeVisible
+} from '../src/ui/gridGlobe.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19149,23 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Grid on 3D', () => {
+    it('defaults on and turns the globe grid on only in 3D', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridGlobeVisible(memory)).to.equal(true);
+        writeGridGlobeVisible(memory, false);
+        expect(readGridGlobeVisible(memory)).to.equal(false);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: true, view3d: true })).to.equal(true);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: true, view3d: false })).to.equal(false);
+        expect(globeGridDesired({ gridActive: false, visibleOn3d: true, view3d: true })).to.equal(false);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: false, view3d: true })).to.equal(false);
     });
 });
 
