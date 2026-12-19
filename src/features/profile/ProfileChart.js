@@ -1,4 +1,5 @@
 import { EVENTS } from '../../constants.js';
+import { defaultProfileTickStyle, normalizeProfileTickColor } from './profileTickColor.js';
 
 /**
  * @module ProfileChart
@@ -16,6 +17,7 @@ export class ProfileChart {
         this.container = document.getElementById(containerId);
         this.canvas = null;
         this.ctx = null;
+        this.tickStyle = defaultProfileTickStyle();
 
         if (!this.container) {
             console.warn('ProfileChart container not found');
@@ -44,6 +46,48 @@ export class ProfileChart {
         controls.style.marginBottom = '5px';
         controls.style.textAlign = 'right';
         
+        const domainLabel = document.createElement('label');
+        domainLabel.htmlFor = 'profile-domain-tick';
+        domainLabel.textContent = 'Distance ticks';
+        domainLabel.style.cssText = 'font-size:10px; display:block;';
+        const domainInput = document.createElement('input');
+        domainInput.type = 'color';
+        domainInput.id = 'profile-domain-tick';
+        domainInput.value = this.tickStyle.domain;
+        domainInput.setAttribute('aria-label', 'Domain axis ticks color');
+        domainInput.style.cssText = 'width:100%; min-height:44px; padding:0; box-sizing:border-box;';
+
+        const rangeLabel = document.createElement('label');
+        rangeLabel.htmlFor = 'profile-range-tick';
+        rangeLabel.textContent = 'Elevation ticks';
+        rangeLabel.style.cssText = 'font-size:10px; display:block;';
+        const rangeInput = document.createElement('input');
+        rangeInput.type = 'color';
+        rangeInput.id = 'profile-range-tick';
+        rangeInput.value = this.tickStyle.range;
+        rangeInput.setAttribute('aria-label', 'Range axis ticks color');
+        rangeInput.style.cssText = 'width:100%; min-height:44px; padding:0; box-sizing:border-box;';
+
+        const ticks = document.createElement('div');
+        ticks.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:6px; text-align:left; margin-bottom:6px;';
+        const domainWrap = document.createElement('div');
+        domainWrap.append(domainLabel, domainInput);
+        const rangeWrap = document.createElement('div');
+        rangeWrap.append(rangeLabel, rangeInput);
+        ticks.append(domainWrap, rangeWrap);
+        controls.appendChild(ticks);
+        this.domainTickInput = domainInput;
+        this.rangeTickInput = rangeInput;
+
+        const applyTicks = () => {
+            this.setTickStyle({
+                domain: domainInput.value,
+                range: rangeInput.value
+            });
+        };
+        domainInput.addEventListener('input', applyTicks);
+        rangeInput.addEventListener('input', applyTicks);
+
         const exportBtn = document.createElement('button');
         exportBtn.className = 'tool-btn'; // Use existing style
         exportBtn.style.width = 'auto';
@@ -189,6 +233,11 @@ export class ProfileChart {
 
         this.lastProfiles = filteredProfiles;
         this.lastMeta = meta || {};
+        if (this.canvas) {
+            this.canvas.dataset.domainTick = this.tickStyle.domain;
+            this.canvas.dataset.rangeTick = this.tickStyle.range;
+            this.canvas.dataset.tickFont = String(this.tickStyle.fontPx);
+        }
         this.lastMetrics = null;
         const ctx = this.ctx;
         const w = this.canvas.width;
@@ -312,18 +361,29 @@ export class ProfileChart {
         };
 
         // Unclipped Y-axis extrema & X-axis distance labels
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '9.5px monospace';
+        ctx.fillStyle = this.tickStyle.range;
+        ctx.font = `${this.tickStyle.fontPx}px monospace`;
         ctx.textAlign = 'right';
         const maxYPos = Math.max(padT + 8, Math.min(h - padB - 12, scaleY(dataMaxElev) + 3));
         const minYPos = Math.max(maxYPos + 12, Math.min(h - padB, scaleY(dataMinElev) + 3));
         ctx.fillText(`${Math.round(dataMaxElev)}m`, padL - 5, maxYPos);
         ctx.fillText(`${Math.round(dataMinElev)}m`, padL - 5, minYPos);
 
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = this.tickStyle.domain;
+        ctx.font = `${this.tickStyle.fontPx}px monospace`;
         ctx.textAlign = 'left';
         ctx.fillText('0.0 km', padL, h - 6);
         ctx.textAlign = 'right';
         ctx.fillText(`${(maxDist / 1000).toFixed(1)} km`, w - padR, h - 6);
+    }
+
+    setTickStyle(partial = {}) {
+        const next = { ...this.tickStyle };
+        if (partial.domain != null) next.domain = normalizeProfileTickColor(partial.domain, this.tickStyle.domain);
+        if (partial.range != null) next.range = normalizeProfileTickColor(partial.range, this.tickStyle.range);
+        this.tickStyle = next;
+        if (this.domainTickInput && this.domainTickInput.value !== next.domain) this.domainTickInput.value = next.domain;
+        if (this.rangeTickInput && this.rangeTickInput.value !== next.range) this.rangeTickInput.value = next.range;
+        if (this.lastProfiles && this.lastProfiles.length) this.draw(this.lastProfiles, this.lastMeta);
     }
 }

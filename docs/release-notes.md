@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Profile chart tick colors
+
+- **Profile chart** (`ProfileChart`): Distance and elevation tick labels use the desktop chart color, white (`#ffffff`), at 12px. **Distance ticks** and **Elevation ticks** recolor the domain and range labels. A non-hex color is ignored. Shell cache `jsmars-shell-v1.8.34`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
