@@ -23,6 +23,7 @@ import {
     provenanceBannerHTML,
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
+import { ABOUT_ACRONYM, ABOUT_VERSION, aboutVersionLine } from '../src/ui/aboutDialog.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
@@ -19144,6 +19145,16 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('About dialog', () => {
+    it('names the browser client and its released version', () => {
+        expect(ABOUT_ACRONYM.map(([letter, rest]) => letter + rest).join(' ')).to.equal(
+            'JavaScript Mission-planning and Analysis for Remote Sensing'
+        );
+        expect(ABOUT_VERSION).to.equal('0.14.0');
+        expect(aboutVersionLine()).to.equal('Your version number is: 0.14.0');
     });
 });
 

@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — About
+
+- **Help**: **About** opens on the map with the JSMARS name, version 0.14.0, and a link to the About page. Shell cache `jsmars-shell-v1.8.101`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
