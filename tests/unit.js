@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { VIEW_LOG_CLOSE, VIEW_LOG_LABEL, appendLogLine, formatLogLine, logDialogTitle, trimLogLines } from '../src/ui/viewLog.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,23 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('View Log', () => {
+    it('titles the dialog and drops the oldest quarter past the cap', () => {
+        expect(VIEW_LOG_LABEL).to.equal('View Log');
+        expect(VIEW_LOG_CLOSE).to.equal('CLOSE');
+        const when = new Date(2026, 11, 17, 2, 5, 6);
+        expect(logDialogTitle(when)).to.equal('Log content as of 2026-12-17 02:05:06');
+        expect(formatLogLine('line   one\n', when)).to.equal('2026-12-17 02:05:06 line one');
+        const lines = Array.from({ length: 201 }, (_, i) => String(i));
+        const trimmed = trimLogLines(lines, 200, 4);
+        expect(trimmed).to.have.length(151);
+        expect(trimmed[0]).to.equal('50');
+        expect(trimmed[trimmed.length - 1]).to.equal('200');
+        expect(appendLogLine(['keep'], 'next', 2, 4)).to.deep.equal(['keep', 'next']);
+        expect(trimLogLines(null)).to.deep.equal([]);
     });
 });
 
