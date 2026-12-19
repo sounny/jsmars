@@ -4,6 +4,14 @@ import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
+import {
+    applyShapeLabel,
+    shapeLabelText,
+    SHAPE_LABEL_BORDER,
+    SHAPE_LABEL_COLOR,
+    SHAPE_LABEL_SIZE_PX,
+    SHAPE_LABEL_STYLE
+} from '../src/features/shapes/shapeLabel.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
 import { CraterTable } from '../src/features/crater-counting/CraterTable.js';
@@ -19144,6 +19152,34 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop shape labels', () => {
+    it('uses bold white 16px text with a black outline', () => {
+        expect(SHAPE_LABEL_COLOR).to.equal('#ffffff');
+        expect(SHAPE_LABEL_BORDER).to.equal('#000000');
+        expect(SHAPE_LABEL_STYLE).to.equal('bold');
+        expect(SHAPE_LABEL_SIZE_PX).to.equal(16);
+    });
+
+    it('reads the trimmed name and keeps markup as text', () => {
+        expect(shapeLabelText({ attributes: { name: '  Crater  ' } })).to.equal('Crater');
+        expect(shapeLabelText({ attributes: { name: '<img src=x>' } })).to.equal('<img src=x>');
+        expect(shapeLabelText({ attributes: { name: '   ' } })).to.equal('');
+    });
+
+    it('assigns the label through textContent', () => {
+        let tip = null;
+        const layer = {
+            bindTooltip(el) { tip = el; },
+            unbindTooltip() {}
+        };
+        const el = applyShapeLabel(layer, '<b>xss</b>');
+        expect(el.textContent).to.equal('<b>xss</b>');
+        expect(el.querySelector('b')).to.equal(null);
+        expect(tip).to.equal(el);
+        expect(applyShapeLabel({ })).to.equal(null);
     });
 });
 
