@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Confirm bookmark deletion
+
+- **Bookmarks**: Deleting a saved view opens **Confirm Bookmark Deletion** and names that bookmark. Shell cache `jsmars-shell-v1.8.110`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
