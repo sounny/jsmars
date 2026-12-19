@@ -1,6 +1,8 @@
 import { EVENTS } from '../../constants.js';
 import { to180, normalizeLon } from '../../util/geo.js';
 
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
 /**
  * @class GridLayer
  * @description Renders a planetary latitude/longitude graticule grid on the Leaflet map.
@@ -19,6 +21,7 @@ export class GridLayer {
     this.showMinor = true;
     this.showLabels = true;
     this.majorColor = '#38bdf8';
+    this.lineWidth = 1;
     this.minorColor = '#0284c7';
     this.majorOpacity = 0.6;
     this.minorOpacity = 0.25;
@@ -48,6 +51,50 @@ export class GridLayer {
     this.map.removeLayer(this.layerGroup);
     this.map.off('moveend', this._onMoveEnd);
     this.map.off('zoomend', this._onMoveEnd);
+  }
+
+  /**
+   * Desktop grid line widths are the integers 1 through 10.
+   * @param {number} value
+   * @returns {number|null}
+   */
+  static normalizeLineWidth(value) {
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < 1 || n > 10) return null;
+    return n;
+  }
+
+  /**
+   * Accept only a #rrggbb color so it can be used in line and label style.
+   * @param {string} value
+   * @returns {string|null}
+   */
+  static normalizeHexColor(value) {
+    return HEX_COLOR.test(value || '') ? value : null;
+  }
+
+  /**
+   * @param {number} value
+   * @returns {boolean}
+   */
+  setLineWidth(value) {
+    const width = GridLayer.normalizeLineWidth(value);
+    if (width == null) return false;
+    this.lineWidth = width;
+    if (this.isActive) this.render();
+    return true;
+  }
+
+  /**
+   * @param {string} value
+   * @returns {boolean}
+   */
+  setMajorColor(value) {
+    const color = GridLayer.normalizeHexColor(value);
+    if (!color) return false;
+    this.majorColor = color;
+    if (this.isActive) this.render();
+    return true;
   }
 
   /**
@@ -113,6 +160,23 @@ export class GridLayer {
     return `${Math.abs(latDeg).toFixed(this._getPrecision())}\u00b0${dir}`;
   }
 
+  /**
+   * Label markup from textContent so the coordinate text is not HTML.
+   * @param {string} text
+   * @returns {string}
+   */
+  _labelHtml(text) {
+    const span = document.createElement('span');
+    span.textContent = text;
+    span.style.fontSize = '10px';
+    span.style.color = this.majorColor;
+    span.style.fontWeight = 'bold';
+    span.style.background = 'rgba(0,0,0,0.6)';
+    span.style.padding = '1px 3px';
+    span.style.borderRadius = '2px';
+    return span.outerHTML;
+  }
+
   _getPrecision() {
     const interval = this.autoSpacing ? this.getAdaptiveSpacing().major : this.majorInterval;
     if (interval < 0.1) return 3;
@@ -161,7 +225,7 @@ export class GridLayer {
     for (let lat = startMajorLat; lat <= maxLat; lat += spacing.major) {
       const line = L.polyline([[lat, minLon - 5], [lat, maxLon + 5]], {
         color: this.majorColor,
-        weight: lat === 0 ? 2 : 1.2,
+        weight: lat === 0 ? Math.min(10, this.lineWidth + 1) : this.lineWidth,
         opacity: lat === 0 ? 0.9 : this.majorOpacity,
         interactive: false
       });
@@ -172,7 +236,7 @@ export class GridLayer {
         const labelPos = [lat, minLon + (maxLon - minLon) * 0.05];
         const labelIcon = L.divIcon({
           className: 'grid-lat-label',
-          html: `<span style="font-size:10px; color:${this.majorColor}; font-weight:bold; background:rgba(0,0,0,0.6); padding:1px 3px; border-radius:2px;">${this.formatLat(lat)}</span>`,
+          html: this._labelHtml(this.formatLat(lat)),
           iconSize: [60, 16],
           iconAnchor: [0, 8]
         });
@@ -203,7 +267,7 @@ export class GridLayer {
       const isPrime = (Math.abs(lon % 360) < 1e-4);
       const line = L.polyline([[minLat - 5, lon], [maxLat + 5, lon]], {
         color: this.majorColor,
-        weight: isPrime ? 2 : 1.2,
+        weight: isPrime ? Math.min(10, this.lineWidth + 1) : this.lineWidth,
         opacity: isPrime ? 0.9 : this.majorOpacity,
         interactive: false
       });
@@ -214,7 +278,7 @@ export class GridLayer {
         const labelPos = [minLat + (maxLat - minLat) * 0.05, lon];
         const labelIcon = L.divIcon({
           className: 'grid-lon-label',
-          html: `<span style="font-size:10px; color:${this.majorColor}; font-weight:bold; background:rgba(0,0,0,0.6); padding:1px 3px; border-radius:2px;">${this.formatLon(lon)}</span>`,
+          html: this._labelHtml(this.formatLon(lon)),
           iconSize: [60, 16],
           iconAnchor: [30, 0]
         });

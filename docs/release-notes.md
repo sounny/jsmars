@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Graticule line width and color
+
+- **Lat/Lon Grid** (`GridLayer`, `GridPanel`): major graticule lines use a desktop line width of 1–10 and a chosen `#rrggbb` color. The equator and prime meridian are one pixel thicker, capped at 10. Labels are built with `textContent`. Shell cache `jsmars-shell-v1.8.17`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
