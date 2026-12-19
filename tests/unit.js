@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { createPlaceHistory } from '../src/ui/viewHistory.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,33 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Recent places', () => {
+    const view = (lat, zoom = 2) => ({ lat, lng: 0, zoom });
+
+    it('keeps 20 views per body and drops the path ahead of a new motion', () => {
+        const history = createPlaceHistory();
+        history.record('mars', view(0), 0);
+        history.record('mars', view(1), 100);
+        expect(history.places('mars')).to.have.length(1);
+        expect(history.current('mars').lat).to.equal(1);
+        expect(history.canBack('mars')).to.equal(false);
+
+        history.record('mars', view(2), 700);
+        history.record('mars', view(3), 1400);
+        expect(history.back('mars').lat).to.equal(2);
+        expect(history.canForward('mars')).to.equal(true);
+        history.record('mars', view(9), 1500);
+        expect(history.places('mars').map(place => place.lat)).to.deep.equal([1, 2, 9]);
+        expect(history.canForward('mars')).to.equal(false);
+
+        for (let i = 0; i < 21; i += 1) history.record('moon', view(i), i * 600);
+        expect(history.places('moon')).to.have.length(20);
+        expect(history.places('moon')[0].lat).to.equal(1);
+        expect(history.current('moon').lat).to.equal(20);
+        expect(history.places('mars')).to.have.length(3);
     });
 });
 
