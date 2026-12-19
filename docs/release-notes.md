@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Grid on Panner
+
+- **Grid on Panner**: The Lat/Lon Grid draws its major lines on the Panner View. Visible on Panner starts on. Shell cache `jsmars-shell-v1.8.122`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

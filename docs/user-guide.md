@@ -81,6 +81,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 ### Planetary Lat/Lon Graticule Grid
 - Toggle the **Lat/Lon Grid** in the sidebar to overlay adaptive planetary coordinate graticule lines.
 - Customize line color, opacity, major/minor divisions, and coordinate notation formats ($0^\circ-360^\circ\text{ E}$, $\pm 180^\circ$, $0^\circ-360^\circ\text{ W}$).
+- **Visible on Panner:** When the Lat/Lon Grid is shown, the same major lines also draw on the Panner View. The checkbox starts on. Panner labels stay off.
 
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.

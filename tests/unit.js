@@ -24,6 +24,12 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    pannerGridLines,
+    pannerGridSpacing,
+    readGridPannerVisible,
+    writeGridPannerVisible
+} from '../src/ui/gridPanner.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19150,27 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Grid on panner', () => {
+    it('defaults on and draws major lines without labels', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridPannerVisible(memory)).to.equal(true);
+        writeGridPannerVisible(memory, false);
+        expect(readGridPannerVisible(memory)).to.equal(false);
+        expect(pannerGridSpacing(2, true, 10)).to.equal(30);
+        expect(pannerGridSpacing(2, false, 15)).to.equal(15);
+        const lines = pannerGridLines(30);
+        expect(lines.lats).to.include(0);
+        expect(lines.lats).to.include(30);
+        expect(lines.lons).to.include(0);
+        expect(lines.lons).to.include(-150);
+        expect(lines.lats).to.not.include(90);
     });
 });
 
