@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Recent map views
+
+- **Recent**: Saved Views lists the last 20 map views for the current body, newest first. Shell cache `jsmars-shell-v1.8.119`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
