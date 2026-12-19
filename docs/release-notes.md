@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Sync 3D to main view
+
+- **3D globe** (`syncToMainView.js`): **Sync** points the globe at the 2D map center and keeps the current camera distance. The control stays off until the globe is open. Shell cache `jsmars-shell-v1.8.54`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

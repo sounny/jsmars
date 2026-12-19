@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { sync3dTarget } from '../src/features/globe/syncToMainView.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -18596,7 +18597,11 @@ describe('Regression & Robustness Hardening: Geodesy, Bodies, State & Events', (
         });
 
         const btns = globeEl.querySelectorAll('button.globe-chrome-btn');
-        expect(btns.length).to.equal(7);
+        expect(btns.length).to.equal(8);
+        const syncBtn = globeEl.querySelector('#globe-sync-btn');
+        expect(syncBtn.getAttribute('aria-label')).to.equal('Sync 3D to Main View');
+        expect(syncBtn.disabled).to.equal(true);
+        expect(vmt.syncToMainView()).to.equal(null);
         btns.forEach((btn) => {
             expect(btn.querySelector('svg')).to.exist;
             expect(btn.querySelector('.sr-only')).to.exist;
@@ -19144,6 +19149,15 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Sync 3D to main view', () => {
+    it('looks at the map center and keeps the camera distance', () => {
+        const target = sync3dTarget({ lat: 20, lng: 40, zoom: 3 }, { heightMeters: 2500000, zoom: 6 });
+        expect(target).to.deep.equal({ lat: 20, lng: 40, heightMeters: 2500000 });
+        expect(sync3dTarget({ lat: 95, lng: 10, zoom: 2 }, null)).to.deep.equal({ lat: 90, lng: 10, zoom: 2 });
+        expect(sync3dTarget({ lat: 'nope', lng: 0 }, null)).to.equal(null);
     });
 });
 
