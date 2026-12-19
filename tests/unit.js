@@ -82,6 +82,7 @@ import { parseDXF, parseSVG, featureBounds, placeFeatures } from '../src/feature
 import { localFrame, cropGrid, terrainToOBJ, gridToGeoTIFF, featuresToDXF, toCSV } from '../src/features/lunar-site/Exporters.js';
 import { segmentDistance, polygonStats, polygonArea } from '../src/features/lunar-site/PlannerCad.js';
 import { SearchBar } from '../src/ui/SearchBar.js';
+import { ZOOM_FACTORS, ZOOM_MAX_LOG2, nearestZoomFactor, pixelsPerDegree, zoomForPpd, zoomFactorsForMaxZoom } from '../src/ui/zoomPpd.js';
 import { ShapeLayer } from '../src/features/shapes/ShapeLayer.js';
 import { ShapeTable } from '../src/features/shapes/ShapeTable.js';
 import { GEOLOGIC_PATTERNS, applyGeologicPatternToLayer } from '../src/features/shapes/StyleEditor.js';
@@ -19144,6 +19145,24 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop PPD zoom', () => {
+    it('lists powers of two and converts 32 PPD to a Leaflet zoom', () => {
+        expect(ZOOM_MAX_LOG2).to.equal(21);
+        expect(ZOOM_FACTORS).to.have.lengthOf(21);
+        expect(ZOOM_FACTORS[0]).to.equal(1);
+        expect(ZOOM_FACTORS[5]).to.equal(32);
+        expect(ZOOM_FACTORS[20]).to.equal(1 << 20);
+
+        const zoom = zoomForPpd(32);
+        expect(zoom).to.be.closeTo(Math.log2(22.5), 1e-9);
+        expect(pixelsPerDegree(zoom)).to.be.closeTo(32, 1e-6);
+        expect(nearestZoomFactor(zoom)).to.equal(32);
+        expect(nearestZoomFactor(2)).to.equal(8);
+        expect(zoomFactorsForMaxZoom(10)).to.include(1024);
+        expect(zoomFactorsForMaxZoom(10)).to.not.include(2048);
     });
 });
 
