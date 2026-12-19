@@ -67,6 +67,12 @@ export function installInvestigateShortcut() {
   if (installed) return true;
   if (!document.getElementById('investigate-tool-btn') || !document.getElementById('map')) return false;
   installed = true;
+  const button = document.getElementById('investigate-tool-btn');
+  button.style.minHeight = '44px';
+  button.style.display = 'inline-flex';
+  button.style.alignItems = 'center';
+  button.style.justifyContent = 'center';
+  button.style.boxSizing = 'border-box';
   document.addEventListener('keydown', onKeyDown);
   addHelpRow();
   return true;
