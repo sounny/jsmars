@@ -18,6 +18,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Drag-and-drop reordering (z-index).
     - [x] Double-click for "Settings/Options" panel.
     - [x] Added available-layer filtering to quickly find layers by name/ID.
+    - [x] **Reset Layers**: Confirms, then restores the current body's default layer.
     - [x] **Fixed Overlays**: Toggles for Grid, Scalebar.
 - [ ] **Navigation Bar**:
     - Top bar with Zoom controls, Lat/Lon readout.
