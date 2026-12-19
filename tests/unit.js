@@ -24,6 +24,13 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    RESTORE_ZOOM_KEY,
+    RESTORE_ZOOM_LABEL,
+    readRestoreZoom,
+    writeRestoreZoom,
+    zoomForBookmark
+} from '../src/ui/bookmarkZoomRestore.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19151,24 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Restore Zoom on Selection', () => {
+    it('defaults to keeping the current zoom, matching desktop Places', () => {
+        expect(RESTORE_ZOOM_LABEL).to.equal('Restore Zoom on Selection');
+        const memory = new Map();
+        const storage = {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => { memory.set(key, String(value)); }
+        };
+        expect(readRestoreZoom(storage)).to.equal(false);
+        expect(zoomForBookmark({ zoom: 6 }, 3, false)).to.equal(3);
+        writeRestoreZoom(true, storage);
+        expect(storage.getItem(RESTORE_ZOOM_KEY)).to.equal('1');
+        expect(readRestoreZoom(storage)).to.equal(true);
+        expect(zoomForBookmark({ zoom: 6 }, 3, true)).to.equal(6);
+        expect(zoomForBookmark({ zoom: 'nope' }, 4, true)).to.equal(4);
     });
 });
 
