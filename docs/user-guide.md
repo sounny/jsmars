@@ -85,6 +85,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.
 - Click **Export World File** to download `.pgw` or `.jgw` georeferencing sidecar files for direct import into QGIS, ArcGIS, and GDAL.
+- Click **Export Link Table** to download the desktop four-corner table. Each line is pixel x, pixel y, longitude, and latitude. Pixel y grows upward, so the first line is the northwest corner of the current map view.
 
 ## Independent Geodesic Measurement (Distance, Azimuth, Area & Perimeter)
 1. Open **Measurement** under **Measure & Inspect** in the sidebar.

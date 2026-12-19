@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { formatLinkTable, javaDouble } from '../src/features/export/georefLinkTable.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,24 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Georeference link table', () => {
+    it('writes the desktop four-corner table', () => {
+        expect(javaDouble(100)).to.equal('100.0');
+        expect(javaDouble(-10)).to.equal('-10.0');
+        expect(javaDouble(10.25)).to.equal('10.25');
+        const text = formatLinkTable({
+            west: -10, east: 10, south: -5, north: 5, width: 100, height: 50
+        });
+        expect(text).to.equal([
+            '0.0000\t50.0\t-10.0\t5.0',
+            '0.000\t0.0000\t-10.0\t-5.0',
+            '100.0\t50.0\t10.0\t5.0',
+            '100.0\t0.0000\t10.0\t-5.0'
+        ].join('\n'));
+        expect(formatLinkTable({ west: 0, east: 1, south: 0, north: 1, width: 0, height: 10 })).to.equal(null);
     });
 });
 
