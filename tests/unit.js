@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { CENTER_CRATER_LABEL, REMOVE_LAST_CRATER_LABEL, lastCrater, withoutCrater } from '../src/ui/craterFocus.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,21 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Center on crater', () => {
+    it('keeps the latest crater and drops it by id', () => {
+        expect(CENTER_CRATER_LABEL).to.equal('Center on crater');
+        expect(REMOVE_LAST_CRATER_LABEL).to.equal('Remove last crater');
+        const craters = [
+            { id: 'a', lat: 1, lng: 2 },
+            { id: 'b', lat: 10, lng: 20 }
+        ];
+        expect(lastCrater(craters)).to.deep.equal({ id: 'b', lat: 10, lng: 20 });
+        expect(lastCrater(withoutCrater(craters, 'b'))).to.deep.equal({ id: 'a', lat: 1, lng: 2 });
+        expect(lastCrater([])).to.equal(null);
+        expect(withoutCrater(null, 'a')).to.deep.equal([]);
     });
 });
 
