@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Time slider delay
+
+- **Mars time slider delay** (`TimeSlider`): Play waits a **Time delay** between frames, matching the desktop map-slider movie control. The delay starts at 1 second and accepts 0.5 through 5 seconds in steps of 0.5. A blank or other value keeps the previous delay. Changing the delay while playback is running pauses it. Shell cache `jsmars-shell-v1.8.28`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

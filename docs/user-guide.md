@@ -19,7 +19,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 2. **🌋 Cartography & Geology**: Crater counting with CSFD isochron dating, IAU planetary nomenclature, contour lines, dynamic hillshade relief, custom GeoTIFF upload, and vector shapes.
 3. **🛰️ Planetary Data & Orbital Layers**: Spacecraft landing sites (including updated NASA Artemis III October 2024 candidate regions), USGS ODE instrument footprint browser (Stamp), Keplerian orbit ground tracks, and interplanetary transfer trajectory planning.
 4. **🔬 Physical Models & Simulations [Modeled]**: KRC 1D thermal conduction, MCD vertical atmospheric profiler, subsurface radar sounding, and multispectral mineral ratio proxies.
-5. **🚀 Mission Planning & 3D Visualization**: Full-screen Lunar Base Site Planner (LOLA South Pole DEMs, slope hazards, blast buffers, DXF/SVG CAD site imports), 3D interactive globe and terrain viewer, Mars solar time slider, and publication cartographic map export.
+5. **🚀 Mission Planning & 3D Visualization**: Full-screen Lunar Base Site Planner (LOLA South Pole DEMs, slope hazards, blast buffers, DXF/SVG CAD site imports), 3D interactive globe and terrain viewer, Mars solar time slider, and publication cartographic map export. The time slider play control waits a **Time delay** between frames. It starts at 1 second and can be set from 0.5 to 5 seconds in steps of 0.5. Changing the delay while playback is running pauses it.
 
 ## Accessibility & Keyboard Navigation
 - **Tool Accordions & Sections:** Every collapsible section header is fully keyboard accessible (`role="button"`). Press **Tab** to navigate and **Enter** or **Space** to toggle any tool panel open or closed.
