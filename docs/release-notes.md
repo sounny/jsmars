@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Bookmark labels
+
+- **Bookmarks**: **Labels** stores a comma-separated list and groups labeled saved views under those labels. Shell cache `jsmars-shell-v1.8.107`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

@@ -200,3 +200,9 @@ export class PWAManager {
     }
   }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../ui/bookmarkLabels.js').then((mod) => mod.scheduleBookmarkLabels());
+}
