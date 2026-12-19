@@ -1,6 +1,7 @@
 import { jmarsState } from '../../jmars-state.js';
 import { normalizeBodyKey } from '../../util/body.js';
 import { computeEllipsePolygon, getPlanetaryRadius } from '../../util/geo.js';
+import { looksLikeJmarsCsv } from './CsvShapeIO.js';
 
 /**
  * ShapeIO provides file import/export utilities for the Shape Layer.
@@ -109,7 +110,12 @@ export class ShapeIO {
           this.shapeLayer.fromGeoJSON(JSON.parse(text));
           break;
         case 'csv':
-          this.shapeLayer.fromCSV(text);
+          if (looksLikeJmarsCsv(text)) {
+            const count = this.shapeLayer.fromJmCSV(text);
+            if (!count) this._notify('JMARS CSV file has no shapes.', true);
+          } else {
+            this.shapeLayer.fromCSV(text);
+          }
           break;
         case 'kml':
           this.shapeLayer.fromKML(text);
@@ -142,6 +148,11 @@ export class ShapeIO {
         break;
       case 'csv':
         this._downloadCSV();
+        break;
+      case 'jmcsv':
+        if (!this.shapeLayer.downloadJmCSV()) {
+          this._notify('No shapes to export as JMARS CSV.', true);
+        }
         break;
       case 'wkt':
         this.shapeLayer.downloadWKT();

@@ -1,5 +1,10 @@
 # JSMARS Release Notes
 
+## JMARS CSV shape files
+**Date:** 2026-12-14
+
+### Highlights
+- **Shapes** can read and write the desktop JMARS CSV shape file (`FeatureProviderCSV`). Point files use `longitude,latitude` and `Label:string`, with coordinates printed like `DecimalFormat("#.#####")`. A line or polygon switches the file to a `geometry` WKT column. `# lon_dir = west` and `E`/`W`/`N`/`S` suffixes are honored on import. The existing CSV export is unchanged. Service worker shell cache is `jsmars-shell-v1.8.13`.
 
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
