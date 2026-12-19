@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Restore bookmark projection
+
+- **Bookmarks**: New bookmarks store the current viewpoint, and **Restore Projection on Selection** restores it. Shell cache `jsmars-shell-v1.8.118`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
