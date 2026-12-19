@@ -2,6 +2,14 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import {
+    RELOAD_LAYERS_EMPTY,
+    RELOAD_LAYERS_LABEL,
+    RELOAD_LAYERS_STATUS,
+    layerSnapshot,
+    rememberLayers,
+    savedLayersFor
+} from '../src/ui/reloadSavedLayers.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19152,35 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Reload Saved Layers', () => {
+    function memoryStorage() {
+        const store = {};
+        return {
+            getItem(key) { return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null; },
+            setItem(key, value) { store[key] = String(value); }
+        };
+    }
+
+    it('keeps the first stack for a body and restores that stack', () => {
+        expect(RELOAD_LAYERS_LABEL).to.equal('Reload Saved Layers');
+        expect(RELOAD_LAYERS_STATUS).to.equal('Reloaded saved layers');
+        expect(RELOAD_LAYERS_EMPTY).to.equal('No saved layers for this body.');
+        expect(layerSnapshot([
+            { id: 'mars_viking', opacity: 2, visible: true },
+            { id: '  ', opacity: 1 },
+            null
+        ])).to.deep.equal([{ id: 'mars_viking', opacity: 1, visible: true }]);
+
+        const storage = memoryStorage();
+        rememberLayers('Mars', [{ id: 'mars_viking', opacity: 1, visible: true }], storage);
+        rememberLayers('mars', [{ id: 'mars_wms_viking', opacity: 0.4, visible: false }], storage);
+        expect(savedLayersFor('MARS', storage)).to.deep.equal([
+            { id: 'mars_viking', opacity: 1, visible: true }
+        ]);
+        expect(savedLayersFor('', storage)).to.equal(null);
     });
 });
 
