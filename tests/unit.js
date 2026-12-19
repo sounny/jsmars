@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { isInvestigateShortcut } from '../src/ui/investigateShortcut.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,16 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Investigate shortcut', () => {
+    it('accepts Ctrl+Shift+C and ignores typing in a field', () => {
+        expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: true, key: 'C' })).to.equal(true);
+        expect(isInvestigateShortcut({ metaKey: true, shiftKey: true, key: 'c' })).to.equal(true);
+        expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: false, key: 'c' })).to.equal(false);
+        expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: true, key: 'c', target: { tagName: 'INPUT' } })).to.equal(false);
+        expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: true, key: 'e' })).to.equal(false);
     });
 });
 
