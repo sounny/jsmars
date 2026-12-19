@@ -78,6 +78,9 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 
 ## Planetary Cartography & Overlays
 
+### Main and panner marks
+The main map shows a circled **M** at the bottom left. The panner shows a circled **P** at its top left. Under **Map Options**, **Hide M & P Icons** hides both marks. The choice is remembered in this browser.
+
 ### Planetary Lat/Lon Graticule Grid
 - Toggle the **Lat/Lon Grid** in the sidebar to overlay adaptive planetary coordinate graticule lines.
 - Customize line color, opacity, major/minor divisions, and coordinate notation formats ($0^\circ-360^\circ\text{ E}$, $\pm 180^\circ$, $0^\circ-360^\circ\text{ W}$).

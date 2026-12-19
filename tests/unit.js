@@ -71,6 +71,7 @@ import { URLStateEngine } from '../src/util/URLStateEngine.js';
 import { PWAManager } from '../src/pwa/PWAManager.js';
 import { MobileSheet } from '../src/ui/MobileSheet.js';
 import { SessionManager } from '../src/ui/SessionManager.js';
+import { HIDE_MP_LABEL, HIDE_MP_TITLE, readHideMPIcons, writeHideMPIcons } from '../src/ui/mapPaneIcons.js';
 import { LayerManager } from '../src/ui/layer-manager.js';
 import { StampQueryPanel } from '../src/features/stamp/StampQueryPanel.js';
 import { normalizeBodyKey, switchActiveBody } from '../src/util/body.js';
@@ -19144,6 +19145,31 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Main and panner marks', () => {
+    const key = 'jsmars.hideMPIcons';
+    let previous;
+
+    beforeEach(() => {
+        previous = localStorage.getItem(key);
+        localStorage.removeItem(key);
+    });
+
+    afterEach(() => {
+        if (previous == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+    });
+
+    it('shows the marks by default and remembers Hide M & P Icons', () => {
+        expect(HIDE_MP_LABEL).to.equal('Hide M & P Icons');
+        expect(HIDE_MP_TITLE).to.include('M and P icons');
+        expect(readHideMPIcons()).to.equal(false);
+        writeHideMPIcons(true);
+        expect(readHideMPIcons()).to.equal(true);
+        writeHideMPIcons(false);
+        expect(readHideMPIcons()).to.equal(false);
     });
 });
 

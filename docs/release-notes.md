@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Main and panner marks
+
+- **Map**: The main view shows a circled **M** at the bottom left, and the panner shows a circled **P** at its top left, matching the desktop view marks. **Map Options → Hide M & P Icons** hides both and remembers the choice. Shell cache `jsmars-shell-v1.8.66`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
