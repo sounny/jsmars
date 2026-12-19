@@ -114,6 +114,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Polar ice stratigraphy and dielectric interface detection.
     - [x] Radargram CSV export and track camera fly-to.
     - [x] UI Model badge, illustrative-preset disclaimer, and PDS SHARAD/MARSIS archive links (not observed radargrams).
+    - [x] Horizon lines use the desktop default: red, width 1, with widths 1–8.
 - [x] **Planetary Graticule Grid Layer**:
     - [x] Adaptive zoom spacing ($30^\circ \to 0.05^\circ$), major/minor subdivisions, edge labels.
     - [x] Multi-format coordinate labeling ($0^\circ-360^\circ\text{ E}$, $\pm 180^\circ$, $0^\circ-360^\circ\text{ W}$).

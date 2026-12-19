@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Radar horizon style
+
+- **Radar horizons** (`RadarChart`): Synthetic horizon lines use the desktop stamp-horizon defaults. The color starts red (`#ff0000`). The width starts at 1 and can be 1–8. Changing either redraws the model radargram. The plot remains a simulation, not an observed SHARAD, MARSIS, or REASON product. Shell cache `jsmars-shell-v1.8.32`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

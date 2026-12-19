@@ -67,7 +67,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 1. Open the **Subsurface Radar Sounder** section under Tools. The panel is labeled **Model**.
 2. Choose an *illustrative* ground-track region (Planum Boreum, Planum Australe, Medusae Fossae, Utopia Planitia, or Europa ice-shell presets). These are not measured SHARAD/MARSIS/REASON radargrams.
 3. Configure target dielectric permittivity ($\varepsilon_r$) and loss tangent ($\tan\delta$).
-4. Click **Synthesize Radargram** and toggle between the **2D B-Scope** and **1D A-Scope**. Use the PDS SHARAD/MARSIS archive links in the panel for observed data.
+4. Click **Synthesize Radargram** and toggle between the **2D B-Scope** and **1D A-Scope**. Horizon lines start red and 1px wide. Width choices are 1–8. The plot stays a simulation. Use the PDS SHARAD/MARSIS archive links in the panel for observed data.
 5. Export synthetic radargram tables via **Export Synthetic Radar CSV**.
 
 ### Interplanetary Trajectory & Astrodynamics Planner

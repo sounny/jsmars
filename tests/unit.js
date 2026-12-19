@@ -13,6 +13,11 @@ import { BandMathPanel } from '../src/features/bands/BandMathPanel.js';
 import { GridLayer } from '../src/features/grid/GridLayer.js';
 import { PlanetaryScaleBar } from '../src/ui/PlanetaryScaleBar.js';
 import { RadarSounderEngine } from '../src/features/radar/RadarSounderEngine.js';
+import {
+    defaultHorizonStyle,
+    normalizeHorizonColor,
+    normalizeHorizonWidth
+} from '../src/features/radar/radarHorizon.js';
 import { RadarPanel } from '../src/features/radar/RadarPanel.js';
 import { KRCPanel } from '../src/features/krc/KRCPanel.js';
 import { MCDPanel } from '../src/features/mcd/MCDPanel.js';
@@ -19144,6 +19149,20 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Radar horizon style', () => {
+    it('uses the desktop red color and width 1', () => {
+        const style = defaultHorizonStyle();
+        expect(style.color).to.equal('#ff0000');
+        expect(style.width).to.equal(1);
+        expect(normalizeHorizonWidth(8, 1)).to.equal(8);
+        expect(normalizeHorizonWidth(0, 1)).to.equal(1);
+        expect(normalizeHorizonWidth(1.5, 1)).to.equal(1);
+        expect(normalizeHorizonWidth('3', 1)).to.equal(3);
+        expect(normalizeHorizonColor('#FF0000', '#000000')).to.equal('#ff0000');
+        expect(normalizeHorizonColor('<svg>', '#ff0000')).to.equal('#ff0000');
     });
 });
 
