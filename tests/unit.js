@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { defaultBookmarkName } from '../src/ui/bookmarkDefaultName.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,15 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Default bookmark name', () => {
+    it('uses the current coordinates in Lat, Lon order', () => {
+        expect(defaultBookmarkName(18.65, -133.8)).to.equal('18.65°N, 133.8°W');
+        expect(defaultBookmarkName(-9.8, 76.4)).to.equal('9.8°S, 76.4°E');
+        expect(defaultBookmarkName(0, 360)).to.equal('0°N, 0°E');
+        expect(defaultBookmarkName(Number.NaN, 10)).to.equal('0°N, 0°E');
     });
 });
 
