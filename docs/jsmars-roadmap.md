@@ -34,6 +34,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 ## Phase 3: Science Tools (Feature Modules)
 ### 3.1 Crater Counting Tool (Foundation Implemented)
 - [x] **Interaction**: "Ghost Circle" cursor, Scroll to resize, Click to place.
+- [x] **Display**: Outline width 1–5, fill toggle, and the desktop diameter label on the preview circle.
 - [x] **Data**: Table view (ID, Lat, Lon, Diameter).
 - [x] **Export**: CSV and GeoJSON format.
 

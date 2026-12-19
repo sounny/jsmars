@@ -53,7 +53,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 
 ### Crater Counting & CSFD Isochron Dating
 1. Under **Crater Counting**, click **Start Crater Counting**.
-2. Resize the ghost circle cursor using the mouse scroll wheel, and click to digitize craters.
+2. Resize the ghost circle cursor using the mouse scroll wheel, and click to digitize craters. The preview shows the circle diameter, for example `100 km`, or metres when the circle is 500 m or smaller. **Outline width** runs from 1 to 5. Uncheck **Fill craters** for an outline only, or **Visible circle diameter value** to hide that label.
 3. The integrated **CSFD Chart** plots cumulative size-frequency distribution ($N(>D)/\text{km}^2$) against Hartmann & Neukum isochron models ($10\text{ Ma} - 4.3\text{ Ga}$).
 4. The system calculates model surface age and geological epoch (Amazonian / Hesperian / Noachian).
 
