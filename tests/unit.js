@@ -2,6 +2,12 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import {
+    DEFAULT_UPDATE_SCHEDULE,
+    UPDATE_SCHEDULES,
+    isUpdateCheckDue,
+    normalizeSchedule
+} from '../src/ui/updateSchedule.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19150,33 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Check for Updates Schedule', () => {
+    const day = 24 * 60 * 60 * 1000;
+
+    it('lists the desktop schedule choices in dialog order', () => {
+        expect(UPDATE_SCHEDULES.map((item) => item.label)).to.deep.equal([
+            'Daily', 'Monthly', 'Never', 'On every start', 'Weekly'
+        ]);
+        expect(DEFAULT_UPDATE_SCHEDULE).to.equal('daily');
+        expect(normalizeSchedule('nope')).to.equal('daily');
+        expect(normalizeSchedule('weekly')).to.equal('weekly');
+    });
+
+    it('decides when a check is due', () => {
+        const now = 100 * day;
+        expect(isUpdateCheckDue('never', 0, now)).to.equal(false);
+        expect(isUpdateCheckDue('every-start', now, now)).to.equal(true);
+        expect(isUpdateCheckDue('daily', now - day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('daily', now - day, now)).to.equal(true);
+        expect(isUpdateCheckDue('weekly', now - 7 * day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('weekly', now - 7 * day, now)).to.equal(true);
+        expect(isUpdateCheckDue('monthly', now - 30 * day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('monthly', now - 30 * day, now)).to.equal(true);
+        expect(isUpdateCheckDue('daily', null, now)).to.equal(true);
+        expect(isUpdateCheckDue('unknown', null, now)).to.equal(true);
     });
 });
 
