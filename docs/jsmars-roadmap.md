@@ -135,6 +135,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Planetary Hypsometric Tinting & Scientific Colormaps (`ColorRampEngine.js`)**:
     - [x] Multi-stop colormap generator (`mola_rainbow`, `viridis`, `magma`, `coolwarm`, `topographic`, `grayscale`).
     - [x] 256-step RGB LUT generation and array-to-RGBA direct buffer colorization.
+- [x] **KRC point display** (`KRCPanel`): A simulation drops a named 8px point with the desktop defaults — white fill, black outline, white 12px label — and refuses a blank or duplicate name.
 - [x] **Topographic Slope & Landing Site Hazard Analysis (`ContourLayer.js`)**:
     - [x] Central difference numerical gradient estimator for terrain slope ($\theta^\circ$) and aspect facing directions ($\alpha^\circ$).
     - [x] Automated spatial safety categorization for lander/rover site certification.
