@@ -241,6 +241,12 @@ export function initJSMARSApp(options = {}) {
     enhancedProfileTool.populateSourceDropdown(enhancedProfileSource);
   });
   document.getElementById('enhanced-profile-export-btn').addEventListener('click', () => enhancedProfileTool.exportCSV());
+  const profileWidthSelect = document.getElementById('profile-line-width');
+  profileWidthSelect?.addEventListener('change', () => {
+    const width = Number(profileWidthSelect.value);
+    profileTool.setLineWidth(width);
+    enhancedProfileTool.setLineWidth(width);
+  });
 
   // Stamp Layer
   const stampLayer = new StampLayer(jmars.map);
