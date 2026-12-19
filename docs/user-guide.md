@@ -12,6 +12,9 @@ Welcome to JSMARS, a web-based planetary GIS viewer.
 - **Opacity:** Use the slider below each active layer name to adjust transparency.
 - **Settings:** Double-click an active layer, press **Enter/Space** when the layer item is focused, or use the **⚙ settings button** to open its settings panel with metadata, attribution, and a quick opacity control.
 
+## Sessions
+- **Save Session As:** In the Session panel, **Save Session As...** asks for a file name and downloads the current session JSON. A name you have already used from this browser asks before it is replaced. **Save Session** still downloads a new timestamped file.
+
 
 ## Tool Categories & Organization
 The sidebar organizes 23 tools into 5 structured, accessible categories:
