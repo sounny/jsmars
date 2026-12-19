@@ -8,6 +8,9 @@
  * `useCORS`. When both are set, tainted canvases bypass CORS and can
  * cause `toBlob()` / `toDataURL()` to throw SecurityError.
  */
+
+import { jmarsState } from '../../jmars-state.js';
+import { geographicPrjWkt } from './georeferencePrj.js';
 export class ExportTool {
   /**
    * Create an ExportTool.
@@ -16,6 +19,8 @@ export class ExportTool {
   constructor(map) {
     this.map = map;
     this._html2canvasLoaded = false;
+    const worldBtn = document.getElementById('export-world-btn');
+    if (worldBtn) worldBtn.textContent = 'Export World File (.pgw + .prj)';
   }
 
   /**
@@ -103,11 +108,23 @@ export class ExportTool {
       size.y
     );
 
+    const base = `jsmars_map_${Date.now()}`;
+    ExportTool.downloadText(`${base}.${format}`, content);
+    const body = jmarsState?.state?.body || 'mars';
+    ExportTool.downloadText(`${base}.prj`, geographicPrjWkt(body));
+  }
+
+  /**
+   * Trigger a text-file download.
+   * @param {string} filename
+   * @param {string} content
+   */
+  static downloadText(filename, content) {
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `jsmars_map_${Date.now()}.${format}`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
   }
