@@ -17,7 +17,7 @@ Welcome to JSMARS, a web-based planetary GIS viewer.
 The sidebar organizes 23 tools into 5 structured, accessible categories:
 1. **📐 Measure & Inspect**: Point investigation, distance & area measurement, radial & linear elevation profiles, reproducible statistical sampling, and lat/lon coordinate grids.
 2. **🌋 Cartography & Geology**: Crater counting with CSFD isochron dating, IAU planetary nomenclature, contour lines, dynamic hillshade relief, custom GeoTIFF upload, and vector shapes.
-3. **🛰️ Planetary Data & Orbital Layers**: Spacecraft landing sites (including updated NASA Artemis III October 2024 candidate regions), USGS ODE instrument footprint browser (Stamp), Keplerian orbit ground tracks, and interplanetary transfer trajectory planning.
+3. **🛰️ Planetary Data & Orbital Layers**: Spacecraft landing sites (including updated NASA Artemis III October 2024 candidate regions), USGS ODE instrument footprint browser (Stamp), Keplerian orbit ground tracks, and interplanetary transfer trajectory planning. Stamp footprints can hide their outlines and use a chosen outline color, fill color, and fill alpha.
 4. **🔬 Physical Models & Simulations [Modeled]**: KRC 1D thermal conduction, MCD vertical atmospheric profiler, subsurface radar sounding, and multispectral mineral ratio proxies.
 5. **🚀 Mission Planning & 3D Visualization**: Full-screen Lunar Base Site Planner (LOLA South Pole DEMs, slope hazards, blast buffers, DXF/SVG CAD site imports), 3D interactive globe and terrain viewer, Mars solar time slider, and publication cartographic map export.
 

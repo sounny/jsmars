@@ -8,6 +8,10 @@ import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
 import { CraterTable } from '../src/features/crater-counting/CraterTable.js';
 import { StampLayer } from '../src/features/stamp/StampLayer.js';
+import {
+    normalizeStampAlpha,
+    normalizeStampColor
+} from '../src/features/stamp/stampDisplay.js';
 import { BandMathEngine } from '../src/features/bands/BandMathEngine.js';
 import { BandMathPanel } from '../src/features/bands/BandMathPanel.js';
 import { GridLayer } from '../src/features/grid/GridLayer.js';
@@ -19144,6 +19148,57 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Stamp outline display settings', () => {
+    it('uses the desktop dark-blue default and clamps alpha', () => {
+        expect(normalizeStampColor('#00FF00', '#0000b2')).to.equal('#00ff00');
+        expect(normalizeStampColor('red', '#0000b2')).to.equal('#0000b2');
+        expect(normalizeStampAlpha(300)).to.equal(255);
+        expect(normalizeStampAlpha(-2)).to.equal(0);
+    });
+
+    it('draws outline and fill from settings and keeps product ids as text', () => {
+        const host = document.createElement('div');
+        host.style.cssText = 'width:400px;height:300px;position:absolute;left:-9999px;';
+        document.body.appendChild(host);
+        const map = L.map(host, { center: [0, 0], zoom: 2 });
+        const layer = new StampLayer(map);
+        layer.activate();
+        layer.results = [{
+            id: '1',
+            pdsId: '<b>ODE-1</b>',
+            centerLat: 0,
+            centerLon: 0,
+            footprint: [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+        }];
+        layer._renderFootprints();
+
+        const polygon = layer.footprintGroup.getLayers()[0];
+        expect(polygon.options.color).to.equal('#0000b2');
+        expect(polygon.options.fillColor).to.equal('#0000b2');
+        expect(polygon.options.fillOpacity).to.equal(0);
+        expect(polygon.options.weight).to.equal(1.5);
+        const tip = polygon.getTooltip().getContent();
+        expect(tip.textContent).to.equal('<b>ODE-1</b>');
+        expect(tip.querySelector('b')).to.equal(null);
+
+        layer.setDisplay({
+            hideOutlines: true,
+            fillAlpha: 255,
+            fillColor: '#00ff00',
+            outlineColor: '#ff0000'
+        });
+        const next = layer.footprintGroup.getLayers()[0];
+        expect(next.options.weight).to.equal(0);
+        expect(next.options.opacity).to.equal(0);
+        expect(next.options.fillOpacity).to.equal(1);
+        expect(next.options.fillColor).to.equal('#00ff00');
+        expect(next.options.color).to.equal('#ff0000');
+
+        map.remove();
+        host.remove();
     });
 });
 
