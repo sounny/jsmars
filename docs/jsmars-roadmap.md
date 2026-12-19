@@ -57,6 +57,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Unified Search**:
     - [x] **Landmarks**: Levenshtein typo-tolerant fuzzy search against local IAU JSON gazetteer with cross-body navigation (`SearchBar.js`, `QuickActions.js`).
     - [x] **Bookmarks**: Save/Rename/Delete current viewport (localStorage & Session).
+    - [x] **Bookmark name**: A blank name is rejected and is not saved.
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.

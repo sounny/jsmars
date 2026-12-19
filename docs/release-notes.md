@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Empty bookmark names
+
+- **Bookmarks**: A blank bookmark name shows **Bookmark name cannot be empty** and is not saved. Shell cache `jsmars-shell-v1.8.113`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

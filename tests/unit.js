@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { isBlankBookmarkName } from '../src/ui/bookmarkEmptyName.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,16 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Empty bookmark names', () => {
+    it('treats blank and whitespace names as empty', () => {
+        expect(isBlankBookmarkName('')).to.equal(true);
+        expect(isBlankBookmarkName('   ')).to.equal(true);
+        expect(isBlankBookmarkName(null)).to.equal(true);
+        expect(isBlankBookmarkName('Ridge')).to.equal(false);
+        expect(isBlankBookmarkName('<b>ridge</b>')).to.equal(false);
     });
 });
 
