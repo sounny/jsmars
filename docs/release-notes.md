@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Hillshade sun angles
+
+- **Hillshade azimuth and elevation** (`HillshadeLayer`, `HillshadePanel`): The sun starts at azimuth 45° and elevation 25°, matching the desktop shade stage. Each angle can be typed or dragged. Azimuth is clamped to 0–360 and elevation to 0–90. A blank or non-numeric entry keeps the previous angle. Shell cache `jsmars-shell-v1.8.26`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

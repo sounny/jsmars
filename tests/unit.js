@@ -61,6 +61,10 @@ import { ProfileChart } from '../src/features/profile/ProfileChart.js';
 import { MeasureTool } from '../src/features/measure/MeasureTool.js';
 import { GroundTrackLayer } from '../src/features/groundtrack/GroundTrackLayer.js';
 import { HillshadeLayer } from '../src/features/hillshade/HillshadeLayer.js';
+import {
+    normalizeHillshadeAzimuth,
+    normalizeHillshadeElevation
+} from '../src/features/hillshade/hillshadeSun.js';
 import { SamplingTool } from '../src/features/sampling/SamplingTool.js';
 import { NomenclatureTool } from '../src/features/nomenclature/NomenclatureTool.js';
 import { ColorRampEngine } from '../src/util/ColorRampEngine.js';
@@ -19144,6 +19148,23 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Hillshade sun angles', () => {
+    it('uses the desktop azimuth and elevation defaults and clamps the range', () => {
+        const layer = new HillshadeLayer({});
+        expect(layer.azimuth).to.equal(45);
+        expect(layer.altitude).to.equal(25);
+        expect(normalizeHillshadeAzimuth(400, 45)).to.equal(360);
+        expect(normalizeHillshadeAzimuth(-10, 45)).to.equal(0);
+        expect(normalizeHillshadeElevation(120, 25)).to.equal(90);
+        expect(normalizeHillshadeElevation(0, 25)).to.equal(0);
+        expect(normalizeHillshadeAzimuth('', 45)).to.equal(45);
+        expect(normalizeHillshadeElevation('nope', 25)).to.equal(25);
+        layer.setParams({ azimuth: 90.5, altitude: 'abc' });
+        expect(layer.azimuth).to.equal(90.5);
+        expect(layer.altitude).to.equal(25);
     });
 });
 
