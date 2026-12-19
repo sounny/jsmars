@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Select Startup Layers
+
+- **File**: **Select Startup Layers...** opens **Save Layers...**. Checked layers are stored for the current body and restored the next time that body is shown. Shell cache `jsmars-shell-v1.8.86`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
