@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **Network Settings:** In Map Options, **Network Settings** tests whether the browser can reach Google and `appserver.mars.asu.edu`. The browser uses the system proxy. JSMARS does not store a proxy host, username, or password.
 
 ## Planetary Science Tools
 

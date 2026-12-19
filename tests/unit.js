@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { networkTestMessage, probeHost } from '../src/ui/networkSettings.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,29 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Network Settings', () => {
+    it('maps reachability to an honest result sentence', () => {
+        expect(networkTestMessage(true, true)).to.equal('The test was successful. Please continue to JMARS.');
+        expect(networkTestMessage(false, false)).to.equal('Failed attempt to contact Google and JMARS servers. Please verify that you have an Internet connection.');
+        expect(networkTestMessage(true, false)).to.include('help@jmars.asu.edu');
+        expect(networkTestMessage(false, true)).to.equal('Google could not be reached. The JMARS server answered.');
+    });
+
+    it('treats a resolved no-cors fetch as reachable', async () => {
+        const calls = [];
+        const ok = await probeHost('https://example.test/a', async (url, opts) => {
+            calls.push({ url, mode: opts.mode, cache: opts.cache });
+            return { type: 'opaque' };
+        }, 50);
+        expect(ok).to.equal(true);
+        expect(calls[0]).to.deep.equal({ url: 'https://example.test/a', mode: 'no-cors', cache: 'no-store' });
+        const down = await probeHost('https://example.test/b', async () => {
+            throw new Error('offline');
+        }, 50);
+        expect(down).to.equal(false);
     });
 });
 

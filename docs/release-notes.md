@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Network Settings
+
+- **Options**: **Network Settings** in Map Options runs **TEST CONNECTION** against Google and `appserver.mars.asu.edu`. The dialog states that the browser uses the system proxy and does not store a proxy host, username, or password. **PROCEED** closes it. Shell cache `jsmars-shell-v1.8.91`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
