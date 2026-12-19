@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { CENTER_PROJECTION_LABEL, CENTER_PROJECTION_TITLE, formatCenterProjection, wrapCenterLongitude } from '../src/ui/centerProjection.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,18 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Center of projection', () => {
+    it('formats the map center with hemispheres', () => {
+        expect(CENTER_PROJECTION_LABEL).to.equal('Center of projection');
+        expect(CENTER_PROJECTION_TITLE).to.equal('Center of projection. The values change when using View->Recenter projection');
+        expect(formatCenterProjection(20, 40)).to.equal('20.000° N, 40.000° E');
+        expect(formatCenterProjection(-12.5, -30.25)).to.equal('12.500° S, 30.250° W');
+        expect(formatCenterProjection(100, 190)).to.equal('90.000° N, 170.000° W');
+        expect(wrapCenterLongitude(-180)).to.equal(180);
+        expect(formatCenterProjection('nope', 10)).to.equal('');
     });
 });
 

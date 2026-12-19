@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Center of projection
+
+- **Status**: **Center of projection** shows the map center as degrees and a hemisphere, and it follows pan and zoom. Shell cache `jsmars-shell-v1.8.76`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
