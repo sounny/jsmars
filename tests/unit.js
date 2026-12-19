@@ -4,6 +4,7 @@ import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
+import { applyDesktopShapeStyle, defaultShapeStyle } from '../src/features/shapes/shapeStyle.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
 import { CraterTable } from '../src/features/crater-counting/CraterTable.js';
@@ -19144,6 +19145,27 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Desktop shape style', () => {
+    it('uses a white outline, solid red fill, and width 1', () => {
+        const style = defaultShapeStyle();
+        expect(style.color).to.equal('#ffffff');
+        expect(style.fillColor).to.equal('#ff0000');
+        expect(style.weight).to.equal(1);
+        expect(style.fillOpacity).to.equal(1);
+        expect(style.pointSize).to.equal(3);
+    });
+
+    it('applies that style to a drawable layer and skips markers', () => {
+        const applied = {};
+        const layer = { setStyle(next) { Object.assign(applied, next); } };
+        expect(applyDesktopShapeStyle(layer)).to.equal(true);
+        expect(applied.color).to.equal('#ffffff');
+        expect(applied.fillColor).to.equal('#ff0000');
+        expect(applied.weight).to.equal(1);
+        expect(applyDesktopShapeStyle({ icon: true })).to.equal(false);
     });
 });
 
