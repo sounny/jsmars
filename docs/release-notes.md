@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — JMARS Help links
+
+- **Help**: **JMARS HomePage**, **JMARS News**, and **Video Tutorials** sit next to About. Tutorials open the published JMARS pages, including **All Video Tutorials**. Shell cache `jsmars-shell-v1.8.85`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
