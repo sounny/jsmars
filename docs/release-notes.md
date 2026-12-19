@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Shape point size
+
+- **Shape points** (`shapePoint.js`): The Point tool draws a 3px square with a red fill and a white outline, matching the desktop point size. Lines and polygons are left unchanged. Shell cache `jsmars-shell-v1.8.41`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
