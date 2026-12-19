@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Layer Show Tooltip
+
+- **Show Tooltip**: Each active layer can show a map tooltip with its name and coordinates. A queryable WMS layer also shows the point value. Shell cache `jsmars-shell-v1.8.120`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

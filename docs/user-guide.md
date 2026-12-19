@@ -11,6 +11,7 @@ Welcome to JSMARS, a web-based planetary GIS viewer.
 - **Find Layers Faster:** Use the **Filter available layers** search box to narrow long layer lists by name or ID.
 - **Opacity:** Use the slider below each active layer name to adjust transparency.
 - **Settings:** Double-click an active layer, press **Enter/Space** when the layer item is focused, or use the **⚙ settings button** to open its settings panel with metadata, attribution, and a quick opacity control.
+- **Show Tooltip:** Each active layer has a **Show Tooltip** checkbox, on by default. Click a layer to select it, then hover the map to see that layer's name and coordinates. A queryable WMS layer also shows the point value. Imagery with no point attributes says so. Clear the checkbox to hide that layer's tooltip.
 
 
 ## Tool Categories & Organization

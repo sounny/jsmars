@@ -24,6 +24,14 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    chooseTooltipLayer,
+    plainFeatureText,
+    readTooltipFlags,
+    tooltipEnabled,
+    tooltipLines,
+    writeTooltipFlag
+} from '../src/ui/layerTooltip.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19152,40 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Layer Show Tooltip', () => {
+    it('defaults on, keeps a plain point value, and prefers the selected layer', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(tooltipEnabled(readTooltipFlags(memory), 'mars_viking')).to.equal(true);
+        writeTooltipFlag(memory, 'mars_viking', false);
+        const flags = readTooltipFlags(memory);
+        expect(tooltipEnabled(flags, 'mars_viking')).to.equal(false);
+        expect(tooltipEnabled(flags, 'mars_mola_color')).to.equal(true);
+
+        const markup = '<b>ridge</b><script>alert(1)</script> 12.5';
+        expect(plainFeatureText(markup)).to.equal('ridge 12.5');
+        expect(plainFeatureText(markup)).to.not.include('<');
+
+        const layers = [
+            { id: 'mars_viking', visible: true },
+            { id: 'mars_mola_color', visible: true }
+        ];
+        expect(chooseTooltipLayer(layers, flags, 'mars_viking').id).to.equal('mars_mola_color');
+        expect(chooseTooltipLayer(layers, flags, 'mars_mola_color').id).to.equal('mars_mola_color');
+        expect(chooseTooltipLayer(layers, {}, 'missing').id).to.equal('mars_mola_color');
+        expect(chooseTooltipLayer(layers, { mars_viking: false, mars_mola_color: false }, 'mars_viking')).to.equal(null);
+        expect(tooltipLines({
+            name: '<b>ridge</b>',
+            lat: 18.65,
+            lng: -133.8,
+            queryable: false
+        })).to.deep.equal(['<b>ridge</b>', '18.65°, -133.80°', 'No point attributes']);
     });
 });
 

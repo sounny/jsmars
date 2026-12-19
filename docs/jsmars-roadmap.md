@@ -19,6 +19,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Double-click for "Settings/Options" panel.
     - [x] Added available-layer filtering to quickly find layers by name/ID.
     - [x] **Fixed Overlays**: Toggles for Grid, Scalebar.
+    - [x] **Show Tooltip**: Hovering the map shows the selected layer, and a queryable layer's point value.
 - [ ] **Navigation Bar**:
     - Top bar with Zoom controls, Lat/Lon readout.
     - Unified Search/Landmark tool.
