@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Autosave
+
+- **Session**: Every 5 minutes, and when the page closes, JSMARS keeps a backup of the body, layers, and map view. **Restore Autosave** puts that backup back. After 3 failed backups, autosave stops. Shell cache `jsmars-shell-v1.8.102`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

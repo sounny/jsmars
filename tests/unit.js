@@ -24,6 +24,19 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    AUTOSAVE_DELAY_MS,
+    AUTOSAVE_KEY,
+    AUTOSAVE_STOP_MESSAGE,
+    buildAutosaveSnapshot,
+    formatAutosaveTime,
+    installSessionAutosave,
+    nextAutosaveFailures,
+    parseAutosave,
+    readAutosave,
+    shouldStopAutosave,
+    writeAutosave
+} from '../src/ui/sessionAutosave.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19157,77 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Session autosave', () => {
+    it('keeps the desktop 5 minute backup interval and stop message', () => {
+        expect(AUTOSAVE_DELAY_MS).to.equal(300000);
+        expect(AUTOSAVE_STOP_MESSAGE).to.equal(
+            'Autosave (automatic backup) has stopped. Use Save Session to make sure you do not lose any unsaved data.'
+        );
+        expect(shouldStopAutosave(2)).to.equal(false);
+        expect(shouldStopAutosave(3)).to.equal(true);
+        expect(nextAutosaveFailures(2, true)).to.equal(3);
+        expect(nextAutosaveFailures(2, false)).to.equal(0);
+    });
+
+    it('stores the live body, layers, and map view', () => {
+        const snapshot = buildAutosaveSnapshot(
+            {
+                body: 'Moon',
+                view: { lat: 1, lng: 2, zoom: 3 },
+                activeLayers: [{ id: 'wms_moon', opacity: 0.4, visible: false }]
+            },
+            {
+                getCenter: () => ({ lat: 12.5, lng: 30.25 }),
+                getZoom: () => 4
+            }
+        );
+        expect(snapshot.body).to.equal('moon');
+        expect(snapshot.view).to.deep.equal({ lat: 12.5, lng: 30.25, zoom: 4 });
+        expect(snapshot.activeLayers).to.deep.equal([{ id: 'wms_moon', opacity: 0.4, visible: false }]);
+        expect(parseAutosave(JSON.stringify(snapshot)).view.lat).to.equal(12.5);
+        expect(parseAutosave('{')).to.equal(null);
+        expect(formatAutosaveTime('not-a-date')).to.equal('');
+    });
+
+    it('enables Restore Autosave only after a backup exists', () => {
+        const section = document.createElement('div');
+        section.className = 'accordion-section';
+        const header = document.createElement('div');
+        header.className = 'accordion-header';
+        header.textContent = 'Session';
+        const content = document.createElement('div');
+        content.className = 'accordion-content';
+        section.appendChild(header);
+        section.appendChild(content);
+        document.body.appendChild(section);
+
+        const memory = new Map();
+        const storage = {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => { memory.set(key, String(value)); }
+        };
+        const map = {
+            getCenter: () => ({ lat: 8, lng: 9 }),
+            getZoom: () => 5,
+            setView() {}
+        };
+        const handle = installSessionAutosave(map, { delayMs: 60 * 60 * 1000, storage });
+        const button = document.getElementById('restore-autosave');
+        expect(button).to.exist;
+        expect(button.disabled).to.equal(true);
+        expect(button.getBoundingClientRect().height).to.be.at.least(44);
+
+        handle.saveNow();
+        expect(readAutosave(storage).view).to.deep.equal({ lat: 8, lng: 9, zoom: 5 });
+        expect(storage.getItem(AUTOSAVE_KEY)).to.be.a('string');
+        expect(button.disabled).to.equal(false);
+
+        handle.detach();
+        section.remove();
+        expect(document.getElementById('restore-autosave')).to.equal(null);
     });
 });
 
