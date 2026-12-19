@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { formatBookmarkTooltip } from '../src/ui/bookmarkTooltip.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,19 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Bookmark tooltips', () => {
+    it('lists location, zoom, body, and the bookmark name as text', () => {
+        const tip = formatBookmarkTooltip({
+            name: '<b>ridge</b>',
+            lat: 18.65,
+            lng: -133.8,
+            zoom: 6,
+            body: 'mars'
+        });
+        expect(tip).to.equal('Location: 18.650°, -133.800°\nZoom: 6\nBody: mars\nName: <b>ridge</b>\nClick to go to this place');
     });
 });
 
