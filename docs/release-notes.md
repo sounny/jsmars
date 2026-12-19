@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Measure distance status
+
+- **Status bar**: A finished line measurement shows the desktop distance line, `DISTANCE   |   <degrees>° = <kilometers> KM  `. Fraction digits follow the current pixels per degree and the body's equatorial radius. Shell cache `jsmars-shell-v1.8.59`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
