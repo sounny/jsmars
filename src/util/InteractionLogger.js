@@ -2,10 +2,17 @@
  * @module InteractionLogger
  * @description Global user interaction and UI telemetry tracer for JSMARS.
  */
+import { installConfirmExit } from '../ui/confirmExit.js';
+
 export class InteractionLogger {
   static init() {
     if (this._initialized) return;
     this._initialized = true;
+    setTimeout(() => {
+      if (typeof window !== 'undefined' && window.jmars?.map) {
+        installConfirmExit(window.jmars.map);
+      }
+    }, 0);
     console.log('%c🚀 [JSMARS] UI Interaction & Event Tracer Active', 'color: #38bdf8; font-weight: bold; font-size: 12px;');
 
     document.addEventListener('click', (e) => {
