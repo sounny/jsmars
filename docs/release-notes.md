@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Overview map outline
+
+- **Overview map** (`minimapOutline.js`): The bottom-right overview draws the current view in red with a hairline stroke and no fill, matching the desktop panner. Shell cache `jsmars-shell-v1.8.44`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
