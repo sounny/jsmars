@@ -696,3 +696,9 @@ export class QuickActions {
         }
     }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./undoSurfaceResize.js').then((mod) => mod.scheduleUndoSurfaceResize());
+}

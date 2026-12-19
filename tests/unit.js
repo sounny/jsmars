@@ -23,6 +23,7 @@ import {
     provenanceBannerHTML,
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
+import { canUndoSurface, captureSurfaceView, surfaceBounds } from '../src/ui/undoSurfaceResize.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
@@ -19144,6 +19145,21 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Undo Entire Surface Resize', () => {
+    it('remembers a real center and zoom and ignores an empty record', () => {
+        expect(surfaceBounds()).to.deep.equal([[-90, -180], [90, 180]]);
+        expect(canUndoSurface(null)).to.equal(false);
+        expect(canUndoSurface({ lat: 10, lng: 20, zoom: NaN })).to.equal(false);
+        const map = {
+            getCenter: () => ({ lat: 12.5, lng: -40 }),
+            getZoom: () => 4
+        };
+        expect(captureSurfaceView(map)).to.deep.equal({ lat: 12.5, lng: -40, zoom: 4 });
+        expect(canUndoSurface(captureSurfaceView(map))).to.equal(true);
+        expect(captureSurfaceView(null)).to.equal(null);
     });
 });
 
