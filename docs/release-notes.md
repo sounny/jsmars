@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Selected shape outline
+
+- **Shape selection** (`shapeSelection.js`): A selected shape uses the desktop outline, yellow (`#ffff00`) at line width 3. Choosing another shape restores the previous outline. Shell cache `jsmars-shell-v1.8.40`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
