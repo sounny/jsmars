@@ -92,6 +92,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Replaced by a full-view CesiumJS globe (see below).
 - [x] **Mars Climate Database (MCD) Atmospheric Profiler**:
     - [x] Vertical profiles of temperature, pressure, density, dust, and wind up to 50 km.
+    - [x] Chart series uses the desktop gold plot color, and tick labels are white at 12px.
 - [x] **Crater Counting CSFD & Isochron Age Dating**:
     - [x] Cumulative log-log size-frequency distribution ($N(>D)/\text{km}^2$).
     - [x] Hartmann & Neukum isochron overlays (10 Ma to 4.3 Ga) and model age estimation.
