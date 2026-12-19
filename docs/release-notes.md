@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Show Layer Manager
+
+- **View**: **Show Layer Manager** opens the sidebar and expands the Layer Manager section. **Ctrl+H** is the desktop accelerator. Shell cache `jsmars-shell-v1.8.63`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
