@@ -99,7 +99,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 5. **GIS Import / Export:** Import and export **GeoJSON**, **WKT (`.wkt`)**, **ESRI Shapefile triads (`.shp` + `.shx` + `.dbf`)**, **CSV**, or **KML**. Select both `.shp` and `.dbf` together when importing a shapefile to preserve all attribute columns. Shapes, patterns, and attributes are also saved inside JSMARS Session `.json` files.
 
 ## Navigation & Quick Command Palette (`Ctrl+K`)
-- **Quick Command Palette (`Ctrl+K` / `⌘+K`):** Click **Search / Cmd** at the top of the map or press **Ctrl+K** anywhere to jump to IAU landmarks (typo-tolerant fuzzy search), fly directly to `lat, lon` coordinates, recall saved bookmarks, switch planetary bodies, toggle **2D | 3D**, or launch any science tool.
+- **Quick Command Palette (`Ctrl+K` / `⌘+K`):** Click **Search / Cmd** at the top of the map or press **Ctrl+K** anywhere to jump to IAU landmarks (typo-tolerant fuzzy search), fly directly to coordinates, recall saved bookmarks, switch planetary bodies, toggle **2D | 3D**, or launch any science tool. Coordinates accept decimal degrees (`18.65, 226.2E`), degrees and decimal minutes (`18°39.0'N, 226.2°E`), and degrees, minutes, and seconds (`18°39'0"N, 133°48'0"W`).
 - **Pan:** Click and drag the map.
 - **Zoom:** Use the +/- buttons or your mouse wheel.
 - **Coordinates:** View current Latitude/Longitude in the status bar. Click the format button to cycle between $E180$, $E360$, and $DMS$.

@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — DMS coordinate search
+
+- **Location search** (`coordinateQuery.js`): The search box, command palette, and places parser accept the desktop location-bar formats: decimal degrees, degrees and decimal minutes, and degrees, minutes, and seconds, with N/S/E/W. A pair that cannot be read as latitude first is tried as longitude first. Shell cache `jsmars-shell-v1.8.42`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
