@@ -2,6 +2,7 @@ import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
 import { EVENTS } from '../src/constants.js';
+import { ZOOM_CENTER_LABEL, formatPixPerDeg, pixPerDegChoices, snapZoom, zoomForPixPerDeg } from '../src/ui/zoomCenter.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
@@ -19144,6 +19145,20 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Zoom & Center', () => {
+    it('lists pixels-per-degree steps that fit the zoom range', () => {
+        expect(ZOOM_CENTER_LABEL).to.equal('Zoom & Center');
+        expect(formatPixPerDeg(256)).to.equal('256 Pix/Deg');
+        expect(zoomForPixPerDeg(256)).to.be.closeTo(Math.log2(180), 1e-9);
+        expect(snapZoom(zoomForPixPerDeg(256), 1)).to.equal(7);
+        expect(zoomForPixPerDeg(0)).to.equal(null);
+        const choices = pixPerDegChoices(0, 8);
+        expect(choices).to.include(256);
+        expect(choices.every((ppd) => zoomForPixPerDeg(ppd) <= 8 + 1e-9)).to.equal(true);
+        expect(pixPerDegChoices(0, 8)).to.not.include(1 << 20);
     });
 });
 

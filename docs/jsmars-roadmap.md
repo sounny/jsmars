@@ -26,6 +26,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Accessible modal Command & Navigation Palette (`#quick-command-backdrop`) and top-HUD trigger (`#quick-cmd-trigger`).
     - [x] Unified fuzzy search across IAU landmarks, saved bookmarks, direct `lat, lon` coordinates, planetary body switches, 2D/3D view modes, science tools, and session actions.
 - [x] **Map Tools**:
+    - [x] **Zoom & Center**: Right-click a point and choose a pixels-per-degree step to center and zoom.
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport.
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
 - [x] **Scalebar**: Custom metric/imperial scalebar.

@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Zoom & Center
+
+- **Map**: Right-click **Zoom & Center** lists **Pix/Deg** steps. Choosing one recenters on that point and sets the zoom. Shell cache `jsmars-shell-v1.8.77`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

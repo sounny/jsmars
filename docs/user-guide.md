@@ -26,6 +26,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
+- **Zoom & Center:** Right-click the map and choose a **Pix/Deg** step. The clicked point becomes the center and the zoom matches that pixels-per-degree step. Escape dismisses the menu.
 
 ## Planetary Science Tools
 
