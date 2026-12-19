@@ -104,6 +104,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Zoom:** Use the +/- buttons or your mouse wheel.
 - **Coordinates:** View current Latitude/Longitude in the status bar. Click the format button to cycle between $E180$, $E360$, and $DMS$.
 - **Map Viewpoints:** Use the Map Options panel to jump between Global Equirectangular, North Polar (Planum Boreum), and South Polar (Planum Australe) views.
+- **Edit Bookmark:** Under Saved Views, **Edit** opens the bookmark name and place. Save stores the new name. An empty name is rejected. Desktop menu labels are not stored on these bookmarks.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion.
 
 ## Troubleshooting
