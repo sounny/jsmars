@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { bookmarkNameHasSeparator, bookmarkSeparatorMessage } from '../src/ui/bookmarkSeparator.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,16 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Bookmark path separators', () => {
+    it('rejects slash and backslash and names the separator', () => {
+        expect(bookmarkNameHasSeparator('ridge/north')).to.equal(true);
+        expect(bookmarkNameHasSeparator('ridge\\north')).to.equal(true);
+        expect(bookmarkNameHasSeparator('<b>ridge')).to.equal(false);
+        expect(bookmarkSeparatorMessage('ridge/north')).to.equal("Name may not contain path separator '/'");
+        expect(bookmarkSeparatorMessage('ridge\\north')).to.equal("Name may not contain path separator '\\'");
     });
 });
 
