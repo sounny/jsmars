@@ -7,6 +7,8 @@
  * Uses a CSS class ('collapsed') to track expanded/collapsed state
  * instead of reading getComputedStyle, which avoids forced reflow.
  */
+import { installMeasureDragStatus } from './measureDragStatus.js';
+
 export class CollapsibleGroup {
     /**
      * Create a new CollapsibleGroup.
@@ -20,6 +22,9 @@ export class CollapsibleGroup {
         /** @type {Function|null} Bound outside-click handler for popover dismissal */
         this.boundOutsideClick = null;
         this.init();
+        if (typeof window !== 'undefined' && window.jmars?.map) {
+            installMeasureDragStatus(window.jmars.map);
+        }
     }
 
     /**
