@@ -1,6 +1,7 @@
 import { jmarsState } from '../src/jmars-state.js';
 import { JMARSWMS } from '../src/jmars-wms.js';
 import { createLeafletLayer } from '../src/layers/index.js';
+import { RESIZE_LABEL, UNDO_RESIZE_LABEL, dragIsLargeEnough } from '../src/ui/resizeMainView.js';
 import { EVENTS } from '../src/constants.js';
 import { MarsTime } from '../src/features/slider/MarsTime.js';
 import { KRCEngine } from '../src/features/krc/KRCEngine.js';
@@ -19144,6 +19145,17 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Resize Main View', () => {
+    it('ignores a click and accepts a real drag box', () => {
+        expect(RESIZE_LABEL).to.equal('Resize Main View');
+        expect(UNDO_RESIZE_LABEL).to.equal('Undo Entire Surface Resize');
+        expect(dragIsLargeEnough(2, 40)).to.equal(false);
+        expect(dragIsLargeEnough(40, 2)).to.equal(false);
+        expect(dragIsLargeEnough(8, 8)).to.equal(true);
+        expect(dragIsLargeEnough(-30, 20)).to.equal(true);
     });
 });
 
