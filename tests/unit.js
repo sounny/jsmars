@@ -24,6 +24,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { bookmarkSortName, readableBookmarkName, sortBookmarksByName } from '../src/ui/bookmarkSort.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19145,21 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Bookmark name order', () => {
+    it('sorts by display name and ignores case', () => {
+        const bookmarks = [
+            { id: '2', name: 'ridge' },
+            { id: '1', name: '❄️ Olympus' },
+            { id: '3', name: '<b>Alpha</b>' },
+            { id: '4', name: 'Ridge North' }
+        ];
+        expect(bookmarkSortName(bookmarks[1])).to.equal('Olympus');
+        expect(readableBookmarkName('❄️ Korolev')).to.equal('Korolev');
+        expect(sortBookmarksByName(bookmarks).map((bookmark) => bookmark.id)).to.deep.equal(['3', '1', '2', '4']);
+        expect(bookmarks.map((bookmark) => bookmark.id)).to.deep.equal(['2', '1', '3', '4']);
     });
 });
 
