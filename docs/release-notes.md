@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Search Bookmarked Places
+
+- **Bookmarks**: **Search Bookmarked Places** filters the saved-views list by name, body, or coordinates. Shell cache `jsmars-shell-v1.8.106`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

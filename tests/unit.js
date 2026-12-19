@@ -24,6 +24,10 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    BOOKMARK_SEARCH_LABEL,
+    bookmarkMatches
+} from '../src/ui/bookmarkSearch.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19148,17 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Search Bookmarked Places', () => {
+    it('matches a bookmark name, body, or empty query', () => {
+        expect(BOOKMARK_SEARCH_LABEL).to.equal('Search Bookmarked Places');
+        expect(bookmarkMatches('Olympus Mons Summit MARS 18.65°, -133.80°', 'olympus')).to.equal(true);
+        expect(bookmarkMatches('Apollo 11 Tranquility Base MOON', 'moon')).to.equal(true);
+        expect(bookmarkMatches('Gale Crater MARS', 'tycho')).to.equal(false);
+        expect(bookmarkMatches('Gale Crater', '   ')).to.equal(true);
+        expect(bookmarkMatches('<b>Ridge</b>', '<b>ridge')).to.equal(true);
     });
 });
 
