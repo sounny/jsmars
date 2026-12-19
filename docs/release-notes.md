@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Measure shortcut
+
+- **Tools**: **Ctrl+Shift+M** selects the distance tool, the same accelerator as the desktop Measure command. Pressing it again leaves the tool selected. The Distance button tooltip reads `Measure   Ctrl+⇧-M`. Shell cache `jsmars-shell-v1.8.65`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
