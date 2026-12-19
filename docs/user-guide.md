@@ -106,6 +106,9 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Map Viewpoints:** Use the Map Options panel to jump between Global Equirectangular, North Polar (Planum Boreum), and South Polar (Planum Australe) views.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion.
 
+## Desktop time field
+Open **Mars Solar Time & Ephemeris** in the Tools list. The **Time** box accepts the desktop forms: a bare ephemeris number (`12345.5` or `et:10`), UTC (`2020-001T12:00:00`, `2020/01/01-12:00:00`, or `2020 JAN 01 12:00:00`), spacecraft clock (`ODY:1/12345.5`), and orbit (`100+1:02:03`). UTC is shown as an instant. Spacecraft clock and orbit stay labeled as such, because converting them to ephemeris time needs a clock kernel.
+
 ## Troubleshooting
 - **"Loading map data..." stuck?** The map server might be slow or down. Try refreshing the page.
 - **Missing Layers?** Check your internet connection; layers are fetched dynamically from USGS/OpenPlanetary.
