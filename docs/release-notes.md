@@ -328,6 +328,10 @@
 
 - **File**: **Export at higher resolution...** writes a JPEG at the next pixels-per-degree steps, 2×, 4×, or 8× the current step. Checked, shapes and labels grow with the image. Unchecked, the JPEG stays at the current view size. The long edge stays within 4096 pixels. Shell cache `jsmars-shell-v1.8.98`.
 
+## Unreleased — Save Session As
+
+- **File**: **Save Session As...** downloads the current session JSON under a chosen name. A name already used in this browser asks before it is replaced. Shell cache `jsmars-shell-v1.8.99`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

@@ -267,6 +267,7 @@ import { clampFramePosition, shouldUndock } from '../src/ui/dockLayerManager.js'
 import { confirmMessage, pendingNotice, themeToApply } from '../src/ui/uiTheme.js';
 import { defaultHeap, heapChoices, parseHeapMegabytes, stackChoices, totalMemoryLine, usageLine, usagePercent } from '../src/ui/memorySettings.js';
 import { canExport, captureScale, ensureJpegName, estimatePpd, exportZoomFactors, nearestZoomPpd, zoomFactorList } from '../src/ui/highResExport.js';
+import { ensureSessionName, replaceMessage, shouldConfirmReplace } from '../src/ui/saveSessionAs.js';
 
 const expect = chai.expect;
 
@@ -21001,6 +21002,20 @@ describe('High resolution JPEG export', () => {
         expect(ensureJpegName('  ')).to.equal('');
         expect(canExport('gale.jpg')).to.equal(true);
         expect(canExport('gale.png')).to.equal(false);
+    });
+});
+
+describe('Save Session As', () => {
+    it('names a session file and asks before replacing one already saved', () => {
+        expect(ensureSessionName('gale')).to.equal('gale.json');
+        expect(ensureSessionName('gale.JSON')).to.equal('gale.JSON');
+        expect(ensureSessionName(' folder/gale ')).to.equal('foldergale.json');
+        expect(ensureSessionName('  ')).to.equal('');
+        expect(shouldConfirmReplace('gale', ['gale.json'])).to.equal(true);
+        expect(shouldConfirmReplace('gale', ['other.json'])).to.equal(false);
+        expect(shouldConfirmReplace('  ', ['gale.json'])).to.equal(false);
+        expect(replaceMessage('gale')).to.contain('gale.json');
+        expect(replaceMessage('gale')).to.contain('Replace it?');
     });
 });
 
