@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Scale Bar Ruler Length
+
+- **Ruler Length %**: Map Options → Display Overlays can set the map scale bar length from 0 to 100 percent of the map width. The ruler starts at 20%. Shell cache `jsmars-shell-v1.8.129`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
