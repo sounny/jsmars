@@ -396,6 +396,10 @@
 
 - **Bookmarks**: The saved-views list and JSON export show the current body's bookmarks. Shell cache `jsmars-shell-v1.8.115`.
 
+## Unreleased — Bookmark name order
+
+- **Bookmarks**: Saved views and JSON export are ordered by name, ignoring case. Shell cache `jsmars-shell-v1.8.116`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

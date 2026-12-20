@@ -327,6 +327,7 @@ import { isBookmarkShortcut } from '../src/ui/bookmarkShortcut.js';
 import { isBlankBookmarkName } from '../src/ui/bookmarkEmptyName.js';
 import { bookmarkNameHasSeparator, bookmarkSeparatorMessage } from '../src/ui/bookmarkSeparator.js';
 import { bookmarksForBody } from '../src/ui/bookmarkBody.js';
+import { bookmarkSortName, readableBookmarkName, sortBookmarksByName } from '../src/ui/bookmarkSort.js';
 
 const expect = chai.expect;
 
@@ -21353,6 +21354,21 @@ describe('Bookmarks by body', () => {
         const moon = bookmarksForBody(bookmarks, 'MOON');
         expect(moon).to.have.length(1);
         expect(moon[0].name).to.equal('<b>Apollo</b>');
+    });
+});
+
+describe('Bookmark name order', () => {
+    it('sorts by display name and ignores case', () => {
+        const bookmarks = [
+            { id: '2', name: 'ridge' },
+            { id: '1', name: '❄️ Olympus' },
+            { id: '3', name: '<b>Alpha</b>' },
+            { id: '4', name: 'Ridge North' }
+        ];
+        expect(bookmarkSortName(bookmarks[1])).to.equal('Olympus');
+        expect(readableBookmarkName('❄️ Korolev')).to.equal('Korolev');
+        expect(sortBookmarksByName(bookmarks).map((bookmark) => bookmark.id)).to.deep.equal(['3', '1', '2', '4']);
+        expect(bookmarks.map((bookmark) => bookmark.id)).to.deep.equal(['2', '1', '3', '4']);
     });
 });
 

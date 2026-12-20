@@ -61,3 +61,9 @@ export class ResetViewControl {
         this.map.flyTo([lat, lng], zoom, { duration: 0.75 });
     }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit near the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkSort.js').then((mod) => mod.scheduleBookmarkSort());
+}
