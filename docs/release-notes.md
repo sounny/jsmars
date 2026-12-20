@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Minor Grid Line Color
+
+- **Minor Line Color**: The Lat/Lon Grid can set the minor line color. Minor lines keep their starting color until a color is chosen. Shell cache `jsmars-shell-v1.8.133`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
