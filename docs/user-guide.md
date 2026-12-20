@@ -151,6 +151,7 @@ The main map shows a circled **M** at the bottom left. The panner shows a circle
 - **Label Font and Color:** Set the coordinate label color and size. Labels start at 10px in the grid color.
 - **Show Minor Labels:** Label the minor lat/lon lines. Minor labels start off.
 - **Minor Line Color:** Set the minor grid line color. Minor lines keep their starting color until a color is chosen.
+- **Minor Line Width:** Set the minor grid line width from 1 to 10. Minor lines start at width 1.
 
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.

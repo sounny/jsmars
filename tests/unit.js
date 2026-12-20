@@ -395,6 +395,11 @@ import {
     readGridMinorColor,
     writeGridMinorColor
 } from '../src/ui/gridMinorColor.js';
+import {
+    normalizeGridMinorWidth,
+    readGridMinorWidth,
+    writeGridMinorWidth
+} from '../src/ui/gridMinorWidth.js';
 
 const expect = chai.expect;
 
@@ -21655,6 +21660,24 @@ describe('Minor grid line color', () => {
         expect(normalizeGridMinorColor('gray')).to.equal(null);
         expect(writeGridMinorColor(memory, '#F97316')).to.equal('#f97316');
         expect(readGridMinorColor(memory)).to.equal('#f97316');
+    });
+});
+
+describe('Minor grid line width', () => {
+    it('accepts desktop widths 1 through 10 and leaves the starting width until a choice is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorWidth(memory)).to.equal(null);
+        expect(normalizeGridMinorWidth(1)).to.equal(1);
+        expect(normalizeGridMinorWidth(10)).to.equal(10);
+        expect(normalizeGridMinorWidth(0)).to.equal(null);
+        expect(normalizeGridMinorWidth(11)).to.equal(null);
+        expect(normalizeGridMinorWidth('4px')).to.equal(null);
+        expect(writeGridMinorWidth(memory, 4)).to.equal(4);
+        expect(readGridMinorWidth(memory)).to.equal(4);
     });
 });
 
