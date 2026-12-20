@@ -46,7 +46,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 2. Click **📍 Pick Location** and click on any point on Mars (or type latitude/elevation).
 3. Adjust Thermal Inertia ($J\cdot m^{-2}\cdot K^{-1}\cdot s^{-1/2}$), Albedo, and Dust Opacity ($\tau$).
 4. Click **Run Simulation** to solve the 1D heat diffusion equation. The panel is labeled **Model** — output is a client-side Kieffer-style simulation, not TES/THEMIS measurements.
-5. Toggle between **Diurnal** temperature curves ($T(t)$), **Depth** subsurface profiles ($T(z)$), and **Seasonal** curves ($T(L_s)$).
+5. Toggle between **Diurnal** temperature curves ($T(t)$), **Depth** subsurface profiles ($T(z)$), and **Seasonal** curves ($T(L_s)$). The primary curve is gold and the tick labels are white at 12px, matching the desktop chart. The temperatures remain a simulation.
 6. Export simulation tables via **Export CSV** or save charts via **PNG**.
 
 ### 3D Globe

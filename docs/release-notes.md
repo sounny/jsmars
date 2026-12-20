@@ -84,6 +84,10 @@
 
 - **Profile chart** (`ProfileChart`): Distance and elevation tick labels use the desktop chart color, white (`#ffffff`), at 12px. **Distance ticks** and **Elevation ticks** recolor the domain and range labels. A non-hex color is ignored. Shell cache `jsmars-shell-v1.8.34`.
 
+## Unreleased — KRC chart style
+
+- **KRC chart** (`KRCChart`): The primary temperature curve uses the desktop plot color, gold (`#f9c062`). Axis tick labels are white at 12px. The subsurface 10 cm curve stays a separate color so the two temperatures can be told apart. Results remain a client-side simulation. Shell cache `jsmars-shell-v1.8.35`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

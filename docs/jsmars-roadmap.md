@@ -94,6 +94,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Seasonal temperature curve calculation vs Solar Longitude ($L_s$).
     - [x] Subsurface depth temperature profile (0 to 1 m).
     - [x] Map probe mode to simulate any coordinate.
+    - [x] Chart series uses the desktop gold plot color, and tick labels are white at 12px.
 - [x] **Mars Time & Calendar ($L_s$)**:
     - [x] Conversion between Earth UTC, Mars Sol Date (MSD), Mars Year (MY), and Solar Longitude ($L_s$).
     - [x] Interactive scrubbing slider and playback engine.
