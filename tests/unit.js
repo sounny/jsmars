@@ -213,6 +213,7 @@ import { centerWindowTarget } from '../src/ui/centerWindow.js';
 import { zoomClickShortcut, zoomClickTarget } from '../src/ui/zoomClick.js';
 import { formatDesktopCursor } from '../src/ui/cursorStatus.js';
 import { PAN_TITLE, middlePanBy, panShortcut } from '../src/ui/panTool.js';
+import { SHOW_LAYER_MANAGER_LABEL, showLayerManagerShortcut } from '../src/ui/showLayerManager.js';
 
 const expect = chai.expect;
 
@@ -20364,6 +20365,18 @@ describe('Pan tool', () => {
         expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
         expect(middlePanBy(60, -10)).to.deep.equal([-60, 10]);
         expect(middlePanBy(Number.NaN, 4)).to.deep.equal([0, 0]);
+    });
+});
+
+describe('Show Layer Manager', () => {
+    it('recognizes the desktop Ctrl+H accelerator', () => {
+        expect(SHOW_LAYER_MANAGER_LABEL).to.equal('Show Layer Manager');
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true })).to.equal(true);
+        expect(showLayerManagerShortcut({ key: 'H', ctrlKey: true })).to.equal(true);
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true, shiftKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'h', metaKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true, altKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'g', ctrlKey: true })).to.equal(false);
     });
 });
 
