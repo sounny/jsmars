@@ -390,6 +390,11 @@ import {
     readGridMinorLabels,
     writeGridMinorLabels
 } from '../src/ui/gridMinorLabels.js';
+import {
+    normalizeGridMinorColor,
+    readGridMinorColor,
+    writeGridMinorColor
+} from '../src/ui/gridMinorColor.js';
 
 const expect = chai.expect;
 
@@ -21636,6 +21641,20 @@ describe('Minor grid labels', () => {
         expect(gridMinorLabelsDesired({ enabled: true, gridActive: true, showMinor: true })).to.equal(true);
         expect(gridMinorLabelsDesired({ enabled: true, gridActive: true, showMinor: false })).to.equal(false);
         expect(gridMinorLabelsDesired({ enabled: false, gridActive: true, showMinor: true })).to.equal(false);
+    });
+});
+
+describe('Minor grid line color', () => {
+    it('leaves minor lines unchanged until a valid color is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorColor(memory)).to.equal(null);
+        expect(normalizeGridMinorColor('gray')).to.equal(null);
+        expect(writeGridMinorColor(memory, '#F97316')).to.equal('#f97316');
+        expect(readGridMinorColor(memory)).to.equal('#f97316');
     });
 });
 

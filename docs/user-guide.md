@@ -150,6 +150,7 @@ The main map shows a circled **M** at the bottom left. The panner shows a circle
 - **Visible on 3D:** When the Lat/Lon Grid is shown, switching to the 3D globe also turns on the globe grid. The checkbox starts on.
 - **Label Font and Color:** Set the coordinate label color and size. Labels start at 10px in the grid color.
 - **Show Minor Labels:** Label the minor lat/lon lines. Minor labels start off.
+- **Minor Line Color:** Set the minor grid line color. Minor lines keep their starting color until a color is chosen.
 
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.
