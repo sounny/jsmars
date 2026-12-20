@@ -1,6 +1,7 @@
 import { jmarsState } from '../../jmars-state.js';
 import { EVENTS } from '../../constants.js';
 import { normalizeBodyKey, switchActiveBody } from '../../util/body.js';
+import { installShapeSelection } from '../shapes/shapeSelection.js';
 
 /**
  * @module BookmarksTool
@@ -37,6 +38,7 @@ export class BookmarksTool {
       : containerOrId;
     this.bookmarks = [];
     this.currentBody = normalizeBodyKey(jmarsState.get('body'));
+    installShapeSelection();
 
     if (this.container) {
       this.init();
