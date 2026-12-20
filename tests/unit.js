@@ -123,6 +123,12 @@ import { formatCraterDiameter, normalizeCraterLineWeight } from '../src/features
 import { applyLeafletDrawPatch } from '../src/util/leaflet-draw-patch.js';
 import { formatGmlCoord, formatJmarsGml, parseJmarsGml } from '../src/features/shapes/GmlIO.js';
 import { normalizeProfileLineWidth } from '../src/features/profile/profileLineWidth.js';
+import { NomenclatureLayer } from '../src/features/nomenclature/NomenclatureLayer.js';
+import {
+    formatNomenclatureNumber,
+    formatNomenclatureTip,
+    normalizeNomenclatureColor
+} from '../src/features/nomenclature/nomenclatureDisplay.js';
 
 const expect = chai.expect;
 
@@ -19463,6 +19469,68 @@ describe('Profile line width (desktop 1–10, default 2)', () => {
             expect(tool.drawControl._poly.weight).to.equal(5);
         } finally {
             tool.deactivate();
+            map.remove();
+            mapDiv.remove();
+        }
+    });
+});
+
+describe('Nomenclature display settings', () => {
+    it('formats the desktop hover tip and half-even numbers', () => {
+        expect(formatNomenclatureNumber(1.2255)).to.equal('1.226');
+        expect(formatNomenclatureNumber(1.2225)).to.equal('1.222');
+        expect(formatNomenclatureNumber(624)).to.equal('624');
+        expect(formatNomenclatureTip({
+            name: 'Olympus Mons',
+            type: 'Mons',
+            lat: 18.65,
+            lon: 226.2,
+            diameterKm: 624,
+            origin: 'Mount Olympus'
+        })).to.equal('Olympus Mons  (18.65°, 226.2°,  624 km) Mount Olympus');
+        expect(formatNomenclatureTip({
+            name: 'Gale',
+            type: 'Crater',
+            lat: -5.4,
+            lon: 137.8,
+            diameterKm: 0,
+            origin: ''
+        })).to.equal('Gale Crater  (-5.4°, 137.8°)');
+        expect(normalizeNomenclatureColor('#00FF00', '#ff0000')).to.equal('#00ff00');
+        expect(normalizeNomenclatureColor('red', '#ff0000')).to.equal('#ff0000');
+    });
+
+    it('hides labels, recolors the point, and drops the hover tip', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const layer = new NomenclatureLayer(map);
+        layer.currentBody = 'mars';
+        layer.landmarks = [{
+            name: '<b>Olympus</b>',
+            type: 'Mons',
+            body: 'mars',
+            lat: 18.65,
+            lon: 226.2,
+            diameterKm: 624,
+            origin: '<i>origin</i>'
+        }];
+        try {
+            layer.toggle(true);
+            const first = layer.layerGroup.getLayers()[0];
+            expect(first.getTooltip().getContent().textContent).to.include('<b>Olympus</b>');
+            expect(first.getTooltip().getContent().querySelector('b')).to.equal(null);
+            layer.setDisplay({ showLabels: false, pointColor: '#00ff00', enableTips: false });
+            const next = layer.layerGroup.getLayers()[0];
+            const icon = next.options.icon.options.html;
+            expect(icon.querySelector('.nomenclature-name')).to.equal(null);
+            expect(icon.querySelector('.nomenclature-point').style.backgroundColor).to.match(/#00ff00|rgb\(0,\s*255,\s*0\)/i);
+            expect(next.getTooltip()).to.equal(undefined);
+            expect(next.getPopup().getContent().textContent).to.include('<b>Olympus</b>');
+            expect(next.getPopup().getContent().querySelector('b')).to.equal(null);
+        } finally {
+            layer.toggle(false);
             map.remove();
             mapDiv.remove();
         }

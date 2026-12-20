@@ -65,6 +65,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.
+    - [x] **Display**: Show points, show labels, point color, label color, and hover tips.
 - [x] **Session Management**:
     - [x] Save session (Active layers, order, opacity, craters, measurements, vector shapes with geologic patterns & custom attributes, bookmarks).
     - [x] Load session (JSON file upload with cross-body switch sequencing).
