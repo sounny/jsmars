@@ -144,6 +144,14 @@ import {
     normalizeHillshadeAzimuth,
     normalizeHillshadeElevation
 } from '../src/features/hillshade/hillshadeSun.js';
+import {
+    defaultInvestigateDisplay,
+    defaultSpikeName,
+    normalizeSpikeColor,
+    normalizeSpikeLabelSize,
+    normalizeSpikeShape,
+    uniqueSpikeName
+} from '../src/features/investigate/investigateDisplay.js';
 
 const expect = chai.expect;
 
@@ -19713,6 +19721,33 @@ describe('Hillshade sun angles', () => {
         layer.setParams({ azimuth: 90.5, altitude: 'abc' });
         expect(layer.azimuth).to.equal(90.5);
         expect(layer.altitude).to.equal(25);
+    });
+});
+
+describe('Investigate spike display', () => {
+    it('uses desktop DataSpike defaults and rejects blank or duplicate names', () => {
+        const display = defaultInvestigateDisplay();
+        expect(display.shape).to.equal('Circle');
+        expect(display.fill).to.equal('#00ff00');
+        expect(display.outline).to.equal('#000000');
+        expect(display.labelColor).to.equal('#ffffff');
+        expect(display.showMarker).to.equal(true);
+        expect(display.showLabel).to.equal(true);
+        expect(display.labelSize).to.equal(15);
+        expect(defaultSpikeName(0)).to.equal('Spike 0');
+        expect(normalizeSpikeShape('square', 'Circle')).to.equal('Square');
+        expect(normalizeSpikeShape('triangle', 'Circle')).to.equal('Circle');
+        expect(normalizeSpikeLabelSize(20, 15)).to.equal(20);
+        expect(normalizeSpikeLabelSize(9, 15)).to.equal(15);
+        expect(normalizeSpikeLabelSize(15.5, 15)).to.equal(15);
+        expect(normalizeSpikeColor('#00FF00', '#000000')).to.equal('#00ff00');
+        expect(normalizeSpikeColor('red', '#000000')).to.equal('#000000');
+        expect(normalizeSpikeColor('<svg>', '#ffffff')).to.equal('#ffffff');
+        expect(uniqueSpikeName('  ', ['Spike 0'])).to.deep.equal({ ok: false, reason: 'blank' });
+        expect(uniqueSpikeName('Spike 0', ['Spike 0'])).to.deep.equal({ ok: false, reason: 'duplicate' });
+        const accepted = uniqueSpikeName(' <b>xss</b> ', []);
+        expect(accepted.ok).to.equal(true);
+        expect(accepted.name).to.equal('<b>xss</b>');
     });
 });
 

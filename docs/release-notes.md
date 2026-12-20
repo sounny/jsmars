@@ -52,6 +52,10 @@
 
 - **Hillshade azimuth and elevation** (`HillshadeLayer`, `HillshadePanel`): The sun starts at azimuth 45° and elevation 25°, matching the desktop shade stage. Each angle can be typed or dragged. Azimuth is clamped to 0–360 and elevation to 0–90. A blank or non-numeric entry keeps the previous angle. Shell cache `jsmars-shell-v1.8.26`.
 
+## Unreleased — Investigate spike markers
+
+- **Investigate spikes** (`InvestigateTool`): A click while Investigate is active drops a named marker as well as the probe popup. The default name is `Spike 0`, then `Spike 1`, and so on. The marker is an 8px circle with a green fill (`#00ff00`) and a black outline. The label is shown, white, and 15px. Style can be Circle or Square. Fill, outline, and label color can be changed, the label size is 10–20, and the marker or label can be hidden. A blank name or a name already in use is refused and no marker is added. Spike names are written with `textContent`. Shell cache `jsmars-shell-v1.8.27`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
