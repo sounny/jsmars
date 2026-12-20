@@ -66,6 +66,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Check for Updates Schedule:** In Map Options, choose **Daily**, **Monthly** (30 days), **Never**, **On every start**, or **Weekly**. Opening the page records a check when one is due. **Never** leaves the last check time unchanged.
 - **Memory Meter:** In Map Options, **Memory Meter** shows a status-bar bar for the JavaScript heap, as a percent of the heap limit. It stays off until you turn it on. Clicking the bar runs garbage collection only when the browser exposes it.
 - **Network Settings:** In Map Options, **Network Settings** tests whether the browser can reach Google and `appserver.mars.asu.edu`. The browser uses the system proxy. JSMARS does not store a proxy host, username, or password.
+- **Set Default Web Browser:** In Map Options, choose **New tab** or **This tab**. A web page cannot start another program, so the desktop `%URL%` command is not used. **CLEAR** returns the choice to **New tab**. **OK** saves it.
 
 ## Planetary Science Tools
 

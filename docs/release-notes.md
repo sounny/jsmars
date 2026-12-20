@@ -304,6 +304,10 @@
 
 - **File**: **Save Layers...** downloads the checked layers as a JSON list for the current body. **Load Layers...** reads that list back. Desktop `.jlf` files are Java archives and are refused. A list for another body is not loaded. Shell cache `jsmars-shell-v1.8.92`.
 
+## Unreleased — Set Default Web Browser
+
+- **Options**: **Set Default Web Browser** chooses **New tab** or **This tab** for links. A web page cannot start another program, so the desktop `%URL%` command is not used. **CLEAR** returns the choice to **New tab**. Shell cache `jsmars-shell-v1.8.93`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

@@ -261,6 +261,7 @@ import {
     mergeLoadedLayers,
     parseLayerDocument
 } from '../src/ui/layerFiles.js';
+import { linkOpensInThisTab, normalizeBrowserTarget } from '../src/ui/defaultBrowser.js';
 
 const expect = chai.expect;
 
@@ -20899,6 +20900,22 @@ describe('Save and Load Layers', () => {
         expect(merged.map((layer) => layer.id)).to.deep.equal(['base', 'old', 'added']);
         expect(merged[1].opacity).to.equal(0.25);
         expect(merged[1].visible).to.equal(false);
+    });
+});
+
+describe('Set Default Web Browser', () => {
+    const page = 'http://127.0.0.1/index.html';
+
+    it('defaults to a new tab and keeps this tab only for real links', () => {
+        expect(normalizeBrowserTarget('nope')).to.equal('new-tab');
+        expect(normalizeBrowserTarget('this-tab')).to.equal('this-tab');
+        expect(linkOpensInThisTab('new-tab', 'about.html', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'about.html', page)).to.equal(true);
+        expect(linkOpensInThisTab('this-tab', 'https://jmars.mars.asu.edu/', page)).to.equal(true);
+        expect(linkOpensInThisTab('this-tab', '#map', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'javascript:alert(1)', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'http://127.0.0.1/index.html', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'mailto:help@jmars.asu.edu', page)).to.equal(false);
     });
 });
 

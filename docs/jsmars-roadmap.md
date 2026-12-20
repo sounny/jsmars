@@ -43,6 +43,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Memory Meter**: Optional status-bar heap percent, hidden until turned on.
 - [x] **Network Settings**: Test reachability of Google and the JMARS app server without storing proxy credentials.
 - [x] **Save and Load Layers**: JSON layer list for the current body. Desktop `.jlf` files are refused.
+- [x] **Set Default Web Browser**: Links open in a new tab or in this tab. The desktop program command is not used.
 - [x] **Quick Actions Palette (`Ctrl+K`)**:
     - [x] Accessible modal Command & Navigation Palette (`#quick-command-backdrop`) and top-HUD trigger (`#quick-cmd-trigger`).
     - [x] Unified fuzzy search across IAU landmarks, saved bookmarks, direct `lat, lon` coordinates, planetary body switches, 2D/3D view modes, science tools, and session actions.
