@@ -1,4 +1,5 @@
 import { EVENTS } from '../../constants.js';
+import { displaySampleValue } from './sampleValue.js';
 
 /**
  * @module SampleTable
@@ -56,8 +57,8 @@ export class SampleTable {
 
         this.samples.forEach(s => {
             const tr = document.createElement('tr');
-            const valSummary = s.values.length > 0 ? s.values[0].value : '-'; // Show first value summary
-            const fullSummary = s.values.map(v => `${v.name}: ${v.value}`).join('\n') || '-';
+            const valSummary = s.values.length > 0 ? displaySampleValue(s.values[0].value) : '-';
+            const fullSummary = s.values.map(v => `${v.name}: ${displaySampleValue(v.value)}`).join('\n') || '-';
 
             const idCell = document.createElement('td');
             idCell.textContent = s.id;

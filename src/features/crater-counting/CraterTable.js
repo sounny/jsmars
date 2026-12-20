@@ -2,18 +2,19 @@
  * @module features/crater-counting/CraterTable
  * @description Interactive HTML table component for managing digitized crater
  * records. Displays crater coordinates and diameters, supports inline deletion,
- * and provides export to both CSV and GeoJSON formats. Listens for
+ * and provides export to CSV, GeoJSON, and Craterstats .diam formats. Listens for
  * {@link EVENTS.CRATER_ADDED} events and dispatches
  * {@link EVENTS.CRATER_REMOVE} and {@link EVENTS.CRATER_CLEAR} events.
  */
 import { EVENTS } from '../../constants.js';
 import { CSFDEngine } from './CSFDEngine.js';
 import { CSFDChart } from './CSFDChart.js';
+import { formatDiam2014, formatDiamOld, parseStudyArea } from './DiamExport.js';
 
 /**
  * @class CraterTable
  * @description Renders a sortable table of crater measurements with toolbar
- * buttons for CSV export, GeoJSON export, bulk clearing, and real-time CSFD isochron dating.
+ * buttons for CSV export, GeoJSON export, Craterstats .diam export, bulk clearing, and real-time CSFD isochron dating.
  */
 export class CraterTable {
     /**
@@ -57,6 +58,20 @@ export class CraterTable {
         <button id="crater-export-json-btn" class="crater-action-btn" style="background: #333;">Export GeoJSON</button>
         <button id="crater-clear-btn" class="crater-action-btn" style="background: #500; border-color: #700;">Clear All</button>
       </div>
+      <div class="crater-btn-group">
+        <button id="crater-diam-toggle" type="button" class="crater-action-btn" style="background: #333;" aria-expanded="false" aria-controls="crater-diam-panel">Craterstats .diam</button>
+      </div>
+      <form id="crater-diam-panel" class="crater-diam-panel" hidden>
+        <label for="crater-diam-title">Descriptive title for the Craterstats header</label>
+        <input id="crater-diam-title" type="text" autocomplete="off" spellcheck="false">
+        <label for="crater-diam-area">Study area (square km)</label>
+        <input id="crater-diam-area" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+        <div class="crater-btn-group">
+          <button id="crater-diam-old" type="button" class="crater-action-btn" style="background: #333;">Old format</button>
+          <button id="crater-diam-2014" type="button" class="crater-action-btn" style="background: #333;">2014 format</button>
+        </div>
+        <p id="crater-diam-error" class="crater-diam-error" role="alert"></p>
+      </form>
       <div class="crater-table-container" style="max-height: 120px; overflow-y: auto;">
         <table class="crater-table">
           <thead>
@@ -82,6 +97,71 @@ export class CraterTable {
         this.container.querySelector('#crater-export-btn').addEventListener('click', () => this.exportCSV());
         this.container.querySelector('#crater-export-json-btn').addEventListener('click', () => this.exportGeoJSON());
         this.container.querySelector('#crater-clear-btn').addEventListener('click', () => this.clearAll());
+        this.container.querySelector('#crater-diam-toggle').addEventListener('click', () => this.toggleDiamPanel());
+        this.container.querySelector('#crater-diam-panel').addEventListener('submit', (event) => {
+            event.preventDefault();
+        });
+        this.container.querySelector('#crater-diam-old').addEventListener('click', () => this.exportDiam('old'));
+        this.container.querySelector('#crater-diam-2014').addEventListener('click', () => this.exportDiam('2014'));
+    }
+
+    /**
+     * Show or hide the Craterstats title and study-area fields.
+     * @returns {void}
+     */
+    toggleDiamPanel() {
+        const panel = this.container.querySelector('#crater-diam-panel');
+        const toggle = this.container.querySelector('#crater-diam-toggle');
+        if (!panel || !toggle) return;
+        panel.hidden = !panel.hidden;
+        toggle.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+        if (!panel.hidden) {
+            const title = this.container.querySelector('#crater-diam-title');
+            if (title) title.focus();
+        }
+    }
+
+    /**
+     * Download a Craterstats .diam file in the old or 2014 desktop format.
+     * @param {'old' | '2014'} format
+     * @returns {void}
+     */
+    exportDiam(format) {
+        const error = this.container.querySelector('#crater-diam-error');
+        const showError = (message) => {
+            if (error) error.textContent = message;
+        };
+        if (error) error.textContent = '';
+        if (this.craters.length === 0) {
+            showError('No craters to export.');
+            return;
+        }
+        let areaKm2;
+        try {
+            areaKm2 = parseStudyArea(this.container.querySelector('#crater-diam-area').value);
+        } catch (err) {
+            showError(err.message);
+            return;
+        }
+        const title = this.container.querySelector('#crater-diam-title').value;
+        let text;
+        try {
+            const input = { title, areaKm2, craters: this.craters };
+            text = format === 'old' ? formatDiamOld(input) : formatDiam2014(input);
+        } catch (err) {
+            showError(err.message);
+            return;
+        }
+        const filename = format === 'old' ? 'jmars_craters_old.diam' : 'jmars_craters.diam';
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
     }
 
     updateCSFD() {
@@ -270,4 +350,10 @@ export class CraterTable {
         link.click();
         document.body.removeChild(link);
     }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/scaleLabelFont.js').then((mod) => mod.scheduleScaleLabelFont());
 }

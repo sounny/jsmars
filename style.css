@@ -852,6 +852,43 @@ html {
   border-radius: 3px;
 }
 
+.crater-diam-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.crater-diam-panel[hidden] {
+  display: none !important;
+}
+
+.crater-diam-panel label {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.crater-diam-panel input {
+  font: inherit;
+  color: #f8fafc;
+  background: #0f172a;
+  border: 1px solid #555;
+  border-radius: 3px;
+  padding: 4px 6px;
+  min-height: 28px;
+}
+
+.crater-diam-error {
+  margin: 0;
+  min-height: 0;
+  color: #f87171;
+  font-size: 11px;
+}
+
+.crater-diam-error:empty {
+  display: none;
+}
+
 /* ==========================================================================
    12. Accordion
    ========================================================================== */
