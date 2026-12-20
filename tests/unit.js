@@ -232,6 +232,7 @@ import {
     rememberLayers,
     savedLayersFor
 } from '../src/ui/reloadSavedLayers.js';
+import { VIEW_LOG_CLOSE, VIEW_LOG_LABEL, appendLogLine, formatLogLine, logDialogTitle, trimLogLines } from '../src/ui/viewLog.js';
 
 const expect = chai.expect;
 
@@ -20569,6 +20570,23 @@ describe('Reload Saved Layers', () => {
             { id: 'mars_viking', opacity: 1, visible: true }
         ]);
         expect(savedLayersFor('', storage)).to.equal(null);
+    });
+});
+
+describe('View Log', () => {
+    it('titles the dialog and drops the oldest quarter past the cap', () => {
+        expect(VIEW_LOG_LABEL).to.equal('View Log');
+        expect(VIEW_LOG_CLOSE).to.equal('CLOSE');
+        const when = new Date(2026, 11, 17, 2, 5, 6);
+        expect(logDialogTitle(when)).to.equal('Log content as of 2026-12-17 02:05:06');
+        expect(formatLogLine('line   one\n', when)).to.equal('2026-12-17 02:05:06 line one');
+        const lines = Array.from({ length: 201 }, (_, i) => String(i));
+        const trimmed = trimLogLines(lines, 200, 4);
+        expect(trimmed).to.have.length(151);
+        expect(trimmed[0]).to.equal('50');
+        expect(trimmed[trimmed.length - 1]).to.equal('200');
+        expect(appendLogLine(['keep'], 'next', 2, 4)).to.deep.equal(['keep', 'next']);
+        expect(trimLogLines(null)).to.deep.equal([]);
     });
 });
 

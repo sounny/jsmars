@@ -232,6 +232,10 @@
 
 - **Layers**: **Reload Saved Layers** restores the first layer stack saved for the current body. Later additions stay in place until that reload. Shell cache `jsmars-shell-v1.8.74`.
 
+## Unreleased — View Log
+
+- **Help**: **View Log** opens a read-only dialog titled “Log content as of” the current time. Warnings, errors, and body changes are kept, and the oldest quarter of the log is dropped after 200 lines. Shell cache `jsmars-shell-v1.8.75`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
