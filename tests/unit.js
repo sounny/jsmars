@@ -7,6 +7,14 @@ import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
 import { CraterTable } from '../src/features/crater-counting/CraterTable.js';
+import {
+    formatCraterstatsCoord,
+    formatDiam2014,
+    formatDiamOld,
+    formatStudyArea,
+    javaDoubleToString,
+    parseStudyArea
+} from '../src/features/crater-counting/DiamExport.js';
 import { StampLayer } from '../src/features/stamp/StampLayer.js';
 import { BandMathEngine } from '../src/features/bands/BandMathEngine.js';
 import { BandMathPanel } from '../src/features/bands/BandMathPanel.js';
@@ -24,10 +32,6 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
-import {
-    formatBookmarkLabels,
-    parseBookmarkLabels
-} from '../src/ui/bookmarkLabels.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -115,7 +119,293 @@ import {
     SpaceCampCopilot
 } from '../src/features/spacecamp/SpaceCampCopilot.js';
 import { CraterLayer } from '../src/features/crater-counting/CraterLayer.js';
+import { formatCraterDiameter, normalizeCraterLineWeight } from '../src/features/crater-counting/craterDisplay.js';
 import { applyLeafletDrawPatch } from '../src/util/leaflet-draw-patch.js';
+import { formatGmlCoord, formatJmarsGml, parseJmarsGml } from '../src/features/shapes/GmlIO.js';
+import { normalizeProfileLineWidth } from '../src/features/profile/profileLineWidth.js';
+import { NomenclatureLayer } from '../src/features/nomenclature/NomenclatureLayer.js';
+import {
+    formatNomenclatureNumber,
+    formatNomenclatureTip,
+    normalizeNomenclatureColor
+} from '../src/features/nomenclature/nomenclatureDisplay.js';
+import {
+    formatLandingAxes,
+    formatLandingNumber,
+    normalizeLandingAlpha,
+    normalizeLandingThickness
+} from '../src/features/landing/landingDisplay.js';
+import {
+    normalizeStampAlpha,
+    normalizeStampColor
+} from '../src/features/stamp/stampDisplay.js';
+import { contourBin, parseContourBase } from '../src/features/contour/contourBase.js';
+import {
+    normalizeHillshadeAzimuth,
+    normalizeHillshadeElevation
+} from '../src/features/hillshade/hillshadeSun.js';
+import {
+    defaultInvestigateDisplay,
+    defaultSpikeName,
+    normalizeSpikeColor,
+    normalizeSpikeLabelSize,
+    normalizeSpikeShape,
+    uniqueSpikeName
+} from '../src/features/investigate/investigateDisplay.js';
+import { normalizeTimeDelay, timeDelayMs } from '../src/features/slider/timeDelay.js';
+import {
+    mixGroundTrackColor,
+    normalizeGroundTrackColor
+} from '../src/features/groundtrack/groundTrackColor.js';
+import {
+    defaultKrcDisplay,
+    defaultKrcPointName,
+    normalizeKrcColor,
+    normalizeKrcLabelSize,
+    uniqueKrcName
+} from '../src/features/krc/krcDisplay.js';
+import {
+    defaultMcdDisplay,
+    defaultMcdPointName,
+    normalizeMcdColor,
+    normalizeMcdLabelSize,
+    uniqueMcdName
+} from '../src/features/mcd/mcdDisplay.js';
+import {
+    defaultHorizonStyle,
+    normalizeHorizonColor,
+    normalizeHorizonWidth
+} from '../src/features/radar/radarHorizon.js';
+import { pannerRectStyle } from '../src/ui/pannerDisplay.js';
+import {
+    defaultProfileTickStyle,
+    normalizeProfileTickColor
+} from '../src/features/profile/profileTickColor.js';
+import { defaultKrcChartStyle } from '../src/features/krc/krcChartStyle.js';
+import { defaultMcdChartStyle } from '../src/features/mcd/mcdChartStyle.js';
+import { defaultCsfdChartStyle } from '../src/features/crater-counting/csfdChartStyle.js';
+import { applyDesktopShapeStyle, defaultShapeStyle } from '../src/features/shapes/shapeStyle.js';
+import {
+    applyShapeLabel,
+    shapeLabelText,
+    SHAPE_LABEL_BORDER,
+    SHAPE_LABEL_COLOR,
+    SHAPE_LABEL_SIZE_PX,
+    SHAPE_LABEL_STYLE
+} from '../src/features/shapes/shapeLabel.js';
+import { applyShapeSelection } from '../src/features/shapes/shapeSelection.js';
+import { applyDesktopPoint, desktopPointIcon, SHAPE_POINT_SIZE } from '../src/features/shapes/shapePoint.js';
+import { parseDesktopCoordinateQuery } from '../src/util/coordinateQuery.js';
+import { ZOOM_FACTORS, ZOOM_MAX_LOG2, nearestZoomFactor, pixelsPerDegree, zoomForPpd, zoomFactorsForMaxZoom } from '../src/ui/zoomPpd.js';
+import { MINIMAP_VIEW_COLOR, MINIMAP_VIEW_WEIGHT, minimapViewRectOptions } from '../src/ui/minimapOutline.js';
+import { geographicPrjWkt } from '../src/features/export/georeferencePrj.js';
+import { buildSamplePopup, displaySampleValue, formatDesktopNumeric } from '../src/features/sampling/sampleValue.js';
+import { DEFAULT_LAYER_ALPHA, colorForSamples, geotiffLayerOptions, parseIgnoreSpec } from '../src/features/custom-map/geotiffDisplay.js';
+import { TABLE_FONT_SIZE, TABLE_ROW_HEIGHT, measureRowBackground } from '../src/features/measure/measureTableStyle.js';
+import { formatDesktopTime, parseDesktopTime } from '../src/features/slider/timeField.js';
+import { formatLinkTable, javaDouble } from '../src/features/export/georefLinkTable.js';
+import { createPlaceHistory } from '../src/ui/viewHistory.js';
+import { formatTabTable, readHtmlTable } from '../src/features/measure/tableExport.js';
+import { resetProjectionTarget } from '../src/ui/resetProjection.js';
+import { formatGraticuleLatitude, formatGraticuleLongitude } from '../src/layers/graticuleLabel.js';
+import { navigationAction, panByHalfView } from '../src/ui/mapNavigation.js';
+import { centerWindowTarget } from '../src/ui/centerWindow.js';
+import { zoomClickShortcut, zoomClickTarget } from '../src/ui/zoomClick.js';
+import { formatDesktopCursor } from '../src/ui/cursorStatus.js';
+import { PAN_TITLE, middlePanBy, panShortcut } from '../src/ui/panTool.js';
+import { SHOW_LAYER_MANAGER_LABEL, showLayerManagerShortcut } from '../src/ui/showLayerManager.js';
+import { CONFIRM_EXIT_LABEL, CONFIRM_EXIT_MESSAGE, CONFIRM_EXIT_TITLE, leaveIsConfirmed, readConfirmExit, writeConfirmExit } from '../src/ui/confirmExit.js';
+import { MEASURE_TITLE, measureShortcut } from '../src/ui/measureShortcut.js';
+import { HIDE_MP_LABEL, HIDE_MP_TITLE, readHideMPIcons, writeHideMPIcons } from '../src/ui/mapPaneIcons.js';
+import { SELECTION_TITLE, selectionShortcut } from '../src/ui/selectionTool.js';
+import { PROFILE_TITLE, profileShortcut } from '../src/ui/profileShortcut.js';
+import { SHAPE_TITLE, shapeShortcut } from '../src/ui/shapeShortcut.js';
+import { AUTOCLOSE_LABEL, AUTOCLOSE_TITLE, readAutocloseAddLayer, writeAutocloseAddLayer } from '../src/ui/autocloseAddLayer.js';
+import { RESIZE_LABEL, UNDO_RESIZE_LABEL, dragIsLargeEnough } from '../src/ui/resizeMainView.js';
+import { WINDOW_BOUNDS_LABEL, formatWindowBound, formatWindowBounds } from '../src/ui/windowBounds.js';
+import { RESET_LAYERS_LABEL, RESET_LAYERS_MESSAGE, defaultLayerId } from '../src/ui/resetLayers.js';
+import {
+    RELOAD_LAYERS_EMPTY,
+    RELOAD_LAYERS_LABEL,
+    RELOAD_LAYERS_STATUS,
+    layerSnapshot,
+    rememberLayers,
+    savedLayersFor
+} from '../src/ui/reloadSavedLayers.js';
+import { VIEW_LOG_CLOSE, VIEW_LOG_LABEL, appendLogLine, formatLogLine, logDialogTitle, trimLogLines } from '../src/ui/viewLog.js';
+import { CENTER_PROJECTION_LABEL, CENTER_PROJECTION_TITLE, formatCenterProjection, wrapCenterLongitude } from '../src/ui/centerProjection.js';
+import { ZOOM_CENTER_LABEL, formatPixPerDeg, pixPerDegChoices, snapZoom, zoomForPixPerDeg } from '../src/ui/zoomCenter.js';
+import { ENTIRE_SURFACE_LABEL, ENTIRE_SURFACE_TITLE, MERIDIAN_CENTERED, MERIDIAN_LEFT, entireSurfaceTarget } from '../src/ui/entireSurface.js';
+import { CENTER_CRATER_LABEL, REMOVE_LAST_CRATER_LABEL, lastCrater, withoutCrater } from '../src/ui/craterFocus.js';
+import { LOCATION_INVALID, LOCATION_LATITUDE, LOCATION_TOOLTIP, parseLocationInput } from '../src/ui/locationInput.js';
+import { REPORT_COPIED, REPORT_EMAIL_INVALID, REPORT_EMAIL_REQUIRED, buildReport, isReportEmail, reportDebugText, reportEmailLabel } from '../src/ui/reportProblem.js';
+import { FILE_CACHE_NOTE, FILE_CACHE_USING, formatCacheMegabytes } from '../src/ui/fileCache.js';
+import { formatLongitudeSystem, normalizeLongitudeSystem } from '../src/ui/longitudeSystem.js';
+import { formatLatitudeSystem, normalizeLatitudeSystem } from '../src/ui/latitudeSystem.js';
+import { ALL_TUTORIALS_LABEL, HELP_TUTORIAL_LIST, JMARS_HOME_LABEL, parseTutorialList } from '../src/ui/helpLinks.js';
+import { STARTUP_EMPTY, STARTUP_LAYERS_TITLE, selectedStartupLayers, startupLayerName, startupLayersForBody } from '../src/ui/startupLayers.js';
+import { J2000_MS, ORBIT_UNAVAILABLE, SCLK_UNAVAILABLE, formatDefaultTime, normalizeTimeFormat } from '../src/ui/timeFormat.js';
+import { CHECK_CANCEL, CHECK_CONTINUE, CHECK_UPDATES_LINES } from '../src/ui/checkUpdates.js';
+import {
+    DEFAULT_UPDATE_SCHEDULE,
+    UPDATE_SCHEDULES,
+    isUpdateCheckDue,
+    normalizeSchedule
+} from '../src/ui/updateSchedule.js';
+import { MEMORY_METER_UNAVAILABLE, cleanMemory, memoryMeterSample } from '../src/ui/memoryMeter.js';
+import { networkTestMessage, probeHost } from '../src/ui/networkSettings.js';
+import {
+    JLF_MESSAGE,
+    bodyMismatchMessage,
+    buildLayerDocument,
+    mergeLoadedLayers,
+    parseLayerDocument
+} from '../src/ui/layerFiles.js';
+import { linkOpensInThisTab, normalizeBrowserTarget } from '../src/ui/defaultBrowser.js';
+import { downloadNameWithLocation, fileLocationPrefix } from '../src/ui/fileLocation.js';
+import { clampFramePosition, shouldUndock } from '../src/ui/dockLayerManager.js';
+import { confirmMessage, pendingNotice, themeToApply } from '../src/ui/uiTheme.js';
+import { defaultHeap, heapChoices, parseHeapMegabytes, stackChoices, totalMemoryLine, usageLine, usagePercent } from '../src/ui/memorySettings.js';
+import { canExport, captureScale, ensureJpegName, estimatePpd, exportZoomFactors, nearestZoomPpd, zoomFactorList } from '../src/ui/highResExport.js';
+import { ensureSessionName, replaceMessage, shouldConfirmReplace } from '../src/ui/saveSessionAs.js';
+import { canUndoSurface, captureSurfaceView, surfaceBounds } from '../src/ui/undoSurfaceResize.js';
+import { ABOUT_ACRONYM, ABOUT_VERSION, aboutVersionLine } from '../src/ui/aboutDialog.js';
+import {
+    AUTOSAVE_DELAY_MS,
+    AUTOSAVE_KEY,
+    AUTOSAVE_STOP_MESSAGE,
+    buildAutosaveSnapshot,
+    formatAutosaveTime,
+    installSessionAutosave,
+    nextAutosaveFailures,
+    parseAutosave,
+    readAutosave,
+    shouldStopAutosave,
+    writeAutosave
+} from '../src/ui/sessionAutosave.js';
+import {
+    RESTORE_ZOOM_KEY,
+    RESTORE_ZOOM_LABEL,
+    readRestoreZoom,
+    writeRestoreZoom,
+    zoomForBookmark
+} from '../src/ui/bookmarkZoomRestore.js';
+import {
+    BOOKMARK_CSV_LABEL,
+    bookmarksToCsv,
+    csvCell,
+    eastLongitude
+} from '../src/ui/bookmarkCsvExport.js';
+import {
+    EDIT_BOOKMARK_LABEL,
+    cleanBookmarkName,
+    formatBookmarkPlace,
+    renameBookmark
+} from '../src/ui/bookmarkEdit.js';
+import {
+    BOOKMARK_SEARCH_LABEL,
+    bookmarkMatches
+} from '../src/ui/bookmarkSearch.js';
+import {
+    formatBookmarkLabels,
+    parseBookmarkLabels
+} from '../src/ui/bookmarkLabels.js';
+import {
+    normalizeLayerName,
+    readLayerNames,
+    resolveLayerName,
+    writeLayerName
+} from '../src/ui/layerRename.js';
+import {
+    bookmarkNameKey,
+    collapseDuplicateBookmarks,
+    upsertBookmarkByName
+} from '../src/ui/bookmarkUnique.js';
+import { bookmarkDeleteMessage } from '../src/ui/bookmarkDelete.js';
+import { formatBookmarkTooltip } from '../src/ui/bookmarkTooltip.js';
+import { isBookmarkShortcut } from '../src/ui/bookmarkShortcut.js';
+import { isBlankBookmarkName } from '../src/ui/bookmarkEmptyName.js';
+import { bookmarkNameHasSeparator, bookmarkSeparatorMessage } from '../src/ui/bookmarkSeparator.js';
+import { bookmarksForBody } from '../src/ui/bookmarkBody.js';
+import { bookmarkSortName, readableBookmarkName, sortBookmarksByName } from '../src/ui/bookmarkSort.js';
+import { defaultBookmarkName } from '../src/ui/bookmarkDefaultName.js';
+import { normalizeBookmarkProjection } from '../src/ui/bookmarkProjection.js';
+import { createRecentPlaces, recentPlaceLabel } from '../src/ui/bookmarkRecent.js';
+import {
+    pannerGridLines,
+    pannerGridSpacing,
+    readGridPannerVisible,
+    writeGridPannerVisible
+} from '../src/ui/gridPanner.js';
+import {
+    globeGridDesired,
+    readGridGlobeVisible,
+    writeGridGlobeVisible
+} from '../src/ui/gridGlobe.js';
+import {
+    normalizeGridLabelStyle,
+    readGridLabelStyle,
+    writeGridLabelStyle
+} from '../src/ui/gridLabelStyle.js';
+import {
+    normalizeScaleRulerColor,
+    readScaleRulerColor,
+    writeScaleRulerColor
+} from '../src/ui/scaleRulerColor.js';
+import {
+    normalizeScaleLabelAlign,
+    readScaleLabelAlign,
+    writeScaleLabelAlign
+} from '../src/ui/scaleLabelAlign.js';
+import {
+    normalizeScaleTickCount,
+    readScaleTickCount,
+    scaleTicksVisible,
+    writeScaleTickCount
+} from '../src/ui/scaleTickCount.js';
+import {
+    normalizeScaleLabelFontSize,
+    readScaleLabelFontSize,
+    writeScaleLabelFontSize
+} from '../src/ui/scaleLabelFont.js';
+import {
+    normalizeScaleRulerLength,
+    readScaleRulerLength,
+    scaleRulerMaxWidth,
+    writeScaleRulerLength
+} from '../src/ui/scaleRulerLength.js';
+import {
+    normalizeScaleLabelColor,
+    readScaleLabelColor,
+    writeScaleLabelColor
+} from '../src/ui/scaleLabelColor.js';
+import {
+    normalizeScaleLabelOutline,
+    readScaleLabelOutline,
+    scaleLabelOutlineShadow,
+    writeScaleLabelOutline
+} from '../src/ui/scaleLabelOutline.js';
+import {
+    gridMinorLabelsDesired,
+    readGridMinorLabels,
+    writeGridMinorLabels
+} from '../src/ui/gridMinorLabels.js';
+import {
+    normalizeGridMinorColor,
+    readGridMinorColor,
+    writeGridMinorColor
+} from '../src/ui/gridMinorColor.js';
+import {
+    normalizeGridMinorWidth,
+    readGridMinorWidth,
+    writeGridMinorWidth
+} from '../src/ui/gridMinorWidth.js';
+import {
+    gridLabelOutlineShadow,
+    normalizeGridLabelOutline,
+    readGridLabelOutline,
+    writeGridLabelOutline
+} from '../src/ui/gridLabelOutline.js';
 
 const expect = chai.expect;
 
@@ -424,6 +714,20 @@ describe('Geographic Utilities & Projections', () => {
         expect(east360).to.include('315');
     });
 
+    it('should format planetographic latitude with the desktop ocentric-to-ographic scalar', () => {
+        // Util.ocentric2ographic: atan(tan(lat) / (polar/equat)^2), Mars radii 3396.2 / 3376.2
+        const ratio = (3396.2 / 3376.2) ** 2;
+        const expected = Math.atan(ratio * Math.tan(45 * Math.PI / 180)) * 180 / Math.PI;
+        const graphic = toGraphic(45, 'mars');
+        expect(graphic).to.be.closeTo(expected, 1e-9);
+        expect(graphic).to.be.greaterThan(45);
+
+        const text = formatLatLon(45, 77.58, { latFormat: 'graphic', lonFormat: 'west360', body: 'mars' });
+        const [latStr, lonStr] = text.split(', ');
+        expect(Number(latStr)).to.be.closeTo(expected, 1e-6);
+        expect(Number(lonStr)).to.be.closeTo(282.42, 0.001);
+    });
+
     it('should compute spherical polygon area', () => {
         const polygon = [
             { lat: 0, lng: 0 },
@@ -550,6 +854,29 @@ describe('Planetary Graticule Grid Layer', () => {
         const zoom7 = grid.getAdaptiveSpacing();
         expect(zoom7.major).to.equal(1);
     });
+
+    it('should accept desktop line widths 1–10 and reject markup colors', () => {
+        expect(GridLayer.normalizeLineWidth(1)).to.equal(1);
+        expect(GridLayer.normalizeLineWidth(10)).to.equal(10);
+        expect(GridLayer.normalizeLineWidth(0)).to.equal(null);
+        expect(GridLayer.normalizeLineWidth(11)).to.equal(null);
+        expect(GridLayer.normalizeLineWidth(1.5)).to.equal(null);
+        expect(GridLayer.normalizeHexColor('#38bdf8')).to.equal('#38bdf8');
+        expect(GridLayer.normalizeHexColor('"><img src=x onerror=alert(1)>')).to.equal(null);
+
+        const dummyMap = { getZoom: () => 2, getBounds: () => ({}), on: () => {}, off: () => {} };
+        const grid = new GridLayer(dummyMap);
+        expect(grid.setLineWidth(6)).to.equal(true);
+        expect(grid.lineWidth).to.equal(6);
+        expect(grid.setLineWidth(99)).to.equal(false);
+        expect(grid.lineWidth).to.equal(6);
+        expect(grid.setMajorColor('#ff00aa')).to.equal(true);
+        expect(grid.majorColor).to.equal('#ff00aa');
+        const html = grid._labelHtml('45°N');
+        expect(html).to.match(/#ff00aa|rgb\(255,\s*0,\s*170\)/i);
+        expect(html).to.include('45°N');
+        expect(html).to.not.include('<img');
+    });
 });
 
 describe('Planetary Graphic Scale Bar', () => {
@@ -576,6 +903,20 @@ describe('Planetary Graphic Scale Bar', () => {
 
         const d3 = PlanetaryScaleBar.getFriendlyDistance(850000);
         expect(d3.text).to.equal('500 km');
+    });
+
+    it('should select imperial steps with the desktop mile and foot factors', () => {
+        // 450 m ≈ 1476 ft → 1000 ft; 12500 m ≈ 7.77 mi → 5 mi; 850 km ≈ 528 mi → 500 mi
+        const d1 = PlanetaryScaleBar.getFriendlyDistance(450, 'imperial');
+        expect(d1.text).to.equal('1000 ft');
+        expect(d1.meters).to.be.closeTo(304.8, 0.01);
+
+        const d2 = PlanetaryScaleBar.getFriendlyDistance(12500, 'imperial');
+        expect(d2.text).to.equal('5 mi');
+        expect(d2.meters).to.be.closeTo(8046.72, 0.01);
+
+        const d3 = PlanetaryScaleBar.getFriendlyDistance(850000, 'imperial');
+        expect(d3.text).to.equal('500 mi');
     });
 });
 
@@ -19126,12 +19467,44 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
             expect(map.hasLayer(crater.layerGroup)).to.be.true;
             crater.deactivate();
             expect(map.hasLayer(crater.layerGroup)).to.be.true;
+
+            crater.setRadius(50000, { custom: true });
+            crater.setDisplay({ lineWeight: 4, fill: false, showDiameter: true });
+            crater.activate();
+            expect(crater.ghostCircle.options.weight).to.equal(4);
+            expect(crater.ghostCircle.options.fillOpacity).to.equal(0);
+            expect(crater.ghostCircle.getTooltip().getContent().textContent).to.equal('100 km');
+            crater.addCrater({ id: 'outline', lat: 0, lng: 0, diameter: 1500 });
+            expect(crater.craters[0].layer.options.weight).to.equal(4);
+            expect(crater.craters[0].layer.options.fillOpacity).to.equal(0);
+            crater.setDisplay({ fill: true, showDiameter: false, lineWeight: 1.2 });
+            expect(crater.lineWeight).to.equal(1);
+            expect(crater.ghostCircle.options.fillOpacity).to.equal(0.1);
+            expect(crater.ghostCircle.getTooltip()).to.equal(null);
+            expect(crater.craters[0].layer.options.fillOpacity).to.equal(0.2);
         } finally {
             crater.deactivate();
             map.remove();
             mapDiv.remove();
             jmarsState.reset();
         }
+    });
+
+    it('formats crater diameters with the desktop 500 m rule and half-even rounding', () => {
+        expect(formatCraterDiameter(100000)).to.equal('100 km');
+        expect(formatCraterDiameter(1500)).to.equal('1.5 km');
+        expect(formatCraterDiameter(1250)).to.equal('1.25 km');
+        expect(formatCraterDiameter(1235)).to.equal('1.24 km');
+        expect(formatCraterDiameter(1225)).to.equal('1.22 km');
+        expect(formatCraterDiameter(501)).to.equal('0.5 km');
+        expect(formatCraterDiameter(500)).to.equal('500 m');
+        expect(formatCraterDiameter(250.4)).to.equal('250.4 m');
+        expect(formatCraterDiameter(-1)).to.equal('');
+        expect(normalizeCraterLineWeight(2)).to.equal(2);
+        expect(normalizeCraterLineWeight(1.25)).to.equal(1.5);
+        expect(normalizeCraterLineWeight(0)).to.equal(1);
+        expect(normalizeCraterLineWeight(9)).to.equal(5);
+        expect(normalizeCraterLineWeight('nope')).to.equal(2);
     });
 
     it('formats areas >= 100,000 m² as km² via applyLeafletDrawPatch GeometryUtil.readableArea', () => {
@@ -19151,12 +19524,2182 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
     });
 });
 
+describe('Craterstats .diam export', () => {
+    const craters = [
+        { diameter: 5000, lat: 18.123456, lng: 77.58 },
+        { diameter: 0.5, lat: -0.000005, lng: 10.000006 }
+    ];
+
+    it('formats coordinates with Java DecimalFormat("#.#####")', () => {
+        expect(formatCraterstatsCoord(0)).to.equal('0');
+        expect(formatCraterstatsCoord(-0)).to.equal('-0');
+        expect(formatCraterstatsCoord(0.1)).to.equal('0.1');
+        expect(formatCraterstatsCoord(18.123456)).to.equal('18.12346');
+        expect(formatCraterstatsCoord(18.123455)).to.equal('18.12345');
+        expect(formatCraterstatsCoord(-18.123456)).to.equal('-18.12346');
+        expect(formatCraterstatsCoord(1.000005)).to.equal('1.00001');
+        expect(formatCraterstatsCoord(10.000005)).to.equal('10');
+        expect(formatCraterstatsCoord(10.000006)).to.equal('10.00001');
+        expect(formatCraterstatsCoord(5e-6)).to.equal('0');
+        expect(formatCraterstatsCoord(-5e-6)).to.equal('-0');
+        expect(formatCraterstatsCoord(6e-6)).to.equal('0.00001');
+        expect(formatCraterstatsCoord(99.999996)).to.equal('100');
+    });
+
+    it('formats diameters with Java Double.toString after dividing meters by 1000', () => {
+        expect(javaDoubleToString(5)).to.equal('5.0');
+        expect(javaDoubleToString(1.5)).to.equal('1.5');
+        expect(javaDoubleToString(0.001)).to.equal('0.001');
+        expect(javaDoubleToString(0.0005)).to.equal('5.0E-4');
+        expect(javaDoubleToString(333.333 / 1000)).to.equal('0.33333300000000005');
+        expect(javaDoubleToString(10000)).to.equal('10000.0');
+    });
+
+    it('formats the study area with Java %.3f', () => {
+        expect(formatStudyArea(1234.5)).to.equal('1234.500');
+        expect(formatStudyArea(0)).to.equal('0.000');
+        expect(formatStudyArea(0.0045)).to.equal('0.005');
+        expect(formatStudyArea(1.0005)).to.equal('1.001');
+        expect(formatStudyArea(-1.5)).to.equal('-1.500');
+        expect(() => parseStudyArea('12abc')).to.throw();
+        expect(parseStudyArea(' 1500.25 ')).to.equal(1500.25);
+    });
+
+    it('writes the old and 2014 Craterstats files', () => {
+        const oldFile = formatDiamOld({ title: 'Jezero\ncount', areaKm2: 1234.5, craters });
+        expect(oldFile).to.equal(
+            '#Jezero count\n' +
+            '#\n' +
+            'Area <km^2> = 1234.500\n' +
+            '#diameter, km\n' +
+            '5.0\n' +
+            '5.0E-4\n'
+        );
+
+        const file2014 = formatDiam2014({ title: 'Jezero count', areaKm2: 12, craters });
+        expect(file2014).to.equal(
+            '#Jezero count\n' +
+            '# area, km^2\n' +
+            'area = 12.000\n' +
+            '# crater = {diameter, lon, lat\n' +
+            'crater = {diameter, lon, lat\n' +
+            '5.0 77.58 18.12346\n' +
+            '5.0E-4 10.00001 -0\n' +
+            '}\n'
+        );
+    });
+
+    it('keeps a markup-like title inside the file comment and out of the markup', () => {
+        const file = formatDiam2014({
+            title: '<img src=x onerror=alert(1)>',
+            areaKm2: 10,
+            craters: [{ diameter: 1000, lat: 1.25, lng: 2.5 }]
+        });
+        expect(file.startsWith('#<img src=x onerror=alert(1)>\n')).to.equal(true);
+        expect(file).to.include('1.0 2.5 1.25\n');
+        expect(file).to.not.include('<script');
+    });
+});
+
+describe('JMARS GML shape files', () => {
+    const oracle = [
+        '<JMARS srsName="EPSG:4326">',
+        '\t<gml:Point  gml:id="Jezero"  gml:description="floor &amp; rim" >',
+        '\t\t\t<gml:pos>77.580002,18.123455</gml:pos>',
+        '\t</gml:Point>',
+        '\t<gml:Polygon>',
+        '\t\t<gml:LinearRing  gml:id="A &lt;B&gt;" >',
+        '\t\t\t<gml:pos>0,0</gml:pos>',
+        '\t\t\t<gml:pos>1,0</gml:pos>',
+        '\t\t\t<gml:pos>1,1</gml:pos>',
+        '\t\t\t<gml:pos>0,0</gml:pos>',
+        '\t\t</gml:LinearRing>',
+        '\t\t<gml:LinearRing  gml:description="" >',
+        '\t\t\t<gml:pos>2,2</gml:pos>',
+        '\t\t\t<gml:pos>3,2</gml:pos>',
+        '\t\t\t<gml:pos>3,3</gml:pos>',
+        '\t\t\t<gml:pos>2,2</gml:pos>',
+        '\t\t</gml:LinearRing>',
+        '\t</gml:Polygon>',
+        '\t<gml:LineString  gml:id="track"  gml:description="&quot;quoted&quot;" >',
+        '\t\t\t<gml:pos>10,-5.5</gml:pos>',
+        '\t\t\t<gml:pos>-4.25,6</gml:pos>',
+        '\t</gml:LineString>',
+        '\t<gml:Polygon>',
+        '\t\t<gml:LinearRing  gml:id="C"  gml:description="after line" >',
+        '\t\t\t<gml:pos>4,4</gml:pos>',
+        '\t\t\t<gml:pos>5,4</gml:pos>',
+        '\t\t\t<gml:pos>5,5</gml:pos>',
+        '\t\t\t<gml:pos>4,4</gml:pos>',
+        '\t\t</gml:LinearRing>',
+        '\t</gml:Polygon>',
+        '</JMARS>',
+        ''
+    ].join('\n');
+
+    it('prints float coordinates like Java DecimalFormat("#.######")', () => {
+        expect(formatGmlCoord(77.58)).to.equal('77.580002');
+        expect(formatGmlCoord(18.123456)).to.equal('18.123455');
+        expect(formatGmlCoord(0)).to.equal('0');
+        expect(formatGmlCoord(-0)).to.equal('-0');
+        expect(formatGmlCoord(1.0000005)).to.equal('1');
+        expect(formatGmlCoord(1.0000006)).to.equal('1.000001');
+        expect(formatGmlCoord(5e-7)).to.equal('0');
+        expect(formatGmlCoord(-5e-7)).to.equal('-0');
+    });
+
+    it('writes the desktop file, including grouped polygons and escaped labels', () => {
+        const file = formatJmarsGml([
+            { type: 'point', id: 'Jezero', description: 'floor & rim', positions: [[77.58, 18.123456]] },
+            { type: 'polygon', id: 'A <B>', description: null, positions: [[0, 0], [1, 0], [1, 1]] },
+            { type: 'polygon', id: null, description: '', positions: [[2, 2], [3, 2], [3, 3]] },
+            { type: 'line', id: 'track', description: '"quoted"', positions: [[10, -5.5], [-4.25, 6]] },
+            { type: 'polygon', id: 'C', description: 'after line', positions: [[4, 4], [5, 4], [5, 5]] }
+        ]);
+        expect(file).to.equal(oracle);
+    });
+
+    it('reads that file back and keeps markup-like ids as text', () => {
+        const features = parseJmarsGml(oracle);
+        expect(features.map(f => f.type)).to.deep.equal(['point', 'polygon', 'polygon', 'line', 'polygon']);
+        expect(features[0].description).to.equal('floor & rim');
+        expect(features[1].id).to.equal('A <B>');
+        expect(features[1].description).to.equal(null);
+        expect(features[2].id).to.equal(null);
+        expect(features[2].description).to.equal('');
+        expect(formatJmarsGml(features)).to.equal(oracle);
+
+        const marked = formatJmarsGml([{
+            type: 'point',
+            id: '<img src=x onerror=alert(1)>',
+            description: null,
+            positions: [[1, 2]]
+        }]);
+        expect(marked).to.include('gml:id="&lt;img src=x onerror=alert(1)&gt;"');
+        expect(marked).to.not.include('<img');
+        expect(parseJmarsGml(marked)[0].id).to.equal('<img src=x onerror=alert(1)>');
+    });
+
+    it('reads posList and the deprecated coordinates form', () => {
+        const features = parseJmarsGml(`<JMARS>
+<gml:LineString gml:id="list"><gml:posList>10,20 30,40</gml:posList></gml:LineString>
+<gml:Point><gml:coordinates>1,2</gml:coordinates></gml:Point>
+<gml:Point><gml:pos>9,9</gml:pos><gml:pos>8,8</gml:pos></gml:Point>
+</JMARS>`);
+        expect(features).to.have.length(2);
+        expect(features[0].positions).to.deep.equal([[10, 20], [30, 40]]);
+        expect(features[1].type).to.equal('point');
+        expect(features[1].positions[0]).to.deep.equal([1, 2]);
+    });
+});
+
+describe('Profile line width (desktop 1–10, default 2)', () => {
+    it('snaps widths onto the desktop choices', () => {
+        expect(normalizeProfileLineWidth(2)).to.equal(2);
+        expect(normalizeProfileLineWidth(2.4)).to.equal(2);
+        expect(normalizeProfileLineWidth(0)).to.equal(1);
+        expect(normalizeProfileLineWidth(11)).to.equal(10);
+        expect(normalizeProfileLineWidth('nope')).to.equal(2);
+    });
+
+    it('restyles radial preview lines and finished spokes', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const tool = new RadialProfileTool(map);
+        try {
+            expect(tool.lineWidth).to.equal(2);
+            tool.setLineWidth(6);
+            tool.center = L.latLng(0, 0);
+            tool.onMouseMove({ latlng: L.latLng(1, 1) });
+            expect(tool.previewLine.options.weight).to.equal(6);
+            const spoke = L.polyline([[0, 0], [1, 1]], { weight: 2 }).addTo(tool.layerGroup);
+            tool.setLineWidth(9);
+            expect(spoke.options.weight).to.equal(9);
+            expect(tool.previewLine.options.weight).to.equal(9);
+            tool.setLineWidth(40);
+            expect(tool.lineWidth).to.equal(10);
+        } finally {
+            tool.deactivate();
+            map.remove();
+            mapDiv.remove();
+        }
+    });
+
+    it('restyles a linear profile line and the active draw stroke', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const tool = new EnhancedProfileTool(map);
+        const drawn = L.polyline([[0, 0], [1, 1]], { weight: 3 }).addTo(tool.featureGroup);
+        tool.drawControl = {
+            options: { shapeOptions: { weight: 3 } },
+            _poly: { weight: 3, setStyle(style) { this.weight = style.weight; } }
+        };
+        try {
+            expect(tool.lineWidth).to.equal(2);
+            tool.setLineWidth(5);
+            expect(drawn.options.weight).to.equal(5);
+            expect(tool.drawControl.options.shapeOptions.weight).to.equal(5);
+            expect(tool.drawControl._poly.weight).to.equal(5);
+        } finally {
+            tool.deactivate();
+            map.remove();
+            mapDiv.remove();
+        }
+    });
+});
+
+describe('Nomenclature display settings', () => {
+    it('formats the desktop hover tip and half-even numbers', () => {
+        expect(formatNomenclatureNumber(1.2255)).to.equal('1.226');
+        expect(formatNomenclatureNumber(1.2225)).to.equal('1.222');
+        expect(formatNomenclatureNumber(624)).to.equal('624');
+        expect(formatNomenclatureTip({
+            name: 'Olympus Mons',
+            type: 'Mons',
+            lat: 18.65,
+            lon: 226.2,
+            diameterKm: 624,
+            origin: 'Mount Olympus'
+        })).to.equal('Olympus Mons  (18.65°, 226.2°,  624 km) Mount Olympus');
+        expect(formatNomenclatureTip({
+            name: 'Gale',
+            type: 'Crater',
+            lat: -5.4,
+            lon: 137.8,
+            diameterKm: 0,
+            origin: ''
+        })).to.equal('Gale Crater  (-5.4°, 137.8°)');
+        expect(normalizeNomenclatureColor('#00FF00', '#ff0000')).to.equal('#00ff00');
+        expect(normalizeNomenclatureColor('red', '#ff0000')).to.equal('#ff0000');
+    });
+
+    it('hides labels, recolors the point, and drops the hover tip', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const layer = new NomenclatureLayer(map);
+        layer.currentBody = 'mars';
+        layer.landmarks = [{
+            name: '<b>Olympus</b>',
+            type: 'Mons',
+            body: 'mars',
+            lat: 18.65,
+            lon: 226.2,
+            diameterKm: 624,
+            origin: '<i>origin</i>'
+        }];
+        try {
+            layer.toggle(true);
+            const first = layer.layerGroup.getLayers()[0];
+            expect(first.getTooltip().getContent().textContent).to.include('<b>Olympus</b>');
+            expect(first.getTooltip().getContent().querySelector('b')).to.equal(null);
+            layer.setDisplay({ showLabels: false, pointColor: '#00ff00', enableTips: false });
+            const next = layer.layerGroup.getLayers()[0];
+            const icon = next.options.icon.options.html;
+            expect(icon.querySelector('.nomenclature-name')).to.equal(null);
+            expect(icon.querySelector('.nomenclature-point').style.backgroundColor).to.match(/#00ff00|rgb\(0,\s*255,\s*0\)/i);
+            expect(next.getTooltip()).to.equal(undefined);
+            expect(next.getPopup().getContent().textContent).to.include('<b>Olympus</b>');
+            expect(next.getPopup().getContent().querySelector('b')).to.equal(null);
+        } finally {
+            layer.toggle(false);
+            map.remove();
+            mapDiv.remove();
+        }
+    });
+});
+
+describe('Landing site display settings', () => {
+    it('formats desktop axis labels and clamps outline settings', () => {
+        expect(formatLandingNumber(1.225)).to.equal('1.22');
+        expect(formatLandingNumber(1.235)).to.equal('1.24');
+        expect(formatLandingNumber(140)).to.equal('140');
+        expect(formatLandingAxes(140, 50)).to.equal('140km x 50km');
+        expect(formatLandingAxes(0.4, 0.2)).to.equal('400m x 200m');
+        expect(normalizeLandingThickness(2.2)).to.equal(2);
+        expect(normalizeLandingThickness(9)).to.equal(5);
+        expect(normalizeLandingAlpha(300)).to.equal(255);
+        expect(normalizeLandingAlpha(-4)).to.equal(0);
+    });
+
+    it('draws filled dashed ellipses and keeps markup-like names as text', () => {
+        const host = document.createElement('div');
+        host.style.cssText = 'width:400px;height:300px;position:absolute;left:-9999px;';
+        document.body.appendChild(host);
+        const map = L.map(host, { center: [22.48, -49.97], zoom: 3 });
+        const layer = new LandingSitesLayer(map);
+        layer.currentBody = 'mars';
+        layer.sites = [{
+            name: '<b>Viking</b>',
+            lat: 22.48,
+            lon: -49.97,
+            body: 'mars',
+            year: 1976,
+            agency: 'NASA',
+            description: '<i>origin</i>',
+            ellipse: { aKm: 140, bKm: 50, azimuthDeg: 65 }
+        }];
+        layer.activate();
+        layer._render();
+
+        const label = document.querySelector('.landing-marker-label');
+        expect(label.textContent).to.equal('<b>Viking</b>');
+        expect(label.querySelector('b')).to.equal(null);
+        const axes = document.querySelector('.landing-axes');
+        expect(axes.textContent).to.equal('140km x 50km');
+
+        const polygon = layer.markerGroup.getLayers().find(item => item instanceof L.Polygon);
+        expect(polygon.options.weight).to.equal(2);
+        expect(polygon.options.dashArray).to.equal('5,5');
+        expect(polygon.options.fillOpacity).to.be.closeTo(150 / 255, 0.001);
+        const tip = polygon.getTooltip().getContent();
+        expect(tip.textContent).to.include('<b>Viking</b>');
+        expect(tip.querySelector('b')).to.equal(null);
+
+        const marker = layer.markerGroup.getLayers().find(item => item instanceof L.Marker);
+        const popup = marker.getPopup().getContent();
+        expect(popup.textContent).to.include('<b>Viking</b>');
+        expect(popup.textContent).to.include('<i>origin</i>');
+        expect(popup.querySelector('b')).to.equal(null);
+        expect(popup.querySelector('i')).to.equal(null);
+
+        layer.setDisplay({
+            fillSites: false,
+            fillAlpha: 255,
+            outlineThickness: 4,
+            outlineStyle: 'solid',
+            showAxes: false
+        });
+        const next = layer.markerGroup.getLayers().find(item => item instanceof L.Polygon);
+        expect(next.options.fillOpacity).to.equal(0);
+        expect(next.options.opacity).to.equal(1);
+        expect(next.options.weight).to.equal(4);
+        expect(next.options.dashArray).to.equal(null);
+        expect(document.querySelector('.landing-axes')).to.equal(null);
+
+        map.remove();
+        host.remove();
+    });
+});
+
+describe('Stamp outline display settings', () => {
+    it('uses the desktop dark-blue default and clamps alpha', () => {
+        expect(normalizeStampColor('#00FF00', '#0000b2')).to.equal('#00ff00');
+        expect(normalizeStampColor('red', '#0000b2')).to.equal('#0000b2');
+        expect(normalizeStampAlpha(300)).to.equal(255);
+        expect(normalizeStampAlpha(-2)).to.equal(0);
+    });
+
+    it('draws outline and fill from settings and keeps product ids as text', () => {
+        const host = document.createElement('div');
+        host.style.cssText = 'width:400px;height:300px;position:absolute;left:-9999px;';
+        document.body.appendChild(host);
+        const map = L.map(host, { center: [0, 0], zoom: 2 });
+        const layer = new StampLayer(map);
+        layer.activate();
+        layer.results = [{
+            id: '1',
+            pdsId: '<b>ODE-1</b>',
+            centerLat: 0,
+            centerLon: 0,
+            footprint: [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+        }];
+        layer._renderFootprints();
+
+        const polygon = layer.footprintGroup.getLayers()[0];
+        expect(polygon.options.color).to.equal('#0000b2');
+        expect(polygon.options.fillColor).to.equal('#0000b2');
+        expect(polygon.options.fillOpacity).to.equal(0);
+        expect(polygon.options.weight).to.equal(1.5);
+        const tip = polygon.getTooltip().getContent();
+        expect(tip.textContent).to.equal('<b>ODE-1</b>');
+        expect(tip.querySelector('b')).to.equal(null);
+
+        layer.setDisplay({
+            hideOutlines: true,
+            fillAlpha: 255,
+            fillColor: '#00ff00',
+            outlineColor: '#ff0000'
+        });
+        const next = layer.footprintGroup.getLayers()[0];
+        expect(next.options.weight).to.equal(0);
+        expect(next.options.opacity).to.equal(0);
+        expect(next.options.fillOpacity).to.equal(1);
+        expect(next.options.fillColor).to.equal('#00ff00');
+        expect(next.options.color).to.equal('#ff0000');
+
+        map.remove();
+        host.remove();
+    });
+});
+
+describe('Contour base elevation', () => {
+    it('bins elevations from the desktop base and step', () => {
+        expect(contourBin(150, 0, 100)).to.equal(1);
+        expect(contourBin(50, 0, 100)).to.equal(0);
+        expect(contourBin(149, 50, 100)).to.equal(0);
+        expect(contourBin(150, 50, 100)).to.equal(1);
+        expect(contourBin(49, 50, 100)).to.equal(-1);
+        expect(contourBin(100, 0, 0)).to.equal(null);
+        expect(parseContourBase('-8200', 0)).to.equal(-8200);
+        expect(parseContourBase('nope', 0)).to.equal(0);
+        expect(parseContourBase('', 250)).to.equal(250);
+    });
+
+    it('keeps the last base when the field is not a number', () => {
+        const layer = new ContourLayer({});
+        expect(layer.baseElevation).to.equal(0);
+        layer.setParams({ baseElevation: 250 });
+        expect(layer.baseElevation).to.equal(250);
+        layer.setParams({ baseElevation: 'abc' });
+        expect(layer.baseElevation).to.equal(250);
+    });
+});
+
+describe('Hillshade sun angles', () => {
+    it('uses the desktop azimuth and elevation defaults and clamps the range', () => {
+        const layer = new HillshadeLayer({});
+        expect(layer.azimuth).to.equal(45);
+        expect(layer.altitude).to.equal(25);
+        expect(normalizeHillshadeAzimuth(400, 45)).to.equal(360);
+        expect(normalizeHillshadeAzimuth(-10, 45)).to.equal(0);
+        expect(normalizeHillshadeElevation(120, 25)).to.equal(90);
+        expect(normalizeHillshadeElevation(0, 25)).to.equal(0);
+        expect(normalizeHillshadeAzimuth('', 45)).to.equal(45);
+        expect(normalizeHillshadeElevation('nope', 25)).to.equal(25);
+        layer.setParams({ azimuth: 90.5, altitude: 'abc' });
+        expect(layer.azimuth).to.equal(90.5);
+        expect(layer.altitude).to.equal(25);
+    });
+});
+
+describe('Investigate spike display', () => {
+    it('uses desktop DataSpike defaults and rejects blank or duplicate names', () => {
+        const display = defaultInvestigateDisplay();
+        expect(display.shape).to.equal('Circle');
+        expect(display.fill).to.equal('#00ff00');
+        expect(display.outline).to.equal('#000000');
+        expect(display.labelColor).to.equal('#ffffff');
+        expect(display.showMarker).to.equal(true);
+        expect(display.showLabel).to.equal(true);
+        expect(display.labelSize).to.equal(15);
+        expect(defaultSpikeName(0)).to.equal('Spike 0');
+        expect(normalizeSpikeShape('square', 'Circle')).to.equal('Square');
+        expect(normalizeSpikeShape('triangle', 'Circle')).to.equal('Circle');
+        expect(normalizeSpikeLabelSize(20, 15)).to.equal(20);
+        expect(normalizeSpikeLabelSize(9, 15)).to.equal(15);
+        expect(normalizeSpikeLabelSize(15.5, 15)).to.equal(15);
+        expect(normalizeSpikeColor('#00FF00', '#000000')).to.equal('#00ff00');
+        expect(normalizeSpikeColor('red', '#000000')).to.equal('#000000');
+        expect(normalizeSpikeColor('<svg>', '#ffffff')).to.equal('#ffffff');
+        expect(uniqueSpikeName('  ', ['Spike 0'])).to.deep.equal({ ok: false, reason: 'blank' });
+        expect(uniqueSpikeName('Spike 0', ['Spike 0'])).to.deep.equal({ ok: false, reason: 'duplicate' });
+        const accepted = uniqueSpikeName(' <b>xss</b> ', []);
+        expect(accepted.ok).to.equal(true);
+        expect(accepted.name).to.equal('<b>xss</b>');
+    });
+});
+
+describe('Mars time slider delay', () => {
+    it('uses the desktop 1 second default and the 0.5 second steps', () => {
+        expect(normalizeTimeDelay(undefined, 1)).to.equal(1);
+        expect(timeDelayMs(1)).to.equal(1000);
+        expect(normalizeTimeDelay(0.5, 1)).to.equal(0.5);
+        expect(normalizeTimeDelay(5, 1)).to.equal(5);
+        expect(normalizeTimeDelay(2.5, 1)).to.equal(2.5);
+        expect(normalizeTimeDelay(0.7, 1)).to.equal(1);
+        expect(normalizeTimeDelay(9, 2)).to.equal(2);
+        expect(normalizeTimeDelay('', 1.5)).to.equal(1.5);
+        expect(normalizeTimeDelay('nope', 1)).to.equal(1);
+        expect(timeDelayMs(0.5)).to.equal(500);
+    });
+});
+
+describe('Ground track colors', () => {
+    it('starts at yellow and blends toward the end color', () => {
+        expect(normalizeGroundTrackColor('#FFFF00', '#000000')).to.equal('#ffff00');
+        expect(normalizeGroundTrackColor('yellow', '#ffff00')).to.equal('#ffff00');
+        expect(normalizeGroundTrackColor('<svg onload=alert(1)>', '#0000ff')).to.equal('#0000ff');
+        expect(mixGroundTrackColor('#ffff00', '#ffff00', 0.4)).to.equal('#ffff00');
+        expect(mixGroundTrackColor('#ffff00', '#ff0000', 0)).to.equal('#ffff00');
+        expect(mixGroundTrackColor('#ffff00', '#ff0000', 1)).to.equal('#ff0000');
+        const mid = mixGroundTrackColor('#ffff00', '#ff0000', 0.5);
+        expect(mid).to.match(/^#[0-9a-f]{6}$/);
+        expect(mid).to.not.equal('#ffff00');
+        expect(mid).to.not.equal('#ff0000');
+    });
+});
+
+describe('KRC point display', () => {
+    it('uses the desktop white point, black outline, and 12px label', () => {
+        const display = defaultKrcDisplay();
+        expect(display.showPoint).to.equal(true);
+        expect(display.showLabel).to.equal(true);
+        expect(display.fill).to.equal('#ffffff');
+        expect(display.outline).to.equal('#000000');
+        expect(display.labelColor).to.equal('#ffffff');
+        expect(display.labelSize).to.equal(12);
+        expect(defaultKrcPointName(0)).to.equal('KRC Point 1');
+        expect(defaultKrcPointName(1)).to.equal('KRC Point 2');
+        expect(normalizeKrcLabelSize(18, 12)).to.equal(18);
+        expect(normalizeKrcLabelSize(9, 12)).to.equal(12);
+        expect(normalizeKrcLabelSize(12.5, 12)).to.equal(12);
+        expect(normalizeKrcColor('#FFFFFF', '#000000')).to.equal('#ffffff');
+        expect(normalizeKrcColor('<svg>', '#000000')).to.equal('#000000');
+        expect(uniqueKrcName('  ', [])).to.deep.equal({ ok: false, reason: 'blank' });
+        expect(uniqueKrcName('KRC Point 1', ['KRC Point 1'])).to.deep.equal({ ok: false, reason: 'duplicate' });
+        const accepted = uniqueKrcName(' <b>xss</b> ', []);
+        expect(accepted.ok).to.equal(true);
+        expect(accepted.name).to.equal('<b>xss</b>');
+    });
+});
+
+describe('MCD point display', () => {
+    it('uses the desktop white point, black outline, and 12px label', () => {
+        const display = defaultMcdDisplay();
+        expect(display.showPoint).to.equal(true);
+        expect(display.showLabel).to.equal(true);
+        expect(display.fill).to.equal('#ffffff');
+        expect(display.outline).to.equal('#000000');
+        expect(display.labelColor).to.equal('#ffffff');
+        expect(display.labelSize).to.equal(12);
+        expect(defaultMcdPointName(0)).to.equal('MCD Point 1');
+        expect(defaultMcdPointName(1)).to.equal('MCD Point 2');
+        expect(normalizeMcdLabelSize(18, 12)).to.equal(18);
+        expect(normalizeMcdLabelSize(9, 12)).to.equal(12);
+        expect(normalizeMcdLabelSize(12.5, 12)).to.equal(12);
+        expect(normalizeMcdColor('#FFFFFF', '#000000')).to.equal('#ffffff');
+        expect(normalizeMcdColor('<svg>', '#000000')).to.equal('#000000');
+        expect(uniqueMcdName('  ', [])).to.deep.equal({ ok: false, reason: 'blank' });
+        expect(uniqueMcdName('MCD Point 1', ['MCD Point 1'])).to.deep.equal({ ok: false, reason: 'duplicate' });
+        const accepted = uniqueMcdName(' <b>xss</b> ', []);
+        expect(accepted.ok).to.equal(true);
+        expect(accepted.name).to.equal('<b>xss</b>');
+    });
+});
+
+describe('Radar horizon style', () => {
+    it('uses the desktop red color and width 1', () => {
+        const style = defaultHorizonStyle();
+        expect(style.color).to.equal('#ff0000');
+        expect(style.width).to.equal(1);
+        expect(normalizeHorizonWidth(8, 1)).to.equal(8);
+        expect(normalizeHorizonWidth(0, 1)).to.equal(1);
+        expect(normalizeHorizonWidth(1.5, 1)).to.equal(1);
+        expect(normalizeHorizonWidth('3', 1)).to.equal(3);
+        expect(normalizeHorizonColor('#FF0000', '#000000')).to.equal('#ff0000');
+        expect(normalizeHorizonColor('<svg>', '#ff0000')).to.equal('#ff0000');
+    });
+});
+
+describe('Panner view outline', () => {
+    it('uses the desktop red hairline with no fill', () => {
+        const style = pannerRectStyle();
+        expect(style.color).to.equal('#ff0000');
+        expect(style.weight).to.equal(1);
+        expect(style.fill).to.equal(false);
+        expect(style.fillOpacity).to.equal(0);
+    });
+});
+
+describe('Profile chart tick colors', () => {
+    it('uses the desktop white 12px tick labels', () => {
+        const style = defaultProfileTickStyle();
+        expect(style.domain).to.equal('#ffffff');
+        expect(style.range).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
+        expect(normalizeProfileTickColor('#00FF00', '#ffffff')).to.equal('#00ff00');
+        expect(normalizeProfileTickColor('<svg>', '#ffffff')).to.equal('#ffffff');
+    });
+});
+
+describe('KRC chart style', () => {
+    it('uses the desktop gold series and white 12px ticks', () => {
+        const style = defaultKrcChartStyle();
+        expect(style.plot).to.equal('#f9c062');
+        expect(style.tick).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
+    });
+});
+
+describe('MCD chart style', () => {
+    it('uses the desktop gold series and white 12px ticks', () => {
+        const style = defaultMcdChartStyle();
+        expect(style.plot).to.equal('#f9c062');
+        expect(style.tick).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
+    });
+});
+
+describe('CSFD chart style', () => {
+    it('uses the desktop gold series and white 12px ticks', () => {
+        const style = defaultCsfdChartStyle();
+        expect(style.plot).to.equal('#f9c062');
+        expect(style.tick).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
+    });
+});
+
+describe('Desktop shape style', () => {
+    it('uses a white outline, solid red fill, and width 1', () => {
+        const style = defaultShapeStyle();
+        expect(style.color).to.equal('#ffffff');
+        expect(style.fillColor).to.equal('#ff0000');
+        expect(style.weight).to.equal(1);
+        expect(style.fillOpacity).to.equal(1);
+        expect(style.pointSize).to.equal(3);
+    });
+
+    it('applies that style to a drawable layer and skips markers', () => {
+        const applied = {};
+        const layer = { setStyle(next) { Object.assign(applied, next); } };
+        expect(applyDesktopShapeStyle(layer)).to.equal(true);
+        expect(applied.color).to.equal('#ffffff');
+        expect(applied.fillColor).to.equal('#ff0000');
+        expect(applied.weight).to.equal(1);
+        expect(applyDesktopShapeStyle({ icon: true })).to.equal(false);
+    });
+});
+
+describe('Desktop shape labels', () => {
+    it('uses bold white 16px text with a black outline', () => {
+        expect(SHAPE_LABEL_COLOR).to.equal('#ffffff');
+        expect(SHAPE_LABEL_BORDER).to.equal('#000000');
+        expect(SHAPE_LABEL_STYLE).to.equal('bold');
+        expect(SHAPE_LABEL_SIZE_PX).to.equal(16);
+    });
+
+    it('reads the trimmed name and keeps markup as text', () => {
+        expect(shapeLabelText({ attributes: { name: '  Crater  ' } })).to.equal('Crater');
+        expect(shapeLabelText({ attributes: { name: '<img src=x>' } })).to.equal('<img src=x>');
+        expect(shapeLabelText({ attributes: { name: '   ' } })).to.equal('');
+    });
+
+    it('assigns the label through textContent', () => {
+        let tip = null;
+        const layer = {
+            bindTooltip(el) { tip = el; },
+            unbindTooltip() {}
+        };
+        const el = applyShapeLabel(layer, '<b>xss</b>');
+        expect(el.textContent).to.equal('<b>xss</b>');
+        expect(el.querySelector('b')).to.equal(null);
+        expect(tip).to.equal(el);
+        expect(applyShapeLabel({ })).to.equal(null);
+    });
+});
+
+describe('Desktop shape selection', () => {
+    it('paints the selected outline yellow at width 3 and restores the previous shape', () => {
+        const first = { id: 1, style: { color: '#4dabf7', weight: 2 }, applied: null, layer: null };
+        first.layer = { setStyle(next) { first.applied = next; } };
+        const second = { id: 2, style: { color: '#ffffff', weight: 1 }, applied: null, layer: null };
+        second.layer = { setStyle(next) { second.applied = next; } };
+
+        expect(applyShapeSelection(first)).to.equal(true);
+        expect(first.applied).to.deep.equal({ color: '#ffff00', weight: 3 });
+
+        applyShapeSelection(second);
+        expect(first.applied).to.deep.equal({ color: '#4dabf7', weight: 2 });
+        expect(second.applied).to.deep.equal({ color: '#ffff00', weight: 3 });
+    });
+});
+
+describe('Desktop shape points', () => {
+    it('uses a 3px red square with a white outline', () => {
+        const icon = desktopPointIcon(opts => opts);
+        expect(SHAPE_POINT_SIZE).to.equal(3);
+        expect(icon.iconSize).to.deep.equal([3, 3]);
+        expect(icon.iconAnchor).to.deep.equal([1.5, 1.5]);
+        expect(icon.html).to.include('#ff0000');
+        expect(icon.html).to.include('#ffffff');
+        expect(icon.html).to.include('width:3px');
+    });
+
+    it('restyles markers and skips path layers', () => {
+        const marker = { icon: null, setIcon(icon) { this.icon = icon; } };
+        const original = globalThis.L;
+        globalThis.L = { divIcon: opts => opts };
+        expect(applyDesktopPoint(marker)).to.equal(true);
+        expect(marker.icon.iconSize).to.deep.equal([3, 3]);
+        expect(applyDesktopPoint({ setIcon() {}, setStyle() {} })).to.equal(false);
+        globalThis.L = original;
+    });
+});
+
+describe('Desktop DMS coordinate search', () => {
+    it('parses degrees minutes seconds and degrees decimal minutes', () => {
+        const dms = parseDesktopCoordinateQuery('18°39\'0"N, 133°48\'0"W');
+        expect(dms.lat).to.be.closeTo(18.65, 1e-6);
+        expect(dms.lon).to.be.closeTo(-133.8, 1e-6);
+
+        const ddm = SearchBar.parseCoordinateQuery('18°39.0\'N, 226.2°E');
+        expect(ddm.lat).to.be.closeTo(18.65, 1e-6);
+        expect(ddm.lon).to.be.closeTo(-133.8, 1e-6);
+        expect(ddm.isCoordinate).to.equal(true);
+
+        const letters = parseDesktopCoordinateQuery('18d39\'0"S, 77d34\'48"E');
+        expect(letters.lat).to.be.closeTo(-18.65, 1e-6);
+        expect(letters.lon).to.be.closeTo(77.58, 1e-6);
+    });
+
+    it('keeps decimal queries and retries longitude first when latitude does not fit', () => {
+        const east = SearchBar.parseCoordinateQuery('18.65, 226.2E');
+        expect(east.lat).to.be.closeTo(18.65, 1e-6);
+        expect(east.lon).to.be.closeTo(-133.8, 1e-6);
+
+        const swapped = parseDesktopCoordinateQuery('226.2E, 18.65N');
+        expect(swapped.lat).to.be.closeTo(18.65, 1e-6);
+        expect(swapped.lon).to.be.closeTo(-133.8, 1e-6);
+
+        expect(parseDesktopCoordinateQuery('not a place')).to.equal(null);
+        expect(parseDesktopCoordinateQuery('100, 200')).to.equal(null);
+    });
+});
+
+describe('Desktop PPD zoom', () => {
+    it('lists powers of two and converts 32 PPD to a Leaflet zoom', () => {
+        expect(ZOOM_MAX_LOG2).to.equal(21);
+        expect(ZOOM_FACTORS).to.have.lengthOf(21);
+        expect(ZOOM_FACTORS[0]).to.equal(1);
+        expect(ZOOM_FACTORS[5]).to.equal(32);
+        expect(ZOOM_FACTORS[20]).to.equal(1 << 20);
+
+        const zoom = zoomForPpd(32);
+        expect(zoom).to.be.closeTo(Math.log2(22.5), 1e-9);
+        expect(pixelsPerDegree(zoom)).to.be.closeTo(32, 1e-6);
+        expect(nearestZoomFactor(zoom)).to.equal(32);
+        expect(nearestZoomFactor(2)).to.equal(8);
+        expect(zoomFactorsForMaxZoom(10)).to.include(1024);
+        expect(zoomFactorsForMaxZoom(10)).to.not.include(2048);
+    });
+});
+
+describe('Desktop overview outline', () => {
+    it('draws the current view in red with a hairline stroke and no fill', () => {
+        const style = minimapViewRectOptions();
+        expect(MINIMAP_VIEW_COLOR).to.equal('#ff0000');
+        expect(MINIMAP_VIEW_WEIGHT).to.equal(1);
+        expect(style.color).to.equal('#ff0000');
+        expect(style.weight).to.equal(1);
+        expect(style.fill).to.equal(false);
+        expect(style.fillOpacity).to.equal(0);
+        expect(style.dashArray).to.equal(undefined);
+    });
+});
+
+describe('Desktop georeference projection', () => {
+    it('writes a spherical GEOGCS using the body mean radius in meters', () => {
+        const mars = geographicPrjWkt('mars');
+        expect(mars).to.equal('GEOGCS["GCS_Mars",DATUM["D_Mars",SPHEROID["S_Mars",3389500.0,0.0]],PRIMEM["Reference_Meridian",0.0],UNIT["degree",0.0174532925199433]]');
+        const moon = geographicPrjWkt('Moon');
+        expect(moon).to.contain('GCS_Moon');
+        expect(moon).to.contain('1737400.0,0.0');
+        expect(geographicPrjWkt('not-a-body')).to.equal(mars);
+        expect(geographicPrjWkt('earth')).to.contain('6371000.0,0.0');
+    });
+});
+
+describe('Desktop sample value readout', () => {
+    it('formats finite map values to five decimals with half-even rounding', () => {
+        expect(formatDesktopNumeric(1.2)).to.equal('1.20000');
+        expect(formatDesktopNumeric('1.234567')).to.equal('1.23457');
+        expect(formatDesktopNumeric('1.234565')).to.equal('1.23456');
+        expect(formatDesktopNumeric('1.234555')).to.equal('1.23456');
+        expect(formatDesktopNumeric(-1.234565)).to.equal('-1.23456');
+        expect(formatDesktopNumeric('nope')).to.equal(null);
+        expect(displaySampleValue('No Data')).to.equal('No Data');
+        expect(displaySampleValue('<b>1</b>')).to.equal('<b>1</b>');
+    });
+
+    it('builds the sample popup from text so markup-like values stay text', () => {
+        const el = buildSamplePopup({
+            id: '1',
+            lat: 18.65,
+            lng: 226.2,
+            values: [{ name: '<img src=x>', value: '1.2' }]
+        });
+        expect(el.querySelector('img')).to.equal(null);
+        expect(el.textContent).to.contain('<img src=x>');
+        expect(el.textContent).to.contain('1.20000');
+        expect(el.textContent).to.contain('Lat: 18.6500, Lon: 226.2000');
+    });
+});
+
+describe('Desktop GeoTIFF opacity and ignore value', () => {
+    it('opens at full opacity and hides the desktop ignore patterns', () => {
+        expect(DEFAULT_LAYER_ALPHA).to.equal(1);
+        expect(parseIgnoreSpec('')).to.equal(null);
+        expect(parseIgnoreSpec('nope')).to.equal(null);
+        const plain = geotiffLayerOptions({ mins: [0], maxs: [255] }, '');
+        expect(plain.opacity).to.equal(1);
+        expect(plain.pixelValuesToColorFn).to.equal(undefined);
+
+        const black = geotiffLayerOptions({ mins: [0, 0, 0], maxs: [255, 255, 255] }, '0');
+        expect(black.pixelValuesToColorFn([0, 0, 0])).to.equal(null);
+        expect(black.pixelValuesToColorFn([0, 10, 0])).to.equal('rgb(0, 10, 0)');
+
+        const yellow = colorForSamples([255, 255, 0], parseIgnoreSpec('255,255,0'), {
+            mins: [0, 0, 0], maxs: [255, 255, 255]
+        });
+        expect(yellow).to.equal(null);
+        expect(colorForSamples([0, 10, 20], parseIgnoreSpec('0,-,-'), {
+            mins: [0, 0, 0], maxs: [255, 255, 255]
+        })).to.equal(null);
+        expect(colorForSamples([8, 10, 20], parseIgnoreSpec('0,-,-'), {
+            mins: [0, 0, 0], maxs: [255, 255, 255]
+        })).to.equal('rgb(8, 10, 20)');
+    });
+});
+
+describe('Desktop measurement table style', () => {
+    it('uses 28px rows, 13px type, alternating colors, and the selection gray', () => {
+        expect(TABLE_ROW_HEIGHT).to.equal(28);
+        expect(TABLE_FONT_SIZE).to.equal(13);
+        expect(measureRowBackground(0, false)).to.equal('rgb(38, 50, 56)');
+        expect(measureRowBackground(1, false)).to.equal('rgb(120, 144, 156)');
+        expect(measureRowBackground(1, true)).to.equal('rgb(126, 132, 153)');
+    });
+});
+
+describe('Desktop time field', () => {
+    it('reads ET, UTC, spacecraft clock, and orbit strings', () => {
+        expect(parseDesktopTime('12345.5').et).to.equal(12345.5);
+        expect(parseDesktopTime('et:10').kind).to.equal('et');
+        expect(parseDesktopTime('2020-001T12:00:00').utc).to.equal('2020-01-01T12:00:00.000Z');
+        expect(parseDesktopTime('2020-060T00:00:00').utc).to.equal('2020-02-29T00:00:00.000Z');
+        expect(parseDesktopTime('utc:2020/01/01-00:00:00').utc).to.equal('2020-01-01T00:00:00.000Z');
+        expect(parseDesktopTime('2020 JAN 01 12:00:00.5').utc).to.equal('2020-01-01T12:00:00.500Z');
+        expect(parseDesktopTime('2020-400T00:00:00').error).to.contain('utc');
+
+        const sclk = parseDesktopTime('ODY:1/12345.5');
+        expect(sclk.kind).to.equal('sclk');
+        expect(sclk.craft).to.equal('ODY');
+        expect(sclk.sclk).to.equal(12345.5);
+        expect(sclk.et).to.equal(undefined);
+
+        const orbit = parseDesktopTime('100+1:02:03');
+        expect(orbit.kind).to.equal('orbit');
+        expect(orbit.orbit).to.equal(100);
+        expect(orbit.offsetSeconds).to.equal(3723);
+        expect(formatDesktopTime(orbit)).to.contain('clock kernel');
+        expect(parseDesktopTime('')).to.equal(null);
+    });
+});
+
+describe('Georeference link table', () => {
+    it('writes the desktop four-corner table', () => {
+        expect(javaDouble(100)).to.equal('100.0');
+        expect(javaDouble(-10)).to.equal('-10.0');
+        expect(javaDouble(10.25)).to.equal('10.25');
+        const text = formatLinkTable({
+            west: -10, east: 10, south: -5, north: 5, width: 100, height: 50
+        });
+        expect(text).to.equal([
+            '0.0000\t50.0\t-10.0\t5.0',
+            '0.000\t0.0000\t-10.0\t-5.0',
+            '100.0\t50.0\t10.0\t5.0',
+            '100.0\t0.0000\t10.0\t-5.0'
+        ].join('\n'));
+        expect(formatLinkTable({ west: 0, east: 1, south: 0, north: 1, width: 0, height: 10 })).to.equal(null);
+    });
+});
+
+describe('Recent places', () => {
+    const view = (lat, zoom = 2) => ({ lat, lng: 0, zoom });
+
+    it('keeps 20 views per body and drops the path ahead of a new motion', () => {
+        const history = createPlaceHistory();
+        history.record('mars', view(0), 0);
+        history.record('mars', view(1), 100);
+        expect(history.places('mars')).to.have.length(1);
+        expect(history.current('mars').lat).to.equal(1);
+        expect(history.canBack('mars')).to.equal(false);
+
+        history.record('mars', view(2), 700);
+        history.record('mars', view(3), 1400);
+        expect(history.back('mars').lat).to.equal(2);
+        expect(history.canForward('mars')).to.equal(true);
+        history.record('mars', view(9), 1500);
+        expect(history.places('mars').map(place => place.lat)).to.deep.equal([1, 2, 9]);
+        expect(history.canForward('mars')).to.equal(false);
+
+        for (let i = 0; i < 21; i += 1) history.record('moon', view(i), i * 600);
+        expect(history.places('moon')).to.have.length(20);
+        expect(history.places('moon')[0].lat).to.equal(1);
+        expect(history.current('moon').lat).to.equal(20);
+        expect(history.places('mars')).to.have.length(3);
+    });
+});
+
+describe('Measurement table export', () => {
+    it('writes a tab-separated table and skips a blank action column', () => {
+        const table = document.createElement('table');
+        const head = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        ['Name', 'Type', 'Value', ''].forEach((label) => {
+            const th = document.createElement('th');
+            th.textContent = label;
+            headRow.appendChild(th);
+        });
+        head.appendChild(headRow);
+        const body = document.createElement('tbody');
+        const row = document.createElement('tr');
+        const name = document.createElement('td');
+        const input = document.createElement('input');
+        input.value = 'Traverse\tA <b>';
+        name.appendChild(input);
+        const type = document.createElement('td');
+        type.textContent = 'Line (2)';
+        const value = document.createElement('td');
+        value.textContent = '12.5 km';
+        const action = document.createElement('td');
+        const del = document.createElement('button');
+        del.textContent = '×';
+        action.appendChild(del);
+        row.append(name, type, value, action);
+        body.appendChild(row);
+        table.append(head, body);
+
+        const parsed = readHtmlTable(table);
+        expect(parsed.headers).to.deep.equal(['Name', 'Type', 'Value']);
+        expect(formatTabTable(parsed.headers, parsed.rows)).to.equal(
+            'Name\tType\tValue\nTraverse A <b>\tLine (2)\t12.5 km\n'
+        );
+        expect(formatTabTable(['Name'], [])).to.equal('Name\n');
+    });
+});
+
+describe('Reset projection', () => {
+    it('returns to 0N, 0E and keeps the current zoom', () => {
+        expect(resetProjectionTarget(5)).to.deep.equal({ lat: 0, lng: 0, zoom: 5 });
+        expect(resetProjectionTarget(2.5).zoom).to.equal(2.5);
+        expect(resetProjectionTarget(Number.NaN).zoom).to.equal(0);
+    });
+});
+
+describe('Graticule labels', () => {
+    it('labels latitude with N and S and longitude as east 0 to 360', () => {
+        expect(formatGraticuleLatitude(10)).to.equal('10°N');
+        expect(formatGraticuleLatitude(-30)).to.equal('30°S');
+        expect(formatGraticuleLatitude(0)).to.equal('0°');
+        expect(formatGraticuleLongitude(40)).to.equal('40°E');
+        expect(formatGraticuleLongitude(-10)).to.equal('350°E');
+        expect(formatGraticuleLongitude(-180)).to.equal('180°E');
+        expect(formatGraticuleLatitude(10.5)).to.equal('10.5°N');
+    });
+});
+
+describe('Map navigation keys', () => {
+    const view = { west: -20, east: 20, south: -10, north: 10 };
+
+    it('pans by half the view and zooms with the desktop page keys', () => {
+        expect(navigationAction('ArrowRight')).to.deep.equal({ type: 'pan', direction: 'right' });
+        expect(navigationAction('PageDown')).to.deep.equal({ type: 'zoom', delta: 1 });
+        expect(navigationAction('PageUp')).to.deep.equal({ type: 'zoom', delta: -1 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'right')).to.deep.equal({ lat: 0, lng: 20 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'left')).to.deep.equal({ lat: 0, lng: -20 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'up')).to.deep.equal({ lat: 10, lng: 0 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'down')).to.deep.equal({ lat: -10, lng: 0 });
+        expect(panByHalfView({ lat: 85, lng: 170 }, view, 'up').lat).to.equal(90);
+        expect(panByHalfView({ lat: 0, lng: 170 }, { west: 150, east: 190, south: -10, north: 10 }, 'right').lng).to.equal(-170);
+        expect(panByHalfView({ lat: 0, lng: 0 }, null, 'right')).to.equal(null);
+    });
+});
+
+describe('Center Window', () => {
+    it('keeps the zoom and clamps the clicked point into the map', () => {
+        expect(centerWindowTarget({ lat: 20, lng: 40 }, 5)).to.deep.equal({ lat: 20, lng: 40, zoom: 5 });
+        expect(centerWindowTarget({ lat: 95, lng: -10 }, 3)).to.deep.equal({ lat: 90, lng: -10, zoom: 3 });
+        expect(centerWindowTarget({ lat: 0, lng: 12 }, Number.NaN)).to.deep.equal({ lat: 0, lng: 12, zoom: 0 });
+        expect(centerWindowTarget({ lat: 'x', lng: 1 }, 2)).to.equal(null);
+    });
+});
+
+describe('Zoom click tools', () => {
+    it('recenters and steps one pixels-per-degree doubling', () => {
+        expect(zoomClickTarget({ lat: 10, lng: 20 }, 4, 'in', { min: 0, max: 18 }))
+            .to.deep.equal({ lat: 10, lng: 20, zoom: 5 });
+        expect(zoomClickTarget({ lat: 10, lng: 20 }, 4, 'out', { min: 0, max: 18 }))
+            .to.deep.equal({ lat: 10, lng: 20, zoom: 3 });
+        expect(zoomClickTarget({ lat: 95, lng: 0 }, 18, 'in', { min: 0, max: 18 }).zoom).to.equal(18);
+        expect(zoomClickTarget({ lat: 95, lng: 0 }, 18, 'in', { min: 0, max: 18 }).lat).to.equal(90);
+        expect(zoomClickTarget({ lat: 0, lng: 0 }, 0, 'out', { min: 0, max: 18 }).zoom).to.equal(0);
+        expect(zoomClickTarget({ lat: 'x', lng: 1 }, 4, 'in')).to.equal(null);
+        expect(zoomClickShortcut({ key: 'i', ctrlKey: true, shiftKey: true, altKey: false })).to.equal('in');
+        expect(zoomClickShortcut({ key: 'o', metaKey: true, shiftKey: true, altKey: false })).to.equal('out');
+        expect(zoomClickShortcut({ key: 'i', ctrlKey: true, shiftKey: false, altKey: false })).to.equal(null);
+    });
+});
+
+describe('Desktop cursor status', () => {
+    it('formats the planetocentric east-longitude cursor line', () => {
+        expect(formatDesktopCursor(0, 10)).to.equal('OCENTRIC  0°N, 10°E ');
+        expect(formatDesktopCursor(-30.5, -10)).to.equal('OCENTRIC  30.5°S, 350°E ');
+        expect(formatDesktopCursor(10.1235, 10.1235)).to.equal('OCENTRIC  10.124°N, 10.124°E ');
+        expect(formatDesktopCursor(0, 10.1245)).to.equal('OCENTRIC  0°N, 10.124°E ');
+        expect(formatDesktopCursor(0, -180)).to.equal('OCENTRIC  0°N, 180°E ');
+        expect(formatDesktopCursor(Number.NaN, 10)).to.equal('');
+    });
+});
+
+describe('Pan tool', () => {
+    it('uses the desktop pan shortcut and middle-mouse drag direction', () => {
+        expect(PAN_TITLE).to.equal('Pan   Ctrl+\u21E7-P');
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(panShortcut({ key: 'P', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(middlePanBy(60, -10)).to.deep.equal([-60, 10]);
+        expect(middlePanBy(Number.NaN, 4)).to.deep.equal([0, 0]);
+    });
+});
+
+describe('Show Layer Manager', () => {
+    it('recognizes the desktop Ctrl+H accelerator', () => {
+        expect(SHOW_LAYER_MANAGER_LABEL).to.equal('Show Layer Manager');
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true })).to.equal(true);
+        expect(showLayerManagerShortcut({ key: 'H', ctrlKey: true })).to.equal(true);
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true, shiftKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'h', metaKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true, altKey: true })).to.equal(false);
+        expect(showLayerManagerShortcut({ key: 'g', ctrlKey: true })).to.equal(false);
+    });
+});
+
+describe('Confirm on exit', () => {
+    it('stays off until the user opts in, then requires a yes to leave', () => {
+        expect(CONFIRM_EXIT_LABEL).to.equal('Confirm on exit');
+        expect(CONFIRM_EXIT_TITLE).to.equal('Ask for a confirmation on exit of JMARS.');
+        expect(CONFIRM_EXIT_MESSAGE).to.equal('Exit JSMARS ?');
+        const store = {
+            value: null,
+            getItem() { return this.value; },
+            setItem(_key, value) { this.value = value; }
+        };
+        expect(readConfirmExit(store)).to.equal(false);
+        writeConfirmExit(store, true);
+        expect(readConfirmExit(store)).to.equal(true);
+        writeConfirmExit(store, false);
+        expect(readConfirmExit(store)).to.equal(false);
+        expect(leaveIsConfirmed(false, false)).to.equal(true);
+        expect(leaveIsConfirmed(true, true)).to.equal(true);
+        expect(leaveIsConfirmed(true, false)).to.equal(false);
+    });
+});
+
+describe('Measure shortcut', () => {
+    it('recognizes the desktop Measure accelerator', () => {
+        expect(MEASURE_TITLE).to.equal('Measure   Ctrl+\u21E7-M');
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(measureShortcut({ key: 'M', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(measureShortcut({ key: 'n', ctrlKey: true, shiftKey: true })).to.equal(false);
+    });
+});
+
+describe('Main and panner marks', () => {
+    const key = 'jsmars.hideMPIcons';
+    let previous;
+
+    beforeEach(() => {
+        previous = localStorage.getItem(key);
+        localStorage.removeItem(key);
+    });
+
+    afterEach(() => {
+        if (previous == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+    });
+
+    it('shows the marks by default and remembers Hide M & P Icons', () => {
+        expect(HIDE_MP_LABEL).to.equal('Hide M & P Icons');
+        expect(HIDE_MP_TITLE).to.include('M and P icons');
+        expect(readHideMPIcons()).to.equal(false);
+        writeHideMPIcons(true);
+        expect(readHideMPIcons()).to.equal(true);
+        writeHideMPIcons(false);
+        expect(readHideMPIcons()).to.equal(false);
+    });
+});
+
+describe('Selection tool', () => {
+    it('recognizes the desktop Selection accelerator', () => {
+        expect(SELECTION_TITLE).to.equal('Selection   Ctrl+\u21E7-D');
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(selectionShortcut({ key: 'D', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(selectionShortcut({ key: 'm', ctrlKey: true, shiftKey: true })).to.equal(false);
+    });
+});
+
+describe('Draw Profile shortcut', () => {
+    it('recognizes the desktop Draw Profile accelerator', () => {
+        expect(PROFILE_TITLE).to.equal('Draw Profile   Ctrl+\u21E7-Z');
+        expect(profileShortcut({ key: 'z', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(profileShortcut({ key: 'Z', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(profileShortcut({ key: 'z', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(profileShortcut({ key: 'z', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(profileShortcut({ key: 'y', ctrlKey: true, shiftKey: true })).to.equal(false);
+    });
+});
+
+describe('Draw Shape shortcut', () => {
+    it('recognizes the desktop Draw Shape accelerator', () => {
+        expect(SHAPE_TITLE).to.equal('Draw Shape   Ctrl+\u21E7-X');
+        expect(shapeShortcut({ key: 'x', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(shapeShortcut({ key: 'X', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(shapeShortcut({ key: 'x', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(shapeShortcut({ key: 'x', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(shapeShortcut({ key: 'z', ctrlKey: true, shiftKey: true })).to.equal(false);
+    });
+});
+
+describe('Autoclose Add Layer', () => {
+    const key = 'jsmars.closeAddLayerOnSelection';
+    let previous;
+
+    beforeEach(() => {
+        previous = localStorage.getItem(key);
+        localStorage.removeItem(key);
+    });
+
+    afterEach(() => {
+        if (previous == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+    });
+
+    it('stays off until the desktop yes value is saved', () => {
+        expect(AUTOCLOSE_LABEL).to.equal('Autoclose Add Layer');
+        expect(AUTOCLOSE_TITLE).to.include('close the add layer dialog');
+        expect(readAutocloseAddLayer()).to.equal(false);
+        writeAutocloseAddLayer(true);
+        expect(localStorage.getItem(key)).to.equal('yes');
+        expect(readAutocloseAddLayer()).to.equal(true);
+        writeAutocloseAddLayer(false);
+        expect(readAutocloseAddLayer()).to.equal(false);
+    });
+});
+
+describe('Resize Main View', () => {
+    it('ignores a click and accepts a real drag box', () => {
+        expect(RESIZE_LABEL).to.equal('Resize Main View');
+        expect(UNDO_RESIZE_LABEL).to.equal('Undo Entire Surface Resize');
+        expect(dragIsLargeEnough(2, 40)).to.equal(false);
+        expect(dragIsLargeEnough(40, 2)).to.equal(false);
+        expect(dragIsLargeEnough(8, 8)).to.equal(true);
+        expect(dragIsLargeEnough(-30, 20)).to.equal(true);
+    });
+});
+
+describe('Copy Window Bounds', () => {
+    it('writes north south east west in the desktop order', () => {
+        expect(WINDOW_BOUNDS_LABEL).to.equal('Copy Window Bounds');
+        expect(formatWindowBound(-0)).to.equal('0');
+        expect(formatWindowBounds(10.5, -20, 30, -40.25)).to.equal('10.5 -20 30 -40.25');
+    });
+});
+
+describe('Reset Layers', () => {
+    it('names the desktop confirm and the body default layer', () => {
+        expect(RESET_LAYERS_LABEL).to.equal('Reset Layers');
+        expect(RESET_LAYERS_MESSAGE).to.equal('Are you sure you want to reset the layers?');
+        expect(defaultLayerId('mars')).to.equal('mars_viking');
+        expect(defaultLayerId('Moon')).to.equal('moon_lro_wac');
+        expect(defaultLayerId('not-a-body')).to.equal('mars_viking');
+    });
+});
+
+describe('Reload Saved Layers', () => {
+    function memoryStorage() {
+        const store = {};
+        return {
+            getItem(key) { return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null; },
+            setItem(key, value) { store[key] = String(value); }
+        };
+    }
+
+    it('keeps the first stack for a body and restores that stack', () => {
+        expect(RELOAD_LAYERS_LABEL).to.equal('Reload Saved Layers');
+        expect(RELOAD_LAYERS_STATUS).to.equal('Reloaded saved layers');
+        expect(RELOAD_LAYERS_EMPTY).to.equal('No saved layers for this body.');
+        expect(layerSnapshot([
+            { id: 'mars_viking', opacity: 2, visible: true },
+            { id: '  ', opacity: 1 },
+            null
+        ])).to.deep.equal([{ id: 'mars_viking', opacity: 1, visible: true }]);
+
+        const storage = memoryStorage();
+        rememberLayers('Mars', [{ id: 'mars_viking', opacity: 1, visible: true }], storage);
+        rememberLayers('mars', [{ id: 'mars_wms_viking', opacity: 0.4, visible: false }], storage);
+        expect(savedLayersFor('MARS', storage)).to.deep.equal([
+            { id: 'mars_viking', opacity: 1, visible: true }
+        ]);
+        expect(savedLayersFor('', storage)).to.equal(null);
+    });
+});
+
+describe('View Log', () => {
+    it('titles the dialog and drops the oldest quarter past the cap', () => {
+        expect(VIEW_LOG_LABEL).to.equal('View Log');
+        expect(VIEW_LOG_CLOSE).to.equal('CLOSE');
+        const when = new Date(2026, 11, 17, 2, 5, 6);
+        expect(logDialogTitle(when)).to.equal('Log content as of 2026-12-17 02:05:06');
+        expect(formatLogLine('line   one\n', when)).to.equal('2026-12-17 02:05:06 line one');
+        const lines = Array.from({ length: 201 }, (_, i) => String(i));
+        const trimmed = trimLogLines(lines, 200, 4);
+        expect(trimmed).to.have.length(151);
+        expect(trimmed[0]).to.equal('50');
+        expect(trimmed[trimmed.length - 1]).to.equal('200');
+        expect(appendLogLine(['keep'], 'next', 2, 4)).to.deep.equal(['keep', 'next']);
+        expect(trimLogLines(null)).to.deep.equal([]);
+    });
+});
+
+describe('Center of projection', () => {
+    it('formats the map center with hemispheres', () => {
+        expect(CENTER_PROJECTION_LABEL).to.equal('Center of projection');
+        expect(CENTER_PROJECTION_TITLE).to.equal('Center of projection. The values change when using View->Recenter projection');
+        expect(formatCenterProjection(20, 40)).to.equal('20.000° N, 40.000° E');
+        expect(formatCenterProjection(-12.5, -30.25)).to.equal('12.500° S, 30.250° W');
+        expect(formatCenterProjection(100, 190)).to.equal('90.000° N, 170.000° W');
+        expect(wrapCenterLongitude(-180)).to.equal(180);
+        expect(formatCenterProjection('nope', 10)).to.equal('');
+    });
+});
+
+describe('Zoom & Center', () => {
+    it('lists pixels-per-degree steps that fit the zoom range', () => {
+        expect(ZOOM_CENTER_LABEL).to.equal('Zoom & Center');
+        expect(formatPixPerDeg(256)).to.equal('256 Pix/Deg');
+        expect(zoomForPixPerDeg(256)).to.be.closeTo(Math.log2(180), 1e-9);
+        expect(snapZoom(zoomForPixPerDeg(256), 1)).to.equal(7);
+        expect(zoomForPixPerDeg(0)).to.equal(null);
+        const choices = pixPerDegChoices(0, 8);
+        expect(choices).to.include(256);
+        expect(choices.every((ppd) => zoomForPixPerDeg(ppd) <= 8 + 1e-9)).to.equal(true);
+        expect(pixPerDegChoices(0, 8)).to.not.include(1 << 20);
+    });
+});
+
+describe('View Entire Surface', () => {
+    it('names the two desktop meridians and their centers', () => {
+        expect(ENTIRE_SURFACE_LABEL).to.equal('View Entire Surface');
+        expect(ENTIRE_SURFACE_TITLE).to.equal('Resize to View Entire Surface');
+        expect(MERIDIAN_CENTERED).to.equal('Meridian centered (-180 to 180)');
+        expect(MERIDIAN_LEFT).to.equal('Meridian on left (0 to 360)');
+        expect(entireSurfaceTarget('centered')).to.deep.equal({
+            south: -90, west: -180, north: 90, east: 180, lat: 0, lng: 0
+        });
+        expect(entireSurfaceTarget('left')).to.deep.equal({
+            south: -90, west: 0, north: 90, east: 360, lat: 0, lng: 180
+        });
+        expect(entireSurfaceTarget('nope')).to.equal(null);
+    });
+});
+
+describe('Center on crater', () => {
+    it('keeps the latest crater and drops it by id', () => {
+        expect(CENTER_CRATER_LABEL).to.equal('Center on crater');
+        expect(REMOVE_LAST_CRATER_LABEL).to.equal('Remove last crater');
+        const craters = [
+            { id: 'a', lat: 1, lng: 2 },
+            { id: 'b', lat: 10, lng: 20 }
+        ];
+        expect(lastCrater(craters)).to.deep.equal({ id: 'b', lat: 10, lng: 20 });
+        expect(lastCrater(withoutCrater(craters, 'b'))).to.deep.equal({ id: 'a', lat: 1, lng: 2 });
+        expect(lastCrater([])).to.equal(null);
+        expect(withoutCrater(null, 'a')).to.deep.equal([]);
+    });
+});
+
+describe('Location field', () => {
+    it('recenters on coordinates and rejects the desktop error cases', () => {
+        expect(LOCATION_TOOLTIP).to.equal('Enter coordinates to update center of view.');
+        expect(LOCATION_INVALID).to.equal('Input error: Provided coordinates are not valid');
+        expect(LOCATION_LATITUDE).to.equal('Input error: Latitude may not exceed +/-90');
+        expect(parseLocationInput('10 S, 20 W')).to.deep.equal({ ok: true, lat: -10, lng: -20 });
+        expect(parseLocationInput('10 N, 190 E')).to.deep.equal({ ok: true, lat: 10, lng: -170 });
+        expect(parseLocationInput('   ')).to.deep.equal({ ok: false, empty: true });
+        expect(parseLocationInput('nope').error).to.equal(LOCATION_INVALID);
+        expect(parseLocationInput('95, 10').error).to.equal(LOCATION_LATITUDE);
+    });
+});
+
+describe('Report a Problem', () => {
+    it('requires a real email and keeps the debug summary local', () => {
+        expect(isReportEmail('a@b.c')).to.equal(true);
+        expect(isReportEmail('not-an-email')).to.equal(false);
+        expect(reportEmailLabel('', true)).to.equal(REPORT_EMAIL_REQUIRED);
+        expect(reportEmailLabel('bad', true)).to.equal(REPORT_EMAIL_INVALID);
+        expect(REPORT_COPIED).to.equal('Report copied to the clipboard');
+        const debug = reportDebugText({
+            body: 'mars', lat: 1, lng: 2, zoom: 3,
+            when: new Date('2026-12-17T07:00:00Z'),
+            userAgent: 'Test', language: 'en', screen: '800x600'
+        });
+        expect(debug).to.include('Current Body: mars');
+        expect(debug).to.not.include('IP');
+        const report = buildReport({ email: 'a@b.c', problem: 'pan the map', debug });
+        expect(report).to.include('Email: a@b.c');
+        expect(report).to.include('pan the map');
+        expect(report).to.include('Current Body: mars');
+    });
+});
+
+describe('File Cache Manager', () => {
+    it('reports cache size in ceiling megabytes and keeps the settings note', () => {
+        expect(formatCacheMegabytes(0)).to.equal('0 MB');
+        expect(formatCacheMegabytes(1)).to.equal('1 MB');
+        expect(formatCacheMegabytes(10 * 1024 * 1024)).to.equal('10 MB');
+        expect(formatCacheMegabytes(10 * 1024 * 1024 + 1)).to.equal('11 MB');
+        expect(FILE_CACHE_USING).to.equal('JSMARS is using: ');
+        expect(FILE_CACHE_NOTE).to.equal('Note that some disk space is always used for your settings.');
+    });
+});
+
+describe('Longitude System', () => {
+    it('formats the four desktop longitude ranges from an east longitude', () => {
+        expect(formatLongitudeSystem(20, 'east360')).to.equal('20.000° E');
+        expect(formatLongitudeSystem(20, 'east180')).to.equal('20.000° E');
+        expect(formatLongitudeSystem(20, 'west360')).to.equal('340.000° W');
+        expect(formatLongitudeSystem(20, 'west180')).to.equal('-20.000° W');
+        expect(formatLongitudeSystem(-20, 'east180')).to.equal('-20.000° E');
+        expect(formatLongitudeSystem(-20, 'west360')).to.equal('20.000° W');
+        expect(formatLongitudeSystem(-20, 'west180')).to.equal('20.000° W');
+        expect(formatLongitudeSystem(190, 'east180')).to.equal('-170.000° E');
+        expect(formatLongitudeSystem(190, 'nope')).to.equal('');
+        expect(normalizeLongitudeSystem('west180')).to.equal('west180');
+        expect(normalizeLongitudeSystem('nope')).to.equal('east360');
+    });
+});
+
+describe('Latitude System', () => {
+    it('shows ocentric latitude and converts ographic latitude with the body ellipsoid', () => {
+        expect(formatLatitudeSystem(45, 'ocentric', 'mars')).to.equal('45.000°');
+        expect(formatLatitudeSystem(0, 'ographic', 'mars')).to.equal('0.000°');
+        expect(formatLatitudeSystem(90, 'ographic', 'mars')).to.equal('90.000°');
+        expect(formatLatitudeSystem(-90, 'ographic', 'mars')).to.equal('-90.000°');
+        const graphic = `${toGraphic(45, 'mars').toFixed(3)}°`;
+        expect(formatLatitudeSystem(45, 'ographic', 'mars')).to.equal(graphic);
+        expect(graphic).to.not.equal('45.000°');
+        expect(formatLatitudeSystem(-45, 'ographic', 'mars')).to.equal(`${toGraphic(-45, 'mars').toFixed(3)}°`);
+        expect(formatLatitudeSystem(10, 'nope', 'mars')).to.equal('');
+        expect(normalizeLatitudeSystem('ographic')).to.equal('ographic');
+        expect(normalizeLatitudeSystem('nope')).to.equal('ocentric');
+    });
+});
+
+describe('JMARS Help links', () => {
+    it('keeps only JMARS https tutorial links and ignores markup', () => {
+        const items = parseTutorialList('Layer Manager\thttp://jmars.mars.asu.edu/introLayerManager\n<script>\tjavascript:alert(1)\n\nBad\thttps://example.com/nope\n');
+        expect(items).to.deep.equal([{ name: 'Layer Manager', href: 'https://jmars.mars.asu.edu/introLayerManager' }]);
+        const published = parseTutorialList(HELP_TUTORIAL_LIST);
+        expect(published).to.have.length(18);
+        expect(published[0].href).to.match(/^https:\/\/jmars\.mars\.asu\.edu\//);
+        expect(JMARS_HOME_LABEL).to.equal('JMARS HomePage');
+        expect(ALL_TUTORIALS_LABEL).to.equal('All Video Tutorials');
+    });
+});
+
+describe('Select Startup Layers', () => {
+    it('keeps the checked layers for a body and names them from the catalog', () => {
+        const active = [
+            { id: 'mars_viking', opacity: 1, visible: true },
+            { id: 'mars_wms_viking', opacity: 0.5, visible: false }
+        ];
+        expect(selectedStartupLayers(active, ['mars_wms_viking'])).to.deep.equal([
+            { id: 'mars_wms_viking', opacity: 0.5, visible: false }
+        ]);
+        expect(selectedStartupLayers(active, [])).to.deep.equal([]);
+        expect(startupLayerName('mars', 'mars_viking')).to.equal('Mars Viking (OpenPlanetary)');
+        expect(startupLayersForBody({ mars: [{ id: 'mars_wms_viking' }] }, 'Mars')).to.deep.equal([{ id: 'mars_wms_viking' }]);
+        expect(STARTUP_LAYERS_TITLE).to.equal('Save Layers...');
+        expect(STARTUP_EMPTY).to.equal('Select at least one layer.');
+    });
+});
+
+describe('Default time format', () => {
+    it('formats ET past J2000 and UTC, and does not invent a spacecraft clock', () => {
+        expect(formatDefaultTime(new Date(J2000_MS), 'et')).to.equal('et:69');
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'utc')).to.equal('utc:2026-12-17 11:00:00');
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'orbit')).to.equal(ORBIT_UNAVAILABLE);
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'sclk')).to.equal(SCLK_UNAVAILABLE);
+        expect(formatDefaultTime('nope', 'et')).to.equal('');
+        expect(normalizeTimeFormat('utc')).to.equal('utc');
+        expect(normalizeTimeFormat('nope')).to.equal('et');
+    });
+});
+
+describe('Check for Updates', () => {
+    it('warns to save work and names the reload buttons', () => {
+        expect(CHECK_UPDATES_LINES[0]).to.equal('Reloading applies the latest JSMARS page.');
+        expect(CHECK_UPDATES_LINES[1]).to.equal('If you have work you would like to save in a session or layer file,');
+        expect(CHECK_UPDATES_LINES[2]).to.equal('make sure to save your work before reloading.');
+        expect(CHECK_CONTINUE).to.equal('CONTINUE');
+        expect(CHECK_CANCEL).to.equal('CANCEL');
+    });
+});
+
+describe('Check for Updates Schedule', () => {
+    const day = 24 * 60 * 60 * 1000;
+
+    it('lists the desktop schedule choices in dialog order', () => {
+        expect(UPDATE_SCHEDULES.map((item) => item.label)).to.deep.equal([
+            'Daily', 'Monthly', 'Never', 'On every start', 'Weekly'
+        ]);
+        expect(DEFAULT_UPDATE_SCHEDULE).to.equal('daily');
+        expect(normalizeSchedule('nope')).to.equal('daily');
+        expect(normalizeSchedule('weekly')).to.equal('weekly');
+    });
+
+    it('decides when a check is due', () => {
+        const now = 100 * day;
+        expect(isUpdateCheckDue('never', 0, now)).to.equal(false);
+        expect(isUpdateCheckDue('every-start', now, now)).to.equal(true);
+        expect(isUpdateCheckDue('daily', now - day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('daily', now - day, now)).to.equal(true);
+        expect(isUpdateCheckDue('weekly', now - 7 * day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('weekly', now - 7 * day, now)).to.equal(true);
+        expect(isUpdateCheckDue('monthly', now - 30 * day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('monthly', now - 30 * day, now)).to.equal(true);
+        expect(isUpdateCheckDue('daily', null, now)).to.equal(true);
+        expect(isUpdateCheckDue('unknown', null, now)).to.equal(true);
+    });
+});
+
+describe('Memory Meter', () => {
+    it('reports heap percent against the heap limit', () => {
+        const sample = memoryMeterSample({ usedJSHeapSize: 50 * 1024 * 1024, jsHeapSizeLimit: 200 * 1024 * 1024 }, true);
+        expect(sample.available).to.equal(true);
+        expect(sample.percent).to.equal(25);
+        expect(sample.limitMb).to.equal(200);
+        expect(sample.tooltip).to.equal('Memory: 25% of 200 MB used, click to clean');
+    });
+
+    it('stays honest when the heap or a collector is unavailable', () => {
+        expect(memoryMeterSample(null, false).tooltip).to.equal(MEMORY_METER_UNAVAILABLE);
+        expect(memoryMeterSample({ usedJSHeapSize: 10, jsHeapSizeLimit: 0 }, false).available).to.equal(false);
+        const hidden = memoryMeterSample({ usedJSHeapSize: 1024 * 1024, jsHeapSizeLimit: 2 * 1024 * 1024 }, false);
+        expect(hidden.percent).to.equal(50);
+        expect(hidden.tooltip).to.equal('Memory: 50% of 2 MB used. This browser does not expose a garbage collector.');
+        expect(cleanMemory()).to.equal(typeof gc === 'function');
+    });
+});
+
+describe('Network Settings', () => {
+    it('maps reachability to an honest result sentence', () => {
+        expect(networkTestMessage(true, true)).to.equal('The test was successful. Please continue to JMARS.');
+        expect(networkTestMessage(false, false)).to.equal('Failed attempt to contact Google and JMARS servers. Please verify that you have an Internet connection.');
+        expect(networkTestMessage(true, false)).to.include('help@jmars.asu.edu');
+        expect(networkTestMessage(false, true)).to.equal('Google could not be reached. The JMARS server answered.');
+    });
+
+    it('treats a resolved no-cors fetch as reachable', async () => {
+        const calls = [];
+        const ok = await probeHost('https://example.test/a', async (url, opts) => {
+            calls.push({ url, mode: opts.mode, cache: opts.cache });
+            return { type: 'opaque' };
+        }, 50);
+        expect(ok).to.equal(true);
+        expect(calls[0]).to.deep.equal({ url: 'https://example.test/a', mode: 'no-cors', cache: 'no-store' });
+        const down = await probeHost('https://example.test/b', async () => {
+            throw new Error('offline');
+        }, 50);
+        expect(down).to.equal(false);
+    });
+});
+
+describe('Save and Load Layers', () => {
+    it('round-trips a JSON layer list and refuses a desktop jlf name', () => {
+        const doc = buildLayerDocument('Mars', [
+            { id: 'mars_viking', name: 'Viking', opacity: 0.5, visible: false },
+            { id: 'mola', opacity: 2, visible: true }
+        ]);
+        expect(doc.format).to.equal('jsmars-layers');
+        expect(doc.body).to.equal('mars');
+        expect(doc.layers[0]).to.deep.equal({ id: 'mars_viking', name: 'Viking', opacity: 0.5, visible: false });
+        expect(doc.layers[1].opacity).to.equal(1);
+        const parsed = parseLayerDocument(JSON.stringify(doc), 'layers.json');
+        expect(parsed.layers.map((layer) => layer.id)).to.deep.equal(['mars_viking', 'mola']);
+        expect(parseLayerDocument('not json', 'stack.jlf').error).to.equal(JLF_MESSAGE);
+        expect(parseLayerDocument('{', 'layers.json').error).to.include('not a JSMARS JSON layer list');
+        expect(bodyMismatchMessage('moon.json', 'moon', 'mars')).to.equal(
+            'Error - File moon.json is for planetary body: moon. The current body is: mars.'
+        );
+    });
+
+    it('adds loaded layers without dropping the rest of the stack', () => {
+        const merged = mergeLoadedLayers(
+            [{ id: 'base', opacity: 1, visible: true }, { id: 'old', opacity: 1, visible: true }],
+            [{ id: 'old', opacity: 0.25, visible: false }, { id: 'added', opacity: 1, visible: true }]
+        );
+        expect(merged.map((layer) => layer.id)).to.deep.equal(['base', 'old', 'added']);
+        expect(merged[1].opacity).to.equal(0.25);
+        expect(merged[1].visible).to.equal(false);
+    });
+});
+
+describe('Set Default Web Browser', () => {
+    const page = 'http://127.0.0.1/index.html';
+
+    it('defaults to a new tab and keeps this tab only for real links', () => {
+        expect(normalizeBrowserTarget('nope')).to.equal('new-tab');
+        expect(normalizeBrowserTarget('this-tab')).to.equal('this-tab');
+        expect(linkOpensInThisTab('new-tab', 'about.html', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'about.html', page)).to.equal(true);
+        expect(linkOpensInThisTab('this-tab', 'https://jmars.mars.asu.edu/', page)).to.equal(true);
+        expect(linkOpensInThisTab('this-tab', '#map', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'javascript:alert(1)', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'http://127.0.0.1/index.html', page)).to.equal(false);
+        expect(linkOpensInThisTab('this-tab', 'mailto:help@jmars.asu.edu', page)).to.equal(false);
+    });
+});
+
+describe('Set Default File Location', () => {
+    it('keeps the last folder name and prefixes saved files', () => {
+        expect(fileLocationPrefix('C:\\\\Users\\\\me\\\\Mars Maps')).to.equal('Mars Maps');
+        expect(fileLocationPrefix('../maps')).to.equal('maps');
+        expect(fileLocationPrefix('  bad:*name  ')).to.equal('badname');
+        expect(fileLocationPrefix('')).to.equal('');
+        expect(downloadNameWithLocation('Mars Maps', 'notes.txt')).to.equal('Mars Maps-notes.txt');
+        expect(downloadNameWithLocation('Mars Maps', 'Mars Maps-notes.txt')).to.equal('Mars Maps-notes.txt');
+        expect(downloadNameWithLocation('', 'notes.txt')).to.equal('notes.txt');
+        expect(downloadNameWithLocation('maps', '')).to.equal('maps-download');
+    });
+});
+
+describe('Dock Layer Manager', () => {
+    it('undocks after a real drag and keeps the frame on screen', () => {
+        expect(shouldUndock({ x: 0, y: 0 }, { x: 4, y: 4 })).to.equal(false);
+        expect(shouldUndock({ x: 10, y: 10 }, { x: 30, y: 10 })).to.equal(true);
+        expect(shouldUndock(null, { x: 1, y: 1 })).to.equal(false);
+        expect(clampFramePosition(-40, 20, 360, 240, 1280, 900)).to.deep.equal({ x: 8, y: 20 });
+        expect(clampFramePosition(1200, 800, 360, 240, 1280, 900)).to.deep.equal({ x: 912, y: 652 });
+    });
+});
+
+describe('UI Theme', () => {
+    it('keeps the current theme until a pending choice is reloaded', () => {
+        expect(themeToApply('dark', '')).to.equal('dark');
+        expect(themeToApply('dark', 'light')).to.equal('light');
+        expect(themeToApply('light', null)).to.equal('light');
+        expect(themeToApply('nope', 'nope')).to.equal('dark');
+        expect(confirmMessage('light')).to.contain("JMARS 'light' UI mode");
+        expect(confirmMessage('light')).to.contain('reload JSMARS');
+        expect(pendingNotice('dark')).to.equal('Next time you reload JSMARS, dark mode will take effect.');
+    });
+});
+
+describe('Memory Settings', () => {
+    it('builds the desktop heap and stack lists and reports the live heap', () => {
+        expect(heapChoices(8192)).to.include('512m');
+        expect(heapChoices(8192)).to.include('8G');
+        expect(heapChoices(8192)).to.not.include('9G');
+        expect(heapChoices(1000)).to.deep.equal(['512m', '768m']);
+        expect(heapChoices(1001)).to.include('1G');
+        expect(defaultHeap(heapChoices(8192))).to.equal('2G');
+        expect(defaultHeap(['512m', '768m'])).to.equal('768m');
+        const stacks = stackChoices();
+        expect(stacks[0]).to.equal('384k');
+        expect(stacks[stacks.length - 1]).to.equal('2016k');
+        expect(stacks).to.have.length(52);
+        expect(parseHeapMegabytes('512m')).to.equal(512);
+        expect(parseHeapMegabytes('2G')).to.equal(2048);
+        expect(usagePercent(250, 1000)).to.equal(25);
+        expect(usagePercent(1, 0)).to.equal(null);
+        expect(totalMemoryLine(8)).to.equal('You currently have 8192 MB total memory available.');
+        expect(totalMemoryLine(null)).to.contain('does not report total memory');
+        expect(usageLine(null, null)).to.contain('does not report how much of the heap');
+    });
+});
+
+describe('High resolution JPEG export', () => {
+    it('offers the next desktop PPD doublings and caps the JPEG edge', () => {
+        const factors = zoomFactorList(6);
+        expect(factors).to.deep.equal([1, 2, 4, 8, 16, 32]);
+        expect(exportZoomFactors(4, factors)).to.deep.equal([8, 16, 32]);
+        expect(exportZoomFactors(16, factors)).to.deep.equal([32]);
+        expect(exportZoomFactors(32, factors)).to.deep.equal([]);
+        expect(exportZoomFactors(3, factors)).to.deep.equal([]);
+        expect(nearestZoomPpd(6, factors)).to.equal(8);
+        expect(estimatePpd(360, 0, 180)).to.equal(2);
+        expect(estimatePpd(0, 0, 10)).to.equal(null);
+        expect(captureScale(4, 8, 1000, 800)).to.deep.equal({ scale: 2, capped: false });
+        expect(captureScale(4, 32, 1000, 800).capped).to.equal(true);
+        expect(captureScale(4, 32, 1000, 800).scale).to.be.closeTo(4.096, 1e-9);
+        expect(ensureJpegName('gale')).to.equal('gale.jpg');
+        expect(ensureJpegName('gale.JPG')).to.equal('gale.JPG');
+        expect(ensureJpegName('  ')).to.equal('');
+        expect(canExport('gale.jpg')).to.equal(true);
+        expect(canExport('gale.png')).to.equal(false);
+    });
+});
+
+describe('Save Session As', () => {
+    it('names a session file and asks before replacing one already saved', () => {
+        expect(ensureSessionName('gale')).to.equal('gale.json');
+        expect(ensureSessionName('gale.JSON')).to.equal('gale.JSON');
+        expect(ensureSessionName(' folder/gale ')).to.equal('foldergale.json');
+        expect(ensureSessionName('  ')).to.equal('');
+        expect(shouldConfirmReplace('gale', ['gale.json'])).to.equal(true);
+        expect(shouldConfirmReplace('gale', ['other.json'])).to.equal(false);
+        expect(shouldConfirmReplace('  ', ['gale.json'])).to.equal(false);
+        expect(replaceMessage('gale')).to.contain('gale.json');
+        expect(replaceMessage('gale')).to.contain('Replace it?');
+    });
+});
+
+describe('Undo Entire Surface Resize', () => {
+    it('remembers a real center and zoom and ignores an empty record', () => {
+        expect(surfaceBounds()).to.deep.equal([[-90, -180], [90, 180]]);
+        expect(canUndoSurface(null)).to.equal(false);
+        expect(canUndoSurface({ lat: 10, lng: 20, zoom: NaN })).to.equal(false);
+        const map = {
+            getCenter: () => ({ lat: 12.5, lng: -40 }),
+            getZoom: () => 4
+        };
+        expect(captureSurfaceView(map)).to.deep.equal({ lat: 12.5, lng: -40, zoom: 4 });
+        expect(canUndoSurface(captureSurfaceView(map))).to.equal(true);
+        expect(captureSurfaceView(null)).to.equal(null);
+    });
+});
+
+describe('About dialog', () => {
+    it('names the browser client and its released version', () => {
+        expect(ABOUT_ACRONYM.map(([letter, rest]) => letter + rest).join(' ')).to.equal(
+            'JavaScript Mission-planning and Analysis for Remote Sensing'
+        );
+        expect(ABOUT_VERSION).to.equal('0.14.0');
+        expect(aboutVersionLine()).to.equal('Your version number is: 0.14.0');
+    });
+});
+
+describe('Session autosave', () => {
+    it('keeps the desktop 5 minute backup interval and stop message', () => {
+        expect(AUTOSAVE_DELAY_MS).to.equal(300000);
+        expect(AUTOSAVE_STOP_MESSAGE).to.equal(
+            'Autosave (automatic backup) has stopped. Use Save Session to make sure you do not lose any unsaved data.'
+        );
+        expect(shouldStopAutosave(2)).to.equal(false);
+        expect(shouldStopAutosave(3)).to.equal(true);
+        expect(nextAutosaveFailures(2, true)).to.equal(3);
+        expect(nextAutosaveFailures(2, false)).to.equal(0);
+    });
+
+    it('stores the live body, layers, and map view', () => {
+        const snapshot = buildAutosaveSnapshot(
+            {
+                body: 'Moon',
+                view: { lat: 1, lng: 2, zoom: 3 },
+                activeLayers: [{ id: 'wms_moon', opacity: 0.4, visible: false }]
+            },
+            {
+                getCenter: () => ({ lat: 12.5, lng: 30.25 }),
+                getZoom: () => 4
+            }
+        );
+        expect(snapshot.body).to.equal('moon');
+        expect(snapshot.view).to.deep.equal({ lat: 12.5, lng: 30.25, zoom: 4 });
+        expect(snapshot.activeLayers).to.deep.equal([{ id: 'wms_moon', opacity: 0.4, visible: false }]);
+        expect(parseAutosave(JSON.stringify(snapshot)).view.lat).to.equal(12.5);
+        expect(parseAutosave('{')).to.equal(null);
+        expect(formatAutosaveTime('not-a-date')).to.equal('');
+    });
+
+    it('enables Restore Autosave only after a backup exists', () => {
+        const section = document.createElement('div');
+        section.className = 'accordion-section';
+        const header = document.createElement('div');
+        header.className = 'accordion-header';
+        header.textContent = 'Session';
+        const content = document.createElement('div');
+        content.className = 'accordion-content';
+        section.appendChild(header);
+        section.appendChild(content);
+        document.body.appendChild(section);
+
+        const memory = new Map();
+        const storage = {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => { memory.set(key, String(value)); }
+        };
+        const map = {
+            getCenter: () => ({ lat: 8, lng: 9 }),
+            getZoom: () => 5,
+            setView() {}
+        };
+        const handle = installSessionAutosave(map, { delayMs: 60 * 60 * 1000, storage });
+        const button = document.getElementById('restore-autosave');
+        expect(button).to.exist;
+        expect(button.disabled).to.equal(true);
+        expect(button.getBoundingClientRect().height).to.be.at.least(44);
+
+        handle.saveNow();
+        expect(readAutosave(storage).view).to.deep.equal({ lat: 8, lng: 9, zoom: 5 });
+        expect(storage.getItem(AUTOSAVE_KEY)).to.be.a('string');
+        expect(button.disabled).to.equal(false);
+
+        handle.detach();
+        section.remove();
+        expect(document.getElementById('restore-autosave')).to.equal(null);
+    });
+});
+
+describe('Restore Zoom on Selection', () => {
+    it('defaults to keeping the current zoom, matching desktop Places', () => {
+        expect(RESTORE_ZOOM_LABEL).to.equal('Restore Zoom on Selection');
+        const memory = new Map();
+        const storage = {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => { memory.set(key, String(value)); }
+        };
+        expect(readRestoreZoom(storage)).to.equal(false);
+        expect(zoomForBookmark({ zoom: 6 }, 3, false)).to.equal(3);
+        writeRestoreZoom(true, storage);
+        expect(storage.getItem(RESTORE_ZOOM_KEY)).to.equal('1');
+        expect(readRestoreZoom(storage)).to.equal(true);
+        expect(zoomForBookmark({ zoom: 6 }, 3, true)).to.equal(6);
+        expect(zoomForBookmark({ zoom: 'nope' }, 4, true)).to.equal(4);
+    });
+});
+
+describe('Bookmark CSV export', () => {
+    it('writes east longitude and quotes markup-like names', () => {
+        expect(BOOKMARK_CSV_LABEL).to.equal('Export to CSV');
+        expect(eastLongitude(-133.8)).to.equal('226.2');
+        expect(eastLongitude(23.473)).to.equal('23.473');
+        expect(csvCell('Gale, crater')).to.equal('"Gale, crater"');
+        expect(csvCell('<img src=x onerror=alert(1)>')).to.equal('<img src=x onerror=alert(1)>');
+        const csv = bookmarksToCsv([
+            { name: 'Olympus, Mons', lat: 18.65, lng: -133.8, zoom: 6, body: 'mars' },
+            { name: '<b>bad</b>', lat: 0.674, lng: 23.473, zoom: 8, body: 'moon' }
+        ]);
+        expect(csv.split('\n')[0]).to.equal('longitude,latitude,Name,zoom,body');
+        expect(csv).to.include('226.2,18.65,"Olympus, Mons",6,mars');
+        expect(csv).to.include('23.473,0.674,<b>bad</b>,8,moon');
+        expect(csv).to.not.include('innerHTML');
+    });
+});
+
+describe('Edit Bookmark', () => {
+    it('renames a bookmark and rejects an empty name', () => {
+        expect(EDIT_BOOKMARK_LABEL).to.equal('Edit Bookmark');
+        expect(cleanBookmarkName('  Gale  ')).to.equal('Gale');
+        const bookmark = { name: 'Olympus', lat: 18.65, lng: -133.8, body: 'mars' };
+        expect(renameBookmark(bookmark, '   ').ok).to.equal(false);
+        expect(bookmark.name).to.equal('Olympus');
+        expect(renameBookmark(bookmark, '  <b>Ridge</b>  ')).to.deep.equal({ ok: true, name: '<b>Ridge</b>' });
+        expect(bookmark.name).to.equal('<b>Ridge</b>');
+        expect(formatBookmarkPlace(bookmark)).to.equal('mars · 18.65°, -133.80°');
+    });
+});
+
+describe('Search Bookmarked Places', () => {
+    it('matches a bookmark name, body, or empty query', () => {
+        expect(BOOKMARK_SEARCH_LABEL).to.equal('Search Bookmarked Places');
+        expect(bookmarkMatches('Olympus Mons Summit MARS 18.65°, -133.80°', 'olympus')).to.equal(true);
+        expect(bookmarkMatches('Apollo 11 Tranquility Base MOON', 'moon')).to.equal(true);
+        expect(bookmarkMatches('Gale Crater MARS', 'tycho')).to.equal(false);
+        expect(bookmarkMatches('Gale Crater', '   ')).to.equal(true);
+        expect(bookmarkMatches('<b>Ridge</b>', '<b>ridge')).to.equal(true);
+    });
+});
+
 describe('Bookmark labels', () => {
     it('splits comma-separated labels and drops blanks and repeats', () => {
         expect(parseBookmarkLabels(' science,  landing, science , ')).to.deep.equal(['science', 'landing']);
         expect(parseBookmarkLabels('')).to.deep.equal([]);
         expect(formatBookmarkLabels(['science', 'landing'])).to.equal('science, landing');
         expect(parseBookmarkLabels('<b>ridge</b>, site')).to.deep.equal(['<b>ridge</b>', 'site']);
+    });
+});
+
+describe('Layer rename', () => {
+    it('keeps a custom name and restores the default when the name is blank', () => {
+        expect(normalizeLayerName('  Ridge map  ')).to.equal('Ridge map');
+        expect(resolveLayerName('MOLA Color', 'Ridge map')).to.equal('Ridge map');
+        expect(resolveLayerName('MOLA Color', '   ')).to.equal('MOLA Color');
+        expect(resolveLayerName('MOLA Color', '<b>ridge</b>')).to.equal('<b>ridge</b>');
+    });
+
+    it('stores custom layer names and drops a blank name', () => {
+        const memory = new Map();
+        const storage = {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => { memory.set(key, String(value)); }
+        };
+        writeLayerName('mola', '  <b>ridge</b>  ', storage);
+        expect(readLayerNames(storage)).to.deep.equal({ mola: '<b>ridge</b>' });
+        writeLayerName('mola', '   ', storage);
+        expect(readLayerNames(storage)).to.deep.equal({});
+    });
+});
+
+describe('Unique bookmark names', () => {
+    it('treats names as the same when case and surrounding spaces differ', () => {
+        expect(bookmarkNameKey('  Ridge  ')).to.equal('ridge');
+        expect(bookmarkNameKey('<b>Ridge</b>')).to.equal('<b>ridge</b>');
+    });
+
+    it('replaces the existing bookmark and keeps its id', () => {
+        const next = upsertBookmarkByName([
+            { id: 'a', name: 'Ridge', lat: 1, lng: 2 },
+            { id: 'b', name: 'Other', lat: 3, lng: 4 }
+        ], { id: 'c', name: ' ridge ', lat: 9, lng: 8 });
+        expect(next).to.have.length(2);
+        expect(next[0]).to.include({ id: 'a', name: ' ridge ', lat: 9, lng: 8 });
+        expect(next[1].id).to.equal('b');
+    });
+
+    it('keeps the last bookmark when stored names collide', () => {
+        const collapsed = collapseDuplicateBookmarks([
+            { id: 'a', name: 'Ridge' },
+            { id: 'b', name: 'ridge' },
+            { id: 'c', name: '<b>ridge</b>' }
+        ]);
+        expect(collapsed.map((bookmark) => bookmark.id)).to.deep.equal(['b', 'c']);
+    });
+});
+
+describe('Confirm bookmark deletion', () => {
+    it('names the bookmark in the desktop confirmation message', () => {
+        expect(bookmarkDeleteMessage('Olympus Mons')).to.equal('Are you sure you want to delete bookmarked Place named Olympus Mons');
+        expect(bookmarkDeleteMessage('<b>ridge</b>')).to.equal('Are you sure you want to delete bookmarked Place named <b>ridge</b>');
+        expect(bookmarkDeleteMessage('   ')).to.equal('Are you sure you want to delete bookmarked Place named Unnamed Bookmark');
+    });
+});
+
+describe('Bookmark tooltips', () => {
+    it('lists location, zoom, body, and the bookmark name as text', () => {
+        const tip = formatBookmarkTooltip({
+            name: '<b>ridge</b>',
+            lat: 18.65,
+            lng: -133.8,
+            zoom: 6,
+            body: 'mars'
+        });
+        expect(tip).to.equal('Location: 18.650°, -133.800°\nZoom: 6\nBody: mars\nName: <b>ridge</b>\nClick to go to this place');
+    });
+});
+
+describe('Bookmark Current Place shortcut', () => {
+    it('accepts Ctrl+P and ignores typing in a field', () => {
+        expect(isBookmarkShortcut({ ctrlKey: true, key: 'p' })).to.equal(true);
+        expect(isBookmarkShortcut({ metaKey: true, key: 'P' })).to.equal(true);
+        expect(isBookmarkShortcut({ ctrlKey: true, shiftKey: true, key: 'p' })).to.equal(false);
+        expect(isBookmarkShortcut({ ctrlKey: true, key: 'p', target: { tagName: 'INPUT' } })).to.equal(false);
+        expect(isBookmarkShortcut({ key: 'p' })).to.equal(false);
+    });
+});
+
+describe('Empty bookmark names', () => {
+    it('treats blank and whitespace names as empty', () => {
+        expect(isBlankBookmarkName('')).to.equal(true);
+        expect(isBlankBookmarkName('   ')).to.equal(true);
+        expect(isBlankBookmarkName(null)).to.equal(true);
+        expect(isBlankBookmarkName('Ridge')).to.equal(false);
+        expect(isBlankBookmarkName('<b>ridge</b>')).to.equal(false);
+    });
+});
+
+describe('Bookmark path separators', () => {
+    it('rejects slash and backslash and names the separator', () => {
+        expect(bookmarkNameHasSeparator('ridge/north')).to.equal(true);
+        expect(bookmarkNameHasSeparator('ridge\\north')).to.equal(true);
+        expect(bookmarkNameHasSeparator('<b>ridge')).to.equal(false);
+        expect(bookmarkSeparatorMessage('ridge/north')).to.equal("Name may not contain path separator '/'");
+        expect(bookmarkSeparatorMessage('ridge\\north')).to.equal("Name may not contain path separator '\\'");
+    });
+});
+
+describe('Bookmarks by body', () => {
+    it('keeps only the current body and treats markup as a name', () => {
+        const bookmarks = [
+            { id: 'mars-1', name: 'Olympus', body: 'Mars' },
+            { id: 'moon-1', name: '<b>Apollo</b>', body: 'moon' },
+            { id: 'mars-2', name: 'Jezero', body: 'mars' }
+        ];
+        const mars = bookmarksForBody(bookmarks, 'mars');
+        expect(mars.map((bookmark) => bookmark.id)).to.deep.equal(['mars-1', 'mars-2']);
+        const moon = bookmarksForBody(bookmarks, 'MOON');
+        expect(moon).to.have.length(1);
+        expect(moon[0].name).to.equal('<b>Apollo</b>');
+    });
+});
+
+describe('Bookmark name order', () => {
+    it('sorts by display name and ignores case', () => {
+        const bookmarks = [
+            { id: '2', name: 'ridge' },
+            { id: '1', name: '❄️ Olympus' },
+            { id: '3', name: '<b>Alpha</b>' },
+            { id: '4', name: 'Ridge North' }
+        ];
+        expect(bookmarkSortName(bookmarks[1])).to.equal('Olympus');
+        expect(readableBookmarkName('❄️ Korolev')).to.equal('Korolev');
+        expect(sortBookmarksByName(bookmarks).map((bookmark) => bookmark.id)).to.deep.equal(['3', '1', '2', '4']);
+        expect(bookmarks.map((bookmark) => bookmark.id)).to.deep.equal(['2', '1', '3', '4']);
+    });
+});
+
+describe('Default bookmark name', () => {
+    it('uses the current coordinates in Lat, Lon order', () => {
+        expect(defaultBookmarkName(18.65, -133.8)).to.equal('18.65°N, 133.8°W');
+        expect(defaultBookmarkName(-9.8, 76.4)).to.equal('9.8°S, 76.4°E');
+        expect(defaultBookmarkName(0, 360)).to.equal('0°N, 0°E');
+        expect(defaultBookmarkName(Number.NaN, 10)).to.equal('0°N, 0°E');
+    });
+});
+
+describe('Bookmark projection', () => {
+    it('keeps known viewpoints and falls back to the global view', () => {
+        expect(normalizeBookmarkProjection('north_polar')).to.equal('north_polar');
+        expect(normalizeBookmarkProjection('south_polar')).to.equal('south_polar');
+        expect(normalizeBookmarkProjection('<b>north_polar</b>')).to.equal('cylindrical');
+        expect(normalizeBookmarkProjection('')).to.equal('cylindrical');
+    });
+});
+
+describe('Recent map views', () => {
+    it('keeps newest views first and coalesces a quick move', () => {
+        const recent = createRecentPlaces();
+        recent.record('mars', { lat: 0, lng: 0, zoom: 2 }, 1000);
+        recent.record('mars', { lat: 10, lng: 20, zoom: 4 }, 1200);
+        recent.record('mars', { lat: 18.65, lng: -133.8, zoom: 6 }, 2000);
+        const list = recent.list('mars');
+        expect(list).to.have.length(2);
+        expect(list[0].lat).to.equal(18.65);
+        expect(list[1].lat).to.equal(10);
+        expect(recent.list('moon')).to.have.length(0);
+        expect(recentPlaceLabel(list[0])).to.equal('18.65°, -133.80° · zoom 6');
+        expect(recent.select('mars', list[1].index).lat).to.equal(10);
+    });
+});
+
+describe('Grid on panner', () => {
+    it('defaults on and draws major lines without labels', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridPannerVisible(memory)).to.equal(true);
+        writeGridPannerVisible(memory, false);
+        expect(readGridPannerVisible(memory)).to.equal(false);
+        expect(pannerGridSpacing(2, true, 10)).to.equal(30);
+        expect(pannerGridSpacing(2, false, 15)).to.equal(15);
+        const lines = pannerGridLines(30);
+        expect(lines.lats).to.include(0);
+        expect(lines.lats).to.include(30);
+        expect(lines.lons).to.include(0);
+        expect(lines.lons).to.include(-150);
+        expect(lines.lats).to.not.include(90);
+    });
+});
+
+describe('Grid on 3D', () => {
+    it('defaults on and turns the globe grid on only in 3D', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridGlobeVisible(memory)).to.equal(true);
+        writeGridGlobeVisible(memory, false);
+        expect(readGridGlobeVisible(memory)).to.equal(false);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: true, view3d: true })).to.equal(true);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: true, view3d: false })).to.equal(false);
+        expect(globeGridDesired({ gridActive: false, visibleOn3d: true, view3d: true })).to.equal(false);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: false, view3d: true })).to.equal(false);
+    });
+});
+
+describe('Grid label font and color', () => {
+    it('defaults to the current label style and stores a later choice', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridLabelStyle(memory)).to.deep.equal({ color: '#38bdf8', size: 10 });
+        expect(normalizeGridLabelStyle({ color: 'red', size: 99 })).to.deep.equal({ color: '#38bdf8', size: 10 });
+        writeGridLabelStyle(memory, { color: '#FF00AA', size: 16 });
+        expect(readGridLabelStyle(memory)).to.deep.equal({ color: '#ff00aa', size: 16 });
+    });
+});
+
+describe('Scale bar ruler color', () => {
+    it('leaves the bar unchanged until a valid color is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleRulerColor(memory)).to.equal(null);
+        expect(normalizeScaleRulerColor('red')).to.equal(null);
+        expect(writeScaleRulerColor(memory, '#FF8800')).to.equal('#ff8800');
+        expect(readScaleRulerColor(memory)).to.equal('#ff8800');
+    });
+});
+
+describe('Scale label alignment', () => {
+    it('defaults above and centered and stores a later choice', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelAlign(memory)).to.deep.equal({ vertical: 'above', horizontal: 'center' });
+        expect(normalizeScaleLabelAlign({ vertical: 'middle', horizontal: 'justify' })).to.deep.equal({ vertical: 'above', horizontal: 'center' });
+        writeScaleLabelAlign(memory, { vertical: 'below', horizontal: 'left' });
+        expect(readScaleLabelAlign(memory)).to.deep.equal({ vertical: 'below', horizontal: 'left' });
+    });
+});
+
+describe('Scale bar tick count', () => {
+    it('starts at zero and draws ticks only from two upward', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleTickCount(memory)).to.equal(0);
+        expect(normalizeScaleTickCount(40)).to.equal(0);
+        expect(scaleTicksVisible(1)).to.equal(false);
+        expect(scaleTicksVisible(2)).to.equal(true);
+        writeScaleTickCount(memory, 5);
+        expect(readScaleTickCount(memory)).to.equal(5);
+    });
+});
+
+describe('Scale label font', () => {
+    it('starts at 10px and stores a later size', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelFontSize(memory)).to.equal(10);
+        expect(normalizeScaleLabelFontSize(22)).to.equal(10);
+        writeScaleLabelFontSize(memory, 16);
+        expect(readScaleLabelFontSize(memory)).to.equal(16);
+    });
+});
+
+describe('Scale bar ruler length', () => {
+    it('starts at 20 percent and stores a later length', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleRulerLength(memory)).to.equal(20);
+        expect(normalizeScaleRulerLength(140)).to.equal(20);
+        expect(scaleRulerMaxWidth(1002, 20)).to.equal(200);
+        writeScaleRulerLength(memory, 40);
+        expect(readScaleRulerLength(memory)).to.equal(40);
+    });
+});
+
+describe('Scale label color', () => {
+    it('leaves the label unchanged until a valid color is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelColor(memory)).to.equal(null);
+        expect(normalizeScaleLabelColor('blue')).to.equal(null);
+        expect(writeScaleLabelColor(memory, '#22C55E')).to.equal('#22c55e');
+        expect(readScaleLabelColor(memory)).to.equal('#22c55e');
+    });
+});
+
+describe('Scale label outline', () => {
+    it('starts with no outline and stores a later color', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelOutline(memory)).to.equal(null);
+        expect(normalizeScaleLabelOutline('black')).to.equal(null);
+        expect(scaleLabelOutlineShadow(null)).to.equal('none');
+        expect(writeScaleLabelOutline(memory, '#F8FAFC')).to.equal('#f8fafc');
+        expect(readScaleLabelOutline(memory)).to.equal('#f8fafc');
+        expect(scaleLabelOutlineShadow('#f8fafc')).to.include('#f8fafc');
+    });
+});
+
+describe('Minor grid labels', () => {
+    it('starts off and draws only when the grid and minor lines are shown', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorLabels(memory)).to.equal(false);
+        writeGridMinorLabels(memory, true);
+        expect(readGridMinorLabels(memory)).to.equal(true);
+        expect(gridMinorLabelsDesired({ enabled: true, gridActive: true, showMinor: true })).to.equal(true);
+        expect(gridMinorLabelsDesired({ enabled: true, gridActive: true, showMinor: false })).to.equal(false);
+        expect(gridMinorLabelsDesired({ enabled: false, gridActive: true, showMinor: true })).to.equal(false);
+    });
+});
+
+describe('Minor grid line color', () => {
+    it('leaves minor lines unchanged until a valid color is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorColor(memory)).to.equal(null);
+        expect(normalizeGridMinorColor('gray')).to.equal(null);
+        expect(writeGridMinorColor(memory, '#F97316')).to.equal('#f97316');
+        expect(readGridMinorColor(memory)).to.equal('#f97316');
+    });
+});
+
+describe('Minor grid line width', () => {
+    it('accepts desktop widths 1 through 10 and leaves the starting width until a choice is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorWidth(memory)).to.equal(null);
+        expect(normalizeGridMinorWidth(1)).to.equal(1);
+        expect(normalizeGridMinorWidth(10)).to.equal(10);
+        expect(normalizeGridMinorWidth(0)).to.equal(null);
+        expect(normalizeGridMinorWidth(11)).to.equal(null);
+        expect(normalizeGridMinorWidth('4px')).to.equal(null);
+        expect(writeGridMinorWidth(memory, 4)).to.equal(4);
+        expect(readGridMinorWidth(memory)).to.equal(4);
+    });
+});
+
+describe('Grid label outline', () => {
+    it('leaves labels without an outline until a valid color is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridLabelOutline(memory)).to.equal(null);
+        expect(normalizeGridLabelOutline('black')).to.equal(null);
+        expect(gridLabelOutlineShadow('black')).to.equal('');
+        expect(writeGridLabelOutline(memory, '#F8FAFC')).to.equal('#f8fafc');
+        expect(readGridLabelOutline(memory)).to.equal('#f8fafc');
+        expect(gridLabelOutlineShadow('#f8fafc')).to.include('#f8fafc');
     });
 });
 

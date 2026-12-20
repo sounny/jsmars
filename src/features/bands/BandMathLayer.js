@@ -223,3 +223,9 @@ export class BandMathLayer {
     }
   }
 }
+
+import { scheduleLongitudeSystem } from '../../ui/longitudeSystem.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the sidebar exist.
+scheduleLongitudeSystem();
