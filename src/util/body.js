@@ -1,6 +1,11 @@
 import { JMARS_CONFIG } from '../jmars-config.js';
 import { jmarsState } from '../jmars-state.js';
 import { EVENTS } from '../constants.js';
+import { scheduleShapeShortcut } from '../ui/shapeShortcut.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the shape buttons exist.
+scheduleShapeShortcut();
 
 /**
  * Normalize an arbitrary body identifier to the app's canonical lowercase key.

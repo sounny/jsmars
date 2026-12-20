@@ -61,6 +61,15 @@ export class GridPanel {
             <input type="checkbox" id="grid-show-labels" ${this.gridLayer.showLabels ? 'checked' : ''}>
             Show Coordinate Edge Labels
           </label>
+
+          <label style="font-size:11px; color:#cbd5e1; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:32px;">
+            Line width
+            <select id="grid-line-width" class="stamp-select" aria-label="Grid line width" style="width:auto; min-height:32px; padding:3px; background:#0f172a; color:#fff; border:1px solid #334155;"></select>
+          </label>
+          <label style="font-size:11px; color:#cbd5e1; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:32px;">
+            Line color
+            <input id="grid-line-color" type="color" aria-label="Grid line color" style="width:44px; height:32px; padding:0; border:1px solid #555; background:transparent;">
+          </label>
         </div>
       </div>
     `;
@@ -73,6 +82,16 @@ export class GridPanel {
     const lonFormatSelect = this.container.querySelector('#grid-lon-format');
     const minorCb = this.container.querySelector('#grid-show-minor');
     const labelsCb = this.container.querySelector('#grid-show-labels');
+    const widthSelect = this.container.querySelector('#grid-line-width');
+    const colorInput = this.container.querySelector('#grid-line-color');
+    for (let width = 1; width <= 10; width += 1) {
+      const option = document.createElement('option');
+      option.value = String(width);
+      option.textContent = String(width);
+      widthSelect.appendChild(option);
+    }
+    widthSelect.value = String(this.gridLayer.lineWidth);
+    colorInput.value = this.gridLayer.majorColor;
 
     toggleBtn.addEventListener('click', () => {
       const active = this.gridLayer.toggle();
@@ -106,6 +125,14 @@ export class GridPanel {
     labelsCb.addEventListener('change', (e) => {
       this.gridLayer.showLabels = e.target.checked;
       this.gridLayer.render();
+    });
+
+    widthSelect.addEventListener('change', () => {
+      this.gridLayer.setLineWidth(Number(widthSelect.value));
+    });
+
+    colorInput.addEventListener('input', () => {
+      this.gridLayer.setMajorColor(colorInput.value);
     });
   }
 }
