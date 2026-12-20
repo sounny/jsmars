@@ -1,4 +1,10 @@
 import { EVENTS } from '../../constants.js';
+import {
+    TABLE_FONT_SIZE,
+    TABLE_ROW_HEIGHT,
+    TABLE_TEXT,
+    measureRowBackground
+} from './measureTableStyle.js';
 
 /**
  * @module MeasurementTable
@@ -42,7 +48,7 @@ export class MeasurementTable {
 
         const table = document.createElement('table');
         table.className = 'crater-table';
-        table.style.cssText = 'width:100%; font-size:12px; color:#eee; border-collapse:collapse;';
+        table.style.cssText = `width:100%; font-size:${TABLE_FONT_SIZE}px; color:${TABLE_TEXT}; border-collapse:collapse;`;
 
         const thead = document.createElement('thead');
         const headRow = document.createElement('tr');
@@ -51,7 +57,9 @@ export class MeasurementTable {
         const columns = ['Name', 'Type', 'Value', 'Az / Perim', ''];
         columns.forEach((label) => {
             const th = document.createElement('th');
-            th.style.padding = '4px';
+            th.style.padding = '0 6px';
+            th.style.height = `${TABLE_ROW_HEIGHT}px`;
+            th.style.fontSize = `${TABLE_FONT_SIZE}px`;
             th.textContent = label;
             headRow.appendChild(th);
         });
@@ -90,16 +98,20 @@ export class MeasurementTable {
         }
         this.emptyMsg.style.display = 'none';
 
-        measurements.forEach((m) => {
+        measurements.forEach((m, index) => {
             const tr = document.createElement('tr');
             tr.id = `measure-row-${m.id}`;
-            tr.style.borderBottom = '1px solid #333';
+            tr.dataset.index = String(index);
+            tr.style.height = `${TABLE_ROW_HEIGHT}px`;
+            tr.style.background = measureRowBackground(index, false);
+            tr.style.color = TABLE_TEXT;
             tr.style.cursor = 'pointer';
             tr.title = `${m.vertices || 0} vertices`;
 
             // Editable Name cell
             const nameTd = document.createElement('td');
-            nameTd.style.padding = '4px';
+            nameTd.style.padding = '0 6px';
+            nameTd.style.height = `${TABLE_ROW_HEIGHT}px`;
             const nameInput = document.createElement('input');
             nameInput.type = 'text';
             nameInput.value = m.name || '';
@@ -113,17 +125,17 @@ export class MeasurementTable {
 
             // Type cell (with vertex count badge)
             const typeTd = document.createElement('td');
-            typeTd.style.cssText = 'padding:4px; white-space:nowrap; color:#cbd5e1;';
+            typeTd.style.cssText = `padding:0 6px; height:${TABLE_ROW_HEIGHT}px; white-space:nowrap;`;
             typeTd.textContent = `${m.type} (${m.vertices ?? 0})`;
 
             // Primary Value cell
             const valueTd = document.createElement('td');
-            valueTd.style.cssText = 'padding:4px; white-space:nowrap; font-variant-numeric:tabular-nums;';
+            valueTd.style.cssText = `padding:0 6px; height:${TABLE_ROW_HEIGHT}px; white-space:nowrap; font-variant-numeric:tabular-nums;`;
             valueTd.textContent = m.valueStr || '';
 
             // Secondary Metric cell (Azimuth for Line, Perimeter for Area)
             const secTd = document.createElement('td');
-            secTd.style.cssText = 'padding:4px; white-space:nowrap; color:#94a3b8; font-size:11px; font-variant-numeric:tabular-nums;';
+            secTd.style.cssText = `padding:0 6px; height:${TABLE_ROW_HEIGHT}px; white-space:nowrap; font-variant-numeric:tabular-nums;`;
             if (m.secondaryStr) {
                 secTd.textContent = m.secondaryStr;
             } else if (m.type === 'Line' && Number.isFinite(m.azimuthDeg)) {
@@ -136,7 +148,7 @@ export class MeasurementTable {
 
             // Delete Action cell
             const actionTd = document.createElement('td');
-            actionTd.style.cssText = 'padding:2px 4px; text-align:right;';
+            actionTd.style.cssText = `padding:0 6px; height:${TABLE_ROW_HEIGHT}px; text-align:right;`;
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
             delBtn.className = 'measure-delete-btn';
@@ -178,13 +190,17 @@ export class MeasurementTable {
     highlightRow(id) {
         if (this.selectedId) {
             const prevRow = document.getElementById(`measure-row-${this.selectedId}`);
-            if (prevRow) prevRow.style.background = 'transparent';
+            if (prevRow) {
+                prevRow.style.background = measureRowBackground(Number(prevRow.dataset.index), false);
+                prevRow.style.color = TABLE_TEXT;
+            }
         }
 
         this.selectedId = id;
         const row = document.getElementById(`measure-row-${id}`);
         if (row) {
-            row.style.background = '#334155';
+            row.style.background = measureRowBackground(Number(row.dataset.index), true);
+            row.style.color = TABLE_TEXT;
             if (typeof row.scrollIntoView === 'function') {
                 row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }

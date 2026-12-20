@@ -1,4 +1,12 @@
 import { EVENTS } from '../../constants.js';
+import {
+  DEFAULT_STAMP_FILL_ALPHA,
+  DEFAULT_STAMP_FILL_COLOR,
+  DEFAULT_STAMP_HIDE_OUTLINES,
+  DEFAULT_STAMP_OUTLINE_COLOR,
+  normalizeStampAlpha,
+  normalizeStampColor
+} from './stampDisplay.js';
 
 /**
  * StampLayer queries the USGS ODE REST API for instrument footprints
@@ -19,6 +27,10 @@ export class StampLayer {
     this.instrument = 'THEMIS';
     this.productType = '';
     this.maxResults = 500;
+    this.hideOutlines = DEFAULT_STAMP_HIDE_OUTLINES;
+    this.outlineColor = DEFAULT_STAMP_OUTLINE_COLOR;
+    this.fillColor = DEFAULT_STAMP_FILL_COLOR;
+    this.fillAlpha = DEFAULT_STAMP_FILL_ALPHA;
 
     // ODE REST API base URL (CORS-friendly)
     this.baseUrl = 'https://oderest.rsl.wustl.edu/live2/';
@@ -223,30 +235,61 @@ export class StampLayer {
   }
 
   /**
+   * Apply outline color, fill color, fill alpha, and hide-outlines.
+   * @param {{ hideOutlines?: boolean, outlineColor?: string, fillColor?: string, fillAlpha?: number }} settings
+   */
+  setDisplay(settings = {}) {
+    if (typeof settings.hideOutlines === 'boolean') this.hideOutlines = settings.hideOutlines;
+    if (settings.outlineColor != null) {
+      this.outlineColor = normalizeStampColor(settings.outlineColor, this.outlineColor);
+    }
+    if (settings.fillColor != null) {
+      this.fillColor = normalizeStampColor(settings.fillColor, this.fillColor);
+    }
+    if (settings.fillAlpha != null) this.fillAlpha = normalizeStampAlpha(settings.fillAlpha);
+    if (this.results.length) this._renderFootprints();
+  }
+
+  /**
+   * Stroke and fill for one footprint. Hidden outlines keep the fill.
+   * @param {{ selected?: boolean, hover?: boolean }} [state]
+   * @returns {object}
+   */
+  footprintStyle(state = {}) {
+    const alpha = this.fillAlpha / 255;
+    const hidden = this.hideOutlines;
+    let weight = hidden ? 0 : 1.5;
+    let opacity = hidden ? 0 : 1;
+    let fillOpacity = alpha;
+    if (state.hover && !state.selected) {
+      fillOpacity = Math.min(1, alpha + 0.15);
+      if (!hidden) weight = 2.5;
+    }
+    if (state.selected) {
+      fillOpacity = Math.min(1, Math.max(alpha, 0.25));
+      if (!hidden) weight = 3;
+    }
+    return {
+      color: this.outlineColor,
+      weight,
+      opacity,
+      fillColor: this.fillColor,
+      fillOpacity
+    };
+  }
+
+  /**
    * Render footprint polygons on the map.
    */
   _renderFootprints() {
     this.footprintGroup.clearLayers();
-
-    const instColors = {
-      'THEMIS': '#ff6b6b',
-      'CTX': '#4dabf7',
-      'HIRISE': '#51cf66',
-      'MOC': '#ffd43b',
-      'CRISM': '#da77f2'
-    };
-
-    const color = instColors[this.instrument] || instColors[this.results[0]?.instrument] || '#4dabf7';
+    const selected = this.selectedStamp;
 
     this.results.forEach((product, idx) => {
       if (!product.footprint || product.footprint.length < 3) return;
 
       const polygon = L.polygon(product.footprint, {
-        color: color,
-        weight: 1.5,
-        opacity: 0.8,
-        fillColor: color,
-        fillOpacity: 0.1,
+        ...this.footprintStyle({ selected: selected === idx }),
         className: 'stamp-footprint'
       });
 
@@ -255,16 +298,16 @@ export class StampLayer {
       });
 
       polygon.on('mouseover', () => {
-        polygon.setStyle({ fillOpacity: 0.35, weight: 2.5 });
+        polygon.setStyle(this.footprintStyle({ hover: true, selected: this.selectedStamp === idx }));
       });
 
       polygon.on('mouseout', () => {
-        if (this.selectedStamp !== idx) {
-          polygon.setStyle({ fillOpacity: 0.1, weight: 1.5 });
-        }
+        polygon.setStyle(this.footprintStyle({ selected: this.selectedStamp === idx }));
       });
 
-      polygon.bindTooltip(product.pdsId || product.id, {
+      const tip = document.createElement('span');
+      tip.textContent = product.pdsId || product.id || '';
+      polygon.bindTooltip(tip, {
         sticky: true,
         className: 'stamp-tooltip'
       });
@@ -282,16 +325,10 @@ export class StampLayer {
     const product = this.results[idx];
     if (!product) return;
 
-    // Reset all styles
-    this.footprintGroup.eachLayer((layer, i) => {
-      layer.setStyle({ fillOpacity: 0.1, weight: 1.5 });
-    });
-
-    // Highlight selected
     const layers = this.footprintGroup.getLayers();
-    if (layers[idx]) {
-      layers[idx].setStyle({ fillOpacity: 0.4, weight: 3 });
-    }
+    layers.forEach((layer, i) => {
+      layer.setStyle(this.footprintStyle({ selected: i === idx }));
+    });
 
     document.dispatchEvent(new CustomEvent(EVENTS.STAMP_SELECTED, { detail: product }));
   }

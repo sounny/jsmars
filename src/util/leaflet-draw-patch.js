@@ -13,6 +13,7 @@
 
 import { computePolylineLength, sphericalPolygonArea } from './geo.js';
 import { jmarsState } from '../jmars-state.js';
+import { installMapPaneIcons } from '../ui/mapPaneIcons.js';
 
 const FINISH_SNAP_PX = 18;
 
@@ -351,5 +352,11 @@ export function applyLeafletDrawPatch(LRef = globalThis.L) {
   }
 
   LRef.Draw.__jsmarsPatched = true;
+  if (typeof document !== 'undefined' && document.getElementById('map')) {
+    setTimeout(() => {
+      const liveMap = globalThis.window?.jmars?.map;
+      if (liveMap) installMapPaneIcons(liveMap);
+    }, 0);
+  }
   return true;
 }
