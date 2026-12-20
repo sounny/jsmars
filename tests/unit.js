@@ -195,6 +195,7 @@ import {
 } from '../src/features/shapes/shapeLabel.js';
 import { applyShapeSelection } from '../src/features/shapes/shapeSelection.js';
 import { applyDesktopPoint, desktopPointIcon, SHAPE_POINT_SIZE } from '../src/features/shapes/shapePoint.js';
+import { parseDesktopCoordinateQuery } from '../src/util/coordinateQuery.js';
 
 const expect = chai.expect;
 
@@ -20018,6 +20019,36 @@ describe('Desktop shape points', () => {
         expect(marker.icon.iconSize).to.deep.equal([3, 3]);
         expect(applyDesktopPoint({ setIcon() {}, setStyle() {} })).to.equal(false);
         globalThis.L = original;
+    });
+});
+
+describe('Desktop DMS coordinate search', () => {
+    it('parses degrees minutes seconds and degrees decimal minutes', () => {
+        const dms = parseDesktopCoordinateQuery('18°39\'0"N, 133°48\'0"W');
+        expect(dms.lat).to.be.closeTo(18.65, 1e-6);
+        expect(dms.lon).to.be.closeTo(-133.8, 1e-6);
+
+        const ddm = SearchBar.parseCoordinateQuery('18°39.0\'N, 226.2°E');
+        expect(ddm.lat).to.be.closeTo(18.65, 1e-6);
+        expect(ddm.lon).to.be.closeTo(-133.8, 1e-6);
+        expect(ddm.isCoordinate).to.equal(true);
+
+        const letters = parseDesktopCoordinateQuery('18d39\'0"S, 77d34\'48"E');
+        expect(letters.lat).to.be.closeTo(-18.65, 1e-6);
+        expect(letters.lon).to.be.closeTo(77.58, 1e-6);
+    });
+
+    it('keeps decimal queries and retries longitude first when latitude does not fit', () => {
+        const east = SearchBar.parseCoordinateQuery('18.65, 226.2E');
+        expect(east.lat).to.be.closeTo(18.65, 1e-6);
+        expect(east.lon).to.be.closeTo(-133.8, 1e-6);
+
+        const swapped = parseDesktopCoordinateQuery('226.2E, 18.65N');
+        expect(swapped.lat).to.be.closeTo(18.65, 1e-6);
+        expect(swapped.lon).to.be.closeTo(-133.8, 1e-6);
+
+        expect(parseDesktopCoordinateQuery('not a place')).to.equal(null);
+        expect(parseDesktopCoordinateQuery('100, 200')).to.equal(null);
     });
 });
 
