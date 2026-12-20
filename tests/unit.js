@@ -306,6 +306,10 @@ import {
     BOOKMARK_SEARCH_LABEL,
     bookmarkMatches
 } from '../src/ui/bookmarkSearch.js';
+import {
+    formatBookmarkLabels,
+    parseBookmarkLabels
+} from '../src/ui/bookmarkLabels.js';
 
 const expect = chai.expect;
 
@@ -21210,6 +21214,15 @@ describe('Search Bookmarked Places', () => {
         expect(bookmarkMatches('Gale Crater MARS', 'tycho')).to.equal(false);
         expect(bookmarkMatches('Gale Crater', '   ')).to.equal(true);
         expect(bookmarkMatches('<b>Ridge</b>', '<b>ridge')).to.equal(true);
+    });
+});
+
+describe('Bookmark labels', () => {
+    it('splits comma-separated labels and drops blanks and repeats', () => {
+        expect(parseBookmarkLabels(' science,  landing, science , ')).to.deep.equal(['science', 'landing']);
+        expect(parseBookmarkLabels('')).to.deep.equal([]);
+        expect(formatBookmarkLabels(['science', 'landing'])).to.equal('science, landing');
+        expect(parseBookmarkLabels('<b>ridge</b>, site')).to.deep.equal(['<b>ridge</b>', 'site']);
     });
 });
 

@@ -129,6 +129,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Export to CSV**: Download bookmarks with east longitude, latitude, name, zoom, and body.
     - [x] **Edit Bookmark**: Rename a saved view from the bookmark list.
     - [x] **Search Bookmarked Places**: Filter the saved-views list by name, body, or coordinates.
+    - [x] **Bookmark labels**: Group saved views by comma-separated labels.
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.
