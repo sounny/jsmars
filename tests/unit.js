@@ -201,6 +201,7 @@ import { MINIMAP_VIEW_COLOR, MINIMAP_VIEW_WEIGHT, minimapViewRectOptions } from 
 import { geographicPrjWkt } from '../src/features/export/georeferencePrj.js';
 import { buildSamplePopup, displaySampleValue, formatDesktopNumeric } from '../src/features/sampling/sampleValue.js';
 import { DEFAULT_LAYER_ALPHA, colorForSamples, geotiffLayerOptions, parseIgnoreSpec } from '../src/features/custom-map/geotiffDisplay.js';
+import { TABLE_FONT_SIZE, TABLE_ROW_HEIGHT, measureRowBackground } from '../src/features/measure/measureTableStyle.js';
 
 const expect = chai.expect;
 
@@ -20149,6 +20150,16 @@ describe('Desktop GeoTIFF opacity and ignore value', () => {
         expect(colorForSamples([8, 10, 20], parseIgnoreSpec('0,-,-'), {
             mins: [0, 0, 0], maxs: [255, 255, 255]
         })).to.equal('rgb(8, 10, 20)');
+    });
+});
+
+describe('Desktop measurement table style', () => {
+    it('uses 28px rows, 13px type, alternating colors, and the selection gray', () => {
+        expect(TABLE_ROW_HEIGHT).to.equal(28);
+        expect(TABLE_FONT_SIZE).to.equal(13);
+        expect(measureRowBackground(0, false)).to.equal('rgb(38, 50, 56)');
+        expect(measureRowBackground(1, false)).to.equal('rgb(120, 144, 156)');
+        expect(measureRowBackground(1, true)).to.equal('rgb(126, 132, 153)');
     });
 });
 

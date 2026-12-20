@@ -115,7 +115,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 ## Independent Geodesic Measurement (Distance, Azimuth, Area & Perimeter)
 1. Open **Measurement** under **Measure & Inspect** in the sidebar.
 2. Click **Distance** to draw a multi-segment polyline (computes planet-scaled geodesic length and initial forward **Azimuth** bearing $0^\circ\text{–}360^\circ$) or **Area** to draw a polygon (computes spherical **Area** and geodesic **Perimeter**).
-3. Measurements stay strictly isolated from the **Shapes** layer. Review values in the table, delete individual rows with **×**, or export to **GeoJSON** / **CSV**.
+3. Measurements stay strictly isolated from the **Shapes** layer. The table uses the desktop row height (28px), 13px type, and alternating row colors. The selected row is the desktop gray. Delete individual rows with **×**, or export to **GeoJSON** / **CSV**.
 
 ## Point Sampling
 1. Open **Sampling** in the Tools list and click **Sample Point**, then click the map.

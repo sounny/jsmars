@@ -136,6 +136,10 @@
 
 - **Custom GeoTIFF** (`geotiffDisplay.js`): Uploaded layers open at full opacity. The Ignore value field accepts a blank, a single number, or a per-band list (`255,255,0`, `0,-,-`) and draws matches transparent, matching the desktop upload dialog. Shell cache `jsmars-shell-v1.8.47`.
 
+## Unreleased — Measurement table style
+
+- **Measurement table** (`measureTableStyle.js`): Rows are 28px tall in 13px type, with the desktop alternating row colors. The selected row uses selection gray `rgb(126, 132, 153)`. Shell cache `jsmars-shell-v1.8.48`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
