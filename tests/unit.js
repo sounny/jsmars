@@ -24,6 +24,11 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    gridMinorLabelsDesired,
+    readGridMinorLabels,
+    writeGridMinorLabels
+} from '../src/ui/gridMinorLabels.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19149,22 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Minor grid labels', () => {
+    it('starts off and draws only when the grid and minor lines are shown', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorLabels(memory)).to.equal(false);
+        writeGridMinorLabels(memory, true);
+        expect(readGridMinorLabels(memory)).to.equal(true);
+        expect(gridMinorLabelsDesired({ enabled: true, gridActive: true, showMinor: true })).to.equal(true);
+        expect(gridMinorLabelsDesired({ enabled: true, gridActive: true, showMinor: false })).to.equal(false);
+        expect(gridMinorLabelsDesired({ enabled: false, gridActive: true, showMinor: true })).to.equal(false);
     });
 });
 

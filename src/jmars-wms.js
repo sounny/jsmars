@@ -201,3 +201,9 @@ export class JMARSWMS {
     return url.toString();
   }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./ui/gridMinorLabels.js').then((mod) => mod.scheduleGridMinorLabels());
+}
