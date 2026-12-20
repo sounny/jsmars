@@ -146,6 +146,7 @@ The main map shows a circled **M** at the bottom left. The panner shows a circle
 - Toggle the **Lat/Lon Grid** in the sidebar to overlay adaptive planetary coordinate graticule lines. In **Tools → Lat/Lon Grid**, set **line width** from 1 to 10 (the desktop choices) and a **line color**. The equator and prime meridian draw one pixel thicker, up to 10.
 - Toggle the **Lat/Lon Grid** in Map Options to overlay solid 10° parallels and meridians. Labels sit at the edge of the view: latitude reads N or S, and longitude reads east 0–360, such as `40°E` and `30°S`.
 - Customize line color, opacity, major/minor divisions, and coordinate notation formats ($0^\circ-360^\circ\text{ E}$, $\pm 180^\circ$, $0^\circ-360^\circ\text{ W}$).
+- **Visible on Panner:** When the Lat/Lon Grid is shown, the same major lines also draw on the Panner View. The checkbox starts on. Panner labels stay off.
 
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.

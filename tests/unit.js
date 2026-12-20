@@ -331,6 +331,12 @@ import { bookmarkSortName, readableBookmarkName, sortBookmarksByName } from '../
 import { defaultBookmarkName } from '../src/ui/bookmarkDefaultName.js';
 import { normalizeBookmarkProjection } from '../src/ui/bookmarkProjection.js';
 import { createRecentPlaces, recentPlaceLabel } from '../src/ui/bookmarkRecent.js';
+import {
+    pannerGridLines,
+    pannerGridSpacing,
+    readGridPannerVisible,
+    writeGridPannerVisible
+} from '../src/ui/gridPanner.js';
 
 const expect = chai.expect;
 
@@ -21406,6 +21412,27 @@ describe('Recent map views', () => {
         expect(recent.list('moon')).to.have.length(0);
         expect(recentPlaceLabel(list[0])).to.equal('18.65°, -133.80° · zoom 6');
         expect(recent.select('mars', list[1].index).lat).to.equal(10);
+    });
+});
+
+describe('Grid on panner', () => {
+    it('defaults on and draws major lines without labels', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridPannerVisible(memory)).to.equal(true);
+        writeGridPannerVisible(memory, false);
+        expect(readGridPannerVisible(memory)).to.equal(false);
+        expect(pannerGridSpacing(2, true, 10)).to.equal(30);
+        expect(pannerGridSpacing(2, false, 15)).to.equal(15);
+        const lines = pannerGridLines(30);
+        expect(lines.lats).to.include(0);
+        expect(lines.lats).to.include(30);
+        expect(lines.lons).to.include(0);
+        expect(lines.lons).to.include(-150);
+        expect(lines.lats).to.not.include(90);
     });
 });
 

@@ -77,6 +77,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing, line width 1–10, and line color.
     - [x] **Reset Projection to 0N, 0E**: Recenter on the equator and prime meridian without changing zoom.
     - [x] **Graticule labels**: solid 10° lines labeled N/S and east 0–360 at the view edge.
+    - [x] **Grid on Panner**: The Lat/Lon Grid can draw its major lines on the panner.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
 - [x] **Confirm on exit**: Optional browser leave confirmation, off by default and remembered locally.
     - [x] **North Arrow**: Simple directional indicator.
