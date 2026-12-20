@@ -133,6 +133,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Bookmark labels**: Group saved views by comma-separated labels.
     - [x] **Unique bookmark names**: Saving a matching name replaces the existing bookmark.
     - [x] **Confirm Bookmark Deletion**: Deleting a saved view names the bookmark and asks first.
+    - [x] **Bookmark tooltip**: Show location, zoom, body, and name on a saved view.
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.

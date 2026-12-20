@@ -322,6 +322,7 @@ import {
     upsertBookmarkByName
 } from '../src/ui/bookmarkUnique.js';
 import { bookmarkDeleteMessage } from '../src/ui/bookmarkDelete.js';
+import { formatBookmarkTooltip } from '../src/ui/bookmarkTooltip.js';
 
 const expect = chai.expect;
 
@@ -21290,6 +21291,19 @@ describe('Confirm bookmark deletion', () => {
         expect(bookmarkDeleteMessage('Olympus Mons')).to.equal('Are you sure you want to delete bookmarked Place named Olympus Mons');
         expect(bookmarkDeleteMessage('<b>ridge</b>')).to.equal('Are you sure you want to delete bookmarked Place named <b>ridge</b>');
         expect(bookmarkDeleteMessage('   ')).to.equal('Are you sure you want to delete bookmarked Place named Unnamed Bookmark');
+    });
+});
+
+describe('Bookmark tooltips', () => {
+    it('lists location, zoom, body, and the bookmark name as text', () => {
+        const tip = formatBookmarkTooltip({
+            name: '<b>ridge</b>',
+            lat: 18.65,
+            lng: -133.8,
+            zoom: 6,
+            body: 'mars'
+        });
+        expect(tip).to.equal('Location: 18.650°, -133.800°\nZoom: 6\nBody: mars\nName: <b>ridge</b>\nClick to go to this place');
     });
 });
 

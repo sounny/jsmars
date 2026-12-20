@@ -376,6 +376,10 @@
 
 - **Bookmarks**: Deleting a saved view opens **Confirm Bookmark Deletion** and names that bookmark. Shell cache `jsmars-shell-v1.8.110`.
 
+## Unreleased — Bookmark tooltips
+
+- **Bookmarks**: Hovering a saved view shows its location, zoom, body, and name. Shell cache `jsmars-shell-v1.8.111`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
