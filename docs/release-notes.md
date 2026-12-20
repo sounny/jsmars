@@ -144,6 +144,10 @@
 
 - **Mars time** (`timeField.js`): The solar-time panel accepts desktop ET, UTC, spacecraft-clock, and orbit strings. UTC is shown as an instant. SCLK and orbit are recognized and labeled, because ephemeris conversion needs a clock kernel. Shell cache `jsmars-shell-v1.8.49`.
 
+## Unreleased — Georeference link table
+
+- **Export Map** (`georefLinkTable.js`): **Export Link Table (.txt)** writes the desktop four-corner table for the current view. Pixel y grows upward, and the corners match the world-file bounds. Shell cache `jsmars-shell-v1.8.50`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
