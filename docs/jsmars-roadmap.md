@@ -145,6 +145,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Multi-stop colormap generator (`mola_rainbow`, `viridis`, `magma`, `coolwarm`, `topographic`, `grayscale`).
     - [x] 256-step RGB LUT generation and array-to-RGBA direct buffer colorization.
 - [x] **Topographic Slope & Landing Site Hazard Analysis (`ContourLayer.js`)**:
+    - [x] **Base elevation**: Contours start at a desktop-style base (default 0 m) and repeat every interval.
     - [x] Central difference numerical gradient estimator for terrain slope ($\theta^\circ$) and aspect facing directions ($\alpha^\circ$).
     - [x] Automated spatial safety categorization for lander/rover site certification.
 - [x] **GIS Georeferencing & World File Engine (`ExportTool.js`)**:

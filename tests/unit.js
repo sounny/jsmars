@@ -139,6 +139,7 @@ import {
     normalizeStampAlpha,
     normalizeStampColor
 } from '../src/features/stamp/stampDisplay.js';
+import { contourBin, parseContourBase } from '../src/features/contour/contourBase.js';
 
 const expect = chai.expect;
 
@@ -19668,6 +19669,29 @@ describe('Stamp outline display settings', () => {
 
         map.remove();
         host.remove();
+    });
+});
+
+describe('Contour base elevation', () => {
+    it('bins elevations from the desktop base and step', () => {
+        expect(contourBin(150, 0, 100)).to.equal(1);
+        expect(contourBin(50, 0, 100)).to.equal(0);
+        expect(contourBin(149, 50, 100)).to.equal(0);
+        expect(contourBin(150, 50, 100)).to.equal(1);
+        expect(contourBin(49, 50, 100)).to.equal(-1);
+        expect(contourBin(100, 0, 0)).to.equal(null);
+        expect(parseContourBase('-8200', 0)).to.equal(-8200);
+        expect(parseContourBase('nope', 0)).to.equal(0);
+        expect(parseContourBase('', 250)).to.equal(250);
+    });
+
+    it('keeps the last base when the field is not a number', () => {
+        const layer = new ContourLayer({});
+        expect(layer.baseElevation).to.equal(0);
+        layer.setParams({ baseElevation: 250 });
+        expect(layer.baseElevation).to.equal(250);
+        layer.setParams({ baseElevation: 'abc' });
+        expect(layer.baseElevation).to.equal(250);
     });
 });
 
