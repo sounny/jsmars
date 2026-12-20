@@ -153,6 +153,10 @@ import {
     uniqueSpikeName
 } from '../src/features/investigate/investigateDisplay.js';
 import { normalizeTimeDelay, timeDelayMs } from '../src/features/slider/timeDelay.js';
+import {
+    mixGroundTrackColor,
+    normalizeGroundTrackColor
+} from '../src/features/groundtrack/groundTrackColor.js';
 
 const expect = chai.expect;
 
@@ -19764,6 +19768,21 @@ describe('Mars time slider delay', () => {
         expect(normalizeTimeDelay('', 1.5)).to.equal(1.5);
         expect(normalizeTimeDelay('nope', 1)).to.equal(1);
         expect(timeDelayMs(0.5)).to.equal(500);
+    });
+});
+
+describe('Ground track colors', () => {
+    it('starts at yellow and blends toward the end color', () => {
+        expect(normalizeGroundTrackColor('#FFFF00', '#000000')).to.equal('#ffff00');
+        expect(normalizeGroundTrackColor('yellow', '#ffff00')).to.equal('#ffff00');
+        expect(normalizeGroundTrackColor('<svg onload=alert(1)>', '#0000ff')).to.equal('#0000ff');
+        expect(mixGroundTrackColor('#ffff00', '#ffff00', 0.4)).to.equal('#ffff00');
+        expect(mixGroundTrackColor('#ffff00', '#ff0000', 0)).to.equal('#ffff00');
+        expect(mixGroundTrackColor('#ffff00', '#ff0000', 1)).to.equal('#ff0000');
+        const mid = mixGroundTrackColor('#ffff00', '#ff0000', 0.5);
+        expect(mid).to.match(/^#[0-9a-f]{6}$/);
+        expect(mid).to.not.equal('#ffff00');
+        expect(mid).to.not.equal('#ff0000');
     });
 });
 

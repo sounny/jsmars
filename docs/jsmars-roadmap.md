@@ -147,6 +147,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Hillshade sun angles** (`HillshadeLayer`): Azimuth defaults to 45° (0–360) and elevation to 25° (0–90), matching the desktop shade stage.
 - [x] **Investigate spike markers** (`InvestigateTool`): Named spikes use the desktop DataSpike defaults — circle, green fill, black outline, white 15px label — with circle/square style and show or hide controls.
 - [x] **Time slider delay** (`TimeSlider`): Play waits the desktop movie delay, 1 second by default, adjustable from 0.5 to 5 seconds in 0.5 second steps. Changing it while playback is running pauses the slider.
+- [x] **Ground track colors** (`GroundTrackLayer`): Centerlines are 3 pixels wide and blend from a start color to an end color. Both default to yellow, matching the desktop ground-track view.
 - [x] **Topographic Slope & Landing Site Hazard Analysis (`ContourLayer.js`)**:
     - [x] **Base elevation**: Contours start at a desktop-style base (default 0 m) and repeat every interval.
     - [x] Central difference numerical gradient estimator for terrain slope ($\theta^\circ$) and aspect facing directions ($\alpha^\circ$).
