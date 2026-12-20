@@ -42,6 +42,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Selection:** Press **Ctrl+Shift+D** or click **Selection** on the map to return to the pointer. The shortcut leaves Selection on if it is already selected.
 - **Draw Profile:** Press **Ctrl+Shift+Z** to start a linear elevation profile, the desktop Draw Profile shortcut. Pressing it again leaves the tool selected.
 - **Draw Shape:** Press **Ctrl+Shift+X** to start a polygon, the desktop Draw Shape shortcut. If a shape is already being drawn, the shortcut leaves that draw selected.
+- **Resize Main View:** Click **Resize**, then drag a box on the map. The map fits that extent. **Undo** restores the previous center and zoom. Click **Resize** again or press **Escape** to cancel before the drag.
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.

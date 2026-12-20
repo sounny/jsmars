@@ -221,6 +221,7 @@ import { SELECTION_TITLE, selectionShortcut } from '../src/ui/selectionTool.js';
 import { PROFILE_TITLE, profileShortcut } from '../src/ui/profileShortcut.js';
 import { SHAPE_TITLE, shapeShortcut } from '../src/ui/shapeShortcut.js';
 import { AUTOCLOSE_LABEL, AUTOCLOSE_TITLE, readAutocloseAddLayer, writeAutocloseAddLayer } from '../src/ui/autocloseAddLayer.js';
+import { RESIZE_LABEL, UNDO_RESIZE_LABEL, dragIsLargeEnough } from '../src/ui/resizeMainView.js';
 
 const expect = chai.expect;
 
@@ -20500,6 +20501,17 @@ describe('Autoclose Add Layer', () => {
         expect(readAutocloseAddLayer()).to.equal(true);
         writeAutocloseAddLayer(false);
         expect(readAutocloseAddLayer()).to.equal(false);
+    });
+});
+
+describe('Resize Main View', () => {
+    it('ignores a click and accepts a real drag box', () => {
+        expect(RESIZE_LABEL).to.equal('Resize Main View');
+        expect(UNDO_RESIZE_LABEL).to.equal('Undo Entire Surface Resize');
+        expect(dragIsLargeEnough(2, 40)).to.equal(false);
+        expect(dragIsLargeEnough(40, 2)).to.equal(false);
+        expect(dragIsLargeEnough(8, 8)).to.equal(true);
+        expect(dragIsLargeEnough(-30, 20)).to.equal(true);
     });
 });
 
