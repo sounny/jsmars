@@ -323,6 +323,7 @@ import {
 } from '../src/ui/bookmarkUnique.js';
 import { bookmarkDeleteMessage } from '../src/ui/bookmarkDelete.js';
 import { formatBookmarkTooltip } from '../src/ui/bookmarkTooltip.js';
+import { isBookmarkShortcut } from '../src/ui/bookmarkShortcut.js';
 
 const expect = chai.expect;
 
@@ -21304,6 +21305,16 @@ describe('Bookmark tooltips', () => {
             body: 'mars'
         });
         expect(tip).to.equal('Location: 18.650°, -133.800°\nZoom: 6\nBody: mars\nName: <b>ridge</b>\nClick to go to this place');
+    });
+});
+
+describe('Bookmark Current Place shortcut', () => {
+    it('accepts Ctrl+P and ignores typing in a field', () => {
+        expect(isBookmarkShortcut({ ctrlKey: true, key: 'p' })).to.equal(true);
+        expect(isBookmarkShortcut({ metaKey: true, key: 'P' })).to.equal(true);
+        expect(isBookmarkShortcut({ ctrlKey: true, shiftKey: true, key: 'p' })).to.equal(false);
+        expect(isBookmarkShortcut({ ctrlKey: true, key: 'p', target: { tagName: 'INPUT' } })).to.equal(false);
+        expect(isBookmarkShortcut({ key: 'p' })).to.equal(false);
     });
 });
 
