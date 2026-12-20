@@ -316,6 +316,11 @@ import {
     resolveLayerName,
     writeLayerName
 } from '../src/ui/layerRename.js';
+import {
+    bookmarkNameKey,
+    collapseDuplicateBookmarks,
+    upsertBookmarkByName
+} from '../src/ui/bookmarkUnique.js';
 
 const expect = chai.expect;
 
@@ -21250,6 +21255,32 @@ describe('Layer rename', () => {
         expect(readLayerNames(storage)).to.deep.equal({ mola: '<b>ridge</b>' });
         writeLayerName('mola', '   ', storage);
         expect(readLayerNames(storage)).to.deep.equal({});
+    });
+});
+
+describe('Unique bookmark names', () => {
+    it('treats names as the same when case and surrounding spaces differ', () => {
+        expect(bookmarkNameKey('  Ridge  ')).to.equal('ridge');
+        expect(bookmarkNameKey('<b>Ridge</b>')).to.equal('<b>ridge</b>');
+    });
+
+    it('replaces the existing bookmark and keeps its id', () => {
+        const next = upsertBookmarkByName([
+            { id: 'a', name: 'Ridge', lat: 1, lng: 2 },
+            { id: 'b', name: 'Other', lat: 3, lng: 4 }
+        ], { id: 'c', name: ' ridge ', lat: 9, lng: 8 });
+        expect(next).to.have.length(2);
+        expect(next[0]).to.include({ id: 'a', name: ' ridge ', lat: 9, lng: 8 });
+        expect(next[1].id).to.equal('b');
+    });
+
+    it('keeps the last bookmark when stored names collide', () => {
+        const collapsed = collapseDuplicateBookmarks([
+            { id: 'a', name: 'Ridge' },
+            { id: 'b', name: 'ridge' },
+            { id: 'c', name: '<b>ridge</b>' }
+        ]);
+        expect(collapsed.map((bookmark) => bookmark.id)).to.deep.equal(['b', 'c']);
     });
 });
 

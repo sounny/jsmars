@@ -368,6 +368,10 @@
 
 - **Layer Manager**: **Rename** opens **Change Layer Name**. A blank name restores the default layer name. Shell cache `jsmars-shell-v1.8.108`.
 
+## Unreleased — Unique bookmark names
+
+- **Bookmarks**: Saving a bookmark whose name matches an existing bookmark, ignoring case, replaces that bookmark with the current view. Shell cache `jsmars-shell-v1.8.109`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
