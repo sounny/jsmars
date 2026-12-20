@@ -284,6 +284,10 @@
 
 - **View**: Map Options → **Default time format** offers **ET**, **UTC**, **Orbit+Offset**, and **Sclk**. ET is seconds past J2000. UTC is `utc:` plus the clock time. Orbit+Offset and Sclk say they need a spacecraft clock. The choice is saved in this browser. Shell cache `jsmars-shell-v1.8.87`.
 
+## Unreleased — Check for Updates
+
+- **Help**: **Check for Updates** warns to save a session or layer file. **CONTINUE** reloads the page so the latest JSMARS shell can load. **CANCEL** closes the dialog. Shell cache `jsmars-shell-v1.8.88`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

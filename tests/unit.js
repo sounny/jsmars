@@ -245,6 +245,7 @@ import { formatLatitudeSystem, normalizeLatitudeSystem } from '../src/ui/latitud
 import { ALL_TUTORIALS_LABEL, HELP_TUTORIAL_LIST, JMARS_HOME_LABEL, parseTutorialList } from '../src/ui/helpLinks.js';
 import { STARTUP_EMPTY, STARTUP_LAYERS_TITLE, selectedStartupLayers, startupLayerName, startupLayersForBody } from '../src/ui/startupLayers.js';
 import { J2000_MS, ORBIT_UNAVAILABLE, SCLK_UNAVAILABLE, formatDefaultTime, normalizeTimeFormat } from '../src/ui/timeFormat.js';
+import { CHECK_CANCEL, CHECK_CONTINUE, CHECK_UPDATES_LINES } from '../src/ui/checkUpdates.js';
 
 const expect = chai.expect;
 
@@ -20774,6 +20775,16 @@ describe('Default time format', () => {
         expect(formatDefaultTime('nope', 'et')).to.equal('');
         expect(normalizeTimeFormat('utc')).to.equal('utc');
         expect(normalizeTimeFormat('nope')).to.equal('et');
+    });
+});
+
+describe('Check for Updates', () => {
+    it('warns to save work and names the reload buttons', () => {
+        expect(CHECK_UPDATES_LINES[0]).to.equal('Reloading applies the latest JSMARS page.');
+        expect(CHECK_UPDATES_LINES[1]).to.equal('If you have work you would like to save in a session or layer file,');
+        expect(CHECK_UPDATES_LINES[2]).to.equal('make sure to save your work before reloading.');
+        expect(CHECK_CONTINUE).to.equal('CONTINUE');
+        expect(CHECK_CANCEL).to.equal('CANCEL');
     });
 });
 

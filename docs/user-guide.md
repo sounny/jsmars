@@ -61,6 +61,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **JMARS Help:** **JMARS HomePage**, **JMARS News**, and **Video Tutorials** sit next to About. The tutorial list opens the published JMARS pages in a new tab.
 - **Startup Layers:** **Select Startup Layers...** in the Layer Manager saves the checked layers for this body. They are restored the next time that body is shown.
 - **Default time format:** Map Options → **Default time format** shows the current time as **ET** (`et:` seconds past J2000) or **UTC** (`utc:`). **Orbit+Offset** and **Sclk** stay labeled as needing a spacecraft clock. The choice is remembered in this browser.
+- **Check for Updates:** **Check for Updates**, next to About, warns to save a session or layer file first. **CONTINUE** reloads the page. **CANCEL** leaves it open.
 
 ## Planetary Science Tools
 
