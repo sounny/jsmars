@@ -4,6 +4,8 @@
  * similar to the JMARS desktop panner.
  * Uses the Leaflet.MiniMap plugin, lazy-loaded from CDN.
  */
+
+import { minimapViewRectOptions } from './minimapOutline.js';
 export class MiniMap {
   /**
    * @param {L.Map} map - Main Leaflet map
@@ -92,19 +94,8 @@ export class MiniMap {
       centerFixed: false,
       zoomAnimation: false,
       autoToggleDisplay: true,
-      aimingRectOptions: {
-        color: '#38bdf8',
-        weight: 2,
-        fillColor: '#38bdf8',
-        fillOpacity: 0.18,
-        dashArray: '4,4'
-      },
-      shadowRectOptions: {
-        color: '#64748b',
-        weight: 1,
-        fillOpacity: 0,
-        dashArray: '4,4'
-      }
+      aimingRectOptions: minimapViewRectOptions(),
+      shadowRectOptions: minimapViewRectOptions()
     });
 
     this.miniMap.addTo(this.map);
