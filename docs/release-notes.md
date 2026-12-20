@@ -280,6 +280,10 @@
 
 - **File**: **Select Startup Layers...** opens **Save Layers...**. Checked layers are stored for the current body and restored the next time that body is shown. Shell cache `jsmars-shell-v1.8.86`.
 
+## Unreleased — Default time format
+
+- **View**: Map Options → **Default time format** offers **ET**, **UTC**, **Orbit+Offset**, and **Sclk**. ET is seconds past J2000. UTC is `utc:` plus the clock time. Orbit+Offset and Sclk say they need a spacecraft clock. The choice is saved in this browser. Shell cache `jsmars-shell-v1.8.87`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

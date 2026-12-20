@@ -244,6 +244,7 @@ import { formatLongitudeSystem, normalizeLongitudeSystem } from '../src/ui/longi
 import { formatLatitudeSystem, normalizeLatitudeSystem } from '../src/ui/latitudeSystem.js';
 import { ALL_TUTORIALS_LABEL, HELP_TUTORIAL_LIST, JMARS_HOME_LABEL, parseTutorialList } from '../src/ui/helpLinks.js';
 import { STARTUP_EMPTY, STARTUP_LAYERS_TITLE, selectedStartupLayers, startupLayerName, startupLayersForBody } from '../src/ui/startupLayers.js';
+import { J2000_MS, ORBIT_UNAVAILABLE, SCLK_UNAVAILABLE, formatDefaultTime, normalizeTimeFormat } from '../src/ui/timeFormat.js';
 
 const expect = chai.expect;
 
@@ -20761,6 +20762,18 @@ describe('Select Startup Layers', () => {
         expect(startupLayersForBody({ mars: [{ id: 'mars_wms_viking' }] }, 'Mars')).to.deep.equal([{ id: 'mars_wms_viking' }]);
         expect(STARTUP_LAYERS_TITLE).to.equal('Save Layers...');
         expect(STARTUP_EMPTY).to.equal('Select at least one layer.');
+    });
+});
+
+describe('Default time format', () => {
+    it('formats ET past J2000 and UTC, and does not invent a spacecraft clock', () => {
+        expect(formatDefaultTime(new Date(J2000_MS), 'et')).to.equal('et:69');
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'utc')).to.equal('utc:2026-12-17 11:00:00');
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'orbit')).to.equal(ORBIT_UNAVAILABLE);
+        expect(formatDefaultTime(new Date('2026-12-17T11:00:00Z'), 'sclk')).to.equal(SCLK_UNAVAILABLE);
+        expect(formatDefaultTime('nope', 'et')).to.equal('');
+        expect(normalizeTimeFormat('utc')).to.equal('utc');
+        expect(normalizeTimeFormat('nope')).to.equal('et');
     });
 });
 
