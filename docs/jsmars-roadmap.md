@@ -75,6 +75,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Selected outline**: A selected shape is drawn in yellow at line width 3.
 - [x] **Point size**: Drawn points are 3px squares with a red fill and a white outline.
 - [x] **Drawing & GIS Attributes**: Points, Lines, Polygons, Circles, and Rectangles with multi-body geodesic buffering, custom attribute columns (`+ Column`), WKT (`.wkt`), and binary ESRI Shapefile triad (`.shp`/`.shx`/`.dbf`) import/export (`ShapeLayer.js`, `ShapeTable.js`, `ShapeIO.js`).
+- [x] **Draw Shape shortcut**: `Ctrl+Shift+X` starts a polygon, matching the desktop Draw Shape command, and leaves an in-progress shape draw selected.
 - [x] **Measurements**: Independent geodesic distance & area tools isolated from `ShapeLayer`, computing forward geodesic Azimuth ($0^\circ\text{–}360^\circ$), Length, Perimeter, and Spherical Area with per-row deletion (`MeasureTool.js`, `MeasurementTable.js`).
 - [x] **Measurement table**: 28px rows, 13px type, alternating row colors, and the desktop selection gray.
 

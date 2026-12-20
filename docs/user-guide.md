@@ -40,6 +40,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Zoom In / Zoom Out:** The buttons at the top right match the desktop tools. Turn one on, then click the map. That point becomes the center and the zoom steps in or out by one doubling of pixels per degree. At the zoom limit the view still recenters. Click the same button again to leave the tool.
 - **Selection:** Press **Ctrl+Shift+D** or click **Selection** on the map to return to the pointer. The shortcut leaves Selection on if it is already selected.
 - **Draw Profile:** Press **Ctrl+Shift+Z** to start a linear elevation profile, the desktop Draw Profile shortcut. Pressing it again leaves the tool selected.
+- **Draw Shape:** Press **Ctrl+Shift+X** to start a polygon, the desktop Draw Shape shortcut. If a shape is already being drawn, the shortcut leaves that draw selected.
 - **Dialogs & Modals:** The welcome modal and full-screen tools support **Escape** key dismissal and automated focus trapping.
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
