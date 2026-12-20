@@ -193,6 +193,7 @@ import {
     SHAPE_LABEL_SIZE_PX,
     SHAPE_LABEL_STYLE
 } from '../src/features/shapes/shapeLabel.js';
+import { applyShapeSelection } from '../src/features/shapes/shapeSelection.js';
 
 const expect = chai.expect;
 
@@ -19978,6 +19979,22 @@ describe('Desktop shape labels', () => {
         expect(el.querySelector('b')).to.equal(null);
         expect(tip).to.equal(el);
         expect(applyShapeLabel({ })).to.equal(null);
+    });
+});
+
+describe('Desktop shape selection', () => {
+    it('paints the selected outline yellow at width 3 and restores the previous shape', () => {
+        const first = { id: 1, style: { color: '#4dabf7', weight: 2 }, applied: null, layer: null };
+        first.layer = { setStyle(next) { first.applied = next; } };
+        const second = { id: 2, style: { color: '#ffffff', weight: 1 }, applied: null, layer: null };
+        second.layer = { setStyle(next) { second.applied = next; } };
+
+        expect(applyShapeSelection(first)).to.equal(true);
+        expect(first.applied).to.deep.equal({ color: '#ffff00', weight: 3 });
+
+        applyShapeSelection(second);
+        expect(first.applied).to.deep.equal({ color: '#4dabf7', weight: 2 });
+        expect(second.applied).to.deep.equal({ color: '#ffff00', weight: 3 });
     });
 });
 

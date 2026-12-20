@@ -104,6 +104,10 @@
 
 - **Shape labels** (`shapeLabel.js`): The shape name is drawn on the map in bold white at 16px with a black outline, matching the desktop label style. Renaming the shape updates the label. Names are assigned as text. Shell cache `jsmars-shell-v1.8.39`.
 
+## Unreleased — Selected shape outline
+
+- **Shape selection** (`shapeSelection.js`): A selected shape uses the desktop outline, yellow (`#ffff00`) at line width 3. Choosing another shape restores the previous outline. Shell cache `jsmars-shell-v1.8.40`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
