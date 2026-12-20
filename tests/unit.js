@@ -243,6 +243,7 @@ import { FILE_CACHE_NOTE, FILE_CACHE_USING, formatCacheMegabytes } from '../src/
 import { formatLongitudeSystem, normalizeLongitudeSystem } from '../src/ui/longitudeSystem.js';
 import { formatLatitudeSystem, normalizeLatitudeSystem } from '../src/ui/latitudeSystem.js';
 import { ALL_TUTORIALS_LABEL, HELP_TUTORIAL_LIST, JMARS_HOME_LABEL, parseTutorialList } from '../src/ui/helpLinks.js';
+import { STARTUP_EMPTY, STARTUP_LAYERS_TITLE, selectedStartupLayers, startupLayerName, startupLayersForBody } from '../src/ui/startupLayers.js';
 
 const expect = chai.expect;
 
@@ -20743,6 +20744,23 @@ describe('JMARS Help links', () => {
         expect(published[0].href).to.match(/^https:\/\/jmars\.mars\.asu\.edu\//);
         expect(JMARS_HOME_LABEL).to.equal('JMARS HomePage');
         expect(ALL_TUTORIALS_LABEL).to.equal('All Video Tutorials');
+    });
+});
+
+describe('Select Startup Layers', () => {
+    it('keeps the checked layers for a body and names them from the catalog', () => {
+        const active = [
+            { id: 'mars_viking', opacity: 1, visible: true },
+            { id: 'mars_wms_viking', opacity: 0.5, visible: false }
+        ];
+        expect(selectedStartupLayers(active, ['mars_wms_viking'])).to.deep.equal([
+            { id: 'mars_wms_viking', opacity: 0.5, visible: false }
+        ]);
+        expect(selectedStartupLayers(active, [])).to.deep.equal([]);
+        expect(startupLayerName('mars', 'mars_viking')).to.equal('Mars Viking (OpenPlanetary)');
+        expect(startupLayersForBody({ mars: [{ id: 'mars_wms_viking' }] }, 'Mars')).to.deep.equal([{ id: 'mars_wms_viking' }]);
+        expect(STARTUP_LAYERS_TITLE).to.equal('Save Layers...');
+        expect(STARTUP_EMPTY).to.equal('Select at least one layer.');
     });
 });
 
