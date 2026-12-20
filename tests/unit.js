@@ -183,6 +183,7 @@ import {
 } from '../src/features/profile/profileTickColor.js';
 import { defaultKrcChartStyle } from '../src/features/krc/krcChartStyle.js';
 import { defaultMcdChartStyle } from '../src/features/mcd/mcdChartStyle.js';
+import { defaultCsfdChartStyle } from '../src/features/crater-counting/csfdChartStyle.js';
 
 const expect = chai.expect;
 
@@ -19907,6 +19908,15 @@ describe('KRC chart style', () => {
 describe('MCD chart style', () => {
     it('uses the desktop gold series and white 12px ticks', () => {
         const style = defaultMcdChartStyle();
+        expect(style.plot).to.equal('#f9c062');
+        expect(style.tick).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
+    });
+});
+
+describe('CSFD chart style', () => {
+    it('uses the desktop gold series and white 12px ticks', () => {
+        const style = defaultCsfdChartStyle();
         expect(style.plot).to.equal('#f9c062');
         expect(style.tick).to.equal('#ffffff');
         expect(style.fontPx).to.equal(12);

@@ -92,6 +92,10 @@
 
 - **MCD chart** (`MCDChart`): Temperature, pressure, and wind profiles use the desktop plot color, gold (`#f9c062`). Axis tick labels are white at 12px. The profile remains a model, not a spacecraft measurement. Shell cache `jsmars-shell-v1.8.36`.
 
+## Unreleased — CSFD chart style
+
+- **CSFD chart** (`CSFDChart`): The measured crater series uses the desktop plot color, gold (`#f9c062`). Axis tick labels are white at 12px. Isochron overlays keep their own colors. Shell cache `jsmars-shell-v1.8.37`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
