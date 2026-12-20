@@ -253,6 +253,7 @@ import {
     normalizeSchedule
 } from '../src/ui/updateSchedule.js';
 import { MEMORY_METER_UNAVAILABLE, cleanMemory, memoryMeterSample } from '../src/ui/memoryMeter.js';
+import { networkTestMessage, probeHost } from '../src/ui/networkSettings.js';
 
 const expect = chai.expect;
 
@@ -20838,6 +20839,29 @@ describe('Memory Meter', () => {
         expect(hidden.percent).to.equal(50);
         expect(hidden.tooltip).to.equal('Memory: 50% of 2 MB used. This browser does not expose a garbage collector.');
         expect(cleanMemory()).to.equal(typeof gc === 'function');
+    });
+});
+
+describe('Network Settings', () => {
+    it('maps reachability to an honest result sentence', () => {
+        expect(networkTestMessage(true, true)).to.equal('The test was successful. Please continue to JMARS.');
+        expect(networkTestMessage(false, false)).to.equal('Failed attempt to contact Google and JMARS servers. Please verify that you have an Internet connection.');
+        expect(networkTestMessage(true, false)).to.include('help@jmars.asu.edu');
+        expect(networkTestMessage(false, true)).to.equal('Google could not be reached. The JMARS server answered.');
+    });
+
+    it('treats a resolved no-cors fetch as reachable', async () => {
+        const calls = [];
+        const ok = await probeHost('https://example.test/a', async (url, opts) => {
+            calls.push({ url, mode: opts.mode, cache: opts.cache });
+            return { type: 'opaque' };
+        }, 50);
+        expect(ok).to.equal(true);
+        expect(calls[0]).to.deep.equal({ url: 'https://example.test/a', mode: 'no-cors', cache: 'no-store' });
+        const down = await probeHost('https://example.test/b', async () => {
+            throw new Error('offline');
+        }, 50);
+        expect(down).to.equal(false);
     });
 });
 
