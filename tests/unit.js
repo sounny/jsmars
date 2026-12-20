@@ -24,6 +24,12 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    normalizeScaleLabelOutline,
+    readScaleLabelOutline,
+    scaleLabelOutlineShadow,
+    writeScaleLabelOutline
+} from '../src/ui/scaleLabelOutline.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19150,22 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Scale label outline', () => {
+    it('starts with no outline and stores a later color', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelOutline(memory)).to.equal(null);
+        expect(normalizeScaleLabelOutline('black')).to.equal(null);
+        expect(scaleLabelOutlineShadow(null)).to.equal('none');
+        expect(writeScaleLabelOutline(memory, '#F8FAFC')).to.equal('#f8fafc');
+        expect(readScaleLabelOutline(memory)).to.equal('#f8fafc');
+        expect(scaleLabelOutlineShadow('#f8fafc')).to.include('#f8fafc');
     });
 });
 
