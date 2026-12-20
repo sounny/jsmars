@@ -87,3 +87,9 @@ export function drawHorizon(canvas, horizon, envelope) {
   horizon.profile.forEach((p, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(p.az), Y(Math.max(emin, p.elev))));
   ctx.stroke();
 }
+
+import { scheduleNetworkSettings } from '../../ui/networkSettings.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the Map Options section exist.
+scheduleNetworkSettings();

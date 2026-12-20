@@ -207,6 +207,7 @@ export function initJSMARSApp(options = {}) {
 
   // Initialize Tools
   const craterLayer = new CraterLayer(jmars.map);
+  craterLayer.mountDisplayControls(document.getElementById('crater-display-settings'));
   const craterTable = new CraterTable('crater-table-container');
   const craterBtn = document.getElementById('crater-tool-btn');
 
@@ -226,7 +227,11 @@ export function initJSMARSApp(options = {}) {
   const measureExportJsonBtn = document.getElementById('measure-export-json-btn');
   const measureExportCsvBtn = document.getElementById('measure-export-csv-btn');
 
-  const nomenclatureTool = new NomenclatureTool(jmars.map, 'nomenclature-tool-container');
+  const nomenclatureTool = new NomenclatureTool(
+    jmars.map,
+    'nomenclature-tool-container',
+    fixedOverlays.nomenclatureLayer
+  );
   const investigateTool = new InvestigateTool(jmars.map);
   const investigateBtn = document.getElementById('investigate-tool-btn');
 
@@ -241,6 +246,12 @@ export function initJSMARSApp(options = {}) {
     enhancedProfileTool.populateSourceDropdown(enhancedProfileSource);
   });
   document.getElementById('enhanced-profile-export-btn').addEventListener('click', () => enhancedProfileTool.exportCSV());
+  const profileWidthSelect = document.getElementById('profile-line-width');
+  profileWidthSelect?.addEventListener('change', () => {
+    const width = Number(profileWidthSelect.value);
+    profileTool.setLineWidth(width);
+    enhancedProfileTool.setLineWidth(width);
+  });
 
   // Stamp Layer
   const stampLayer = new StampLayer(jmars.map);

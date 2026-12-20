@@ -23,6 +23,12 @@
  * @property {LayerConfig[]} layers - Available base layers for this body.
  */
 
+import { scheduleProfileShortcut } from './ui/profileShortcut.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the profile button exist.
+scheduleProfileShortcut();
+
 const THUMB_1PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9YpK4n8AAAAASUVORK5CYII=';
 
 export const JMARS_CONFIG = {
