@@ -224,6 +224,14 @@ import { AUTOCLOSE_LABEL, AUTOCLOSE_TITLE, readAutocloseAddLayer, writeAutoclose
 import { RESIZE_LABEL, UNDO_RESIZE_LABEL, dragIsLargeEnough } from '../src/ui/resizeMainView.js';
 import { WINDOW_BOUNDS_LABEL, formatWindowBound, formatWindowBounds } from '../src/ui/windowBounds.js';
 import { RESET_LAYERS_LABEL, RESET_LAYERS_MESSAGE, defaultLayerId } from '../src/ui/resetLayers.js';
+import {
+    RELOAD_LAYERS_EMPTY,
+    RELOAD_LAYERS_LABEL,
+    RELOAD_LAYERS_STATUS,
+    layerSnapshot,
+    rememberLayers,
+    savedLayersFor
+} from '../src/ui/reloadSavedLayers.js';
 
 const expect = chai.expect;
 
@@ -20532,6 +20540,35 @@ describe('Reset Layers', () => {
         expect(defaultLayerId('mars')).to.equal('mars_viking');
         expect(defaultLayerId('Moon')).to.equal('moon_lro_wac');
         expect(defaultLayerId('not-a-body')).to.equal('mars_viking');
+    });
+});
+
+describe('Reload Saved Layers', () => {
+    function memoryStorage() {
+        const store = {};
+        return {
+            getItem(key) { return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null; },
+            setItem(key, value) { store[key] = String(value); }
+        };
+    }
+
+    it('keeps the first stack for a body and restores that stack', () => {
+        expect(RELOAD_LAYERS_LABEL).to.equal('Reload Saved Layers');
+        expect(RELOAD_LAYERS_STATUS).to.equal('Reloaded saved layers');
+        expect(RELOAD_LAYERS_EMPTY).to.equal('No saved layers for this body.');
+        expect(layerSnapshot([
+            { id: 'mars_viking', opacity: 2, visible: true },
+            { id: '  ', opacity: 1 },
+            null
+        ])).to.deep.equal([{ id: 'mars_viking', opacity: 1, visible: true }]);
+
+        const storage = memoryStorage();
+        rememberLayers('Mars', [{ id: 'mars_viking', opacity: 1, visible: true }], storage);
+        rememberLayers('mars', [{ id: 'mars_wms_viking', opacity: 0.4, visible: false }], storage);
+        expect(savedLayersFor('MARS', storage)).to.deep.equal([
+            { id: 'mars_viking', opacity: 1, visible: true }
+        ]);
+        expect(savedLayersFor('', storage)).to.equal(null);
     });
 });
 

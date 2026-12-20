@@ -20,6 +20,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Added available-layer filtering to quickly find layers by name/ID.
     - [x] **Autoclose Add Layer**: A remembered option that closes the available-layers list after a layer is added.
     - [x] **Reset Layers**: Confirms, then restores the current body's default layer.
+    - [x] **Reload Saved Layers**: Restores the first saved layer stack for the current body.
     - [x] **Fixed Overlays**: Toggles for Grid, Scalebar.
     - [x] **Show Layer Manager**: Opens the sidebar on the Layer Manager section (`Ctrl+H`).
 - [ ] **Navigation Bar**:
