@@ -260,6 +260,10 @@
 
 - **Help**: **Report a Problem** requires an email and a description. **SEND** copies the report and a local debug summary to the clipboard. No IP address is collected. Shell cache `jsmars-shell-v1.8.81`.
 
+## Unreleased — File Cache Manager
+
+- **Options**: **Manage File Cache** reports the browser cache size in megabytes. **CLEAN** deletes Cache Storage files and leaves local settings in place. Shell cache `jsmars-shell-v1.8.82`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

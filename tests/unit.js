@@ -239,6 +239,7 @@ import { ENTIRE_SURFACE_LABEL, ENTIRE_SURFACE_TITLE, MERIDIAN_CENTERED, MERIDIAN
 import { CENTER_CRATER_LABEL, REMOVE_LAST_CRATER_LABEL, lastCrater, withoutCrater } from '../src/ui/craterFocus.js';
 import { LOCATION_INVALID, LOCATION_LATITUDE, LOCATION_TOOLTIP, parseLocationInput } from '../src/ui/locationInput.js';
 import { REPORT_COPIED, REPORT_EMAIL_INVALID, REPORT_EMAIL_REQUIRED, buildReport, isReportEmail, reportDebugText, reportEmailLabel } from '../src/ui/reportProblem.js';
+import { FILE_CACHE_NOTE, FILE_CACHE_USING, formatCacheMegabytes } from '../src/ui/fileCache.js';
 
 const expect = chai.expect;
 
@@ -20684,6 +20685,17 @@ describe('Report a Problem', () => {
         expect(report).to.include('Email: a@b.c');
         expect(report).to.include('pan the map');
         expect(report).to.include('Current Body: mars');
+    });
+});
+
+describe('File Cache Manager', () => {
+    it('reports cache size in ceiling megabytes and keeps the settings note', () => {
+        expect(formatCacheMegabytes(0)).to.equal('0 MB');
+        expect(formatCacheMegabytes(1)).to.equal('1 MB');
+        expect(formatCacheMegabytes(10 * 1024 * 1024)).to.equal('10 MB');
+        expect(formatCacheMegabytes(10 * 1024 * 1024 + 1)).to.equal('11 MB');
+        expect(FILE_CACHE_USING).to.equal('JSMARS is using: ');
+        expect(FILE_CACHE_NOTE).to.equal('Note that some disk space is always used for your settings.');
     });
 });
 

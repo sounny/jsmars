@@ -32,6 +32,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Zoom In / Zoom Out click tools**: A click recenters and steps pixels per degree by one doubling.
 - [x] **View Log**: Read-only session log dialog, with the oldest quarter dropped after 200 lines.
 - [x] **Report a Problem**: Copies an email, description, and local debug summary to the clipboard.
+- [x] **Manage File Cache**: Shows the browser cache size and deletes cache files without clearing saved settings.
 - [x] **Quick Actions Palette (`Ctrl+K`)**:
     - [x] Accessible modal Command & Navigation Palette (`#quick-command-backdrop`) and top-HUD trigger (`#quick-cmd-trigger`).
     - [x] Unified fuzzy search across IAU landmarks, saved bookmarks, direct `lat, lon` coordinates, planetary body switches, 2D/3D view modes, science tools, and session actions.
