@@ -2,6 +2,7 @@ import { JMARS_CONFIG } from '../jmars-config.js';
 import { jmarsState } from '../jmars-state.js';
 import { EVENTS } from '../constants.js';
 import { switchActiveBody } from '../util/body.js';
+import { installGeorefLinkTable } from '../features/export/georefLinkTable.js';
 
 /**
  * @module BodySelector
@@ -19,6 +20,7 @@ export class BodySelector {
     constructor(containerId, jmarsMap) {
         this.container = document.getElementById(containerId);
         this.jmarsMap = jmarsMap;
+        installGeorefLinkTable();
         if (!this.container) return;
 
         this.init();
