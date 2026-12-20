@@ -436,6 +436,10 @@
 
 - **Tick Count**: Map Options → Display Overlays can set the scale bar tick count from 0 to 25. Ticks appear when the count is at least 2. The count starts at 0. Shell cache `jsmars-shell-v1.8.127`.
 
+## Unreleased — Scale Label Font
+
+- **Label Font**: Map Options → Display Overlays can set the scale label size. The label starts at 10px. Shell cache `jsmars-shell-v1.8.128`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

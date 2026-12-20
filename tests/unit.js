@@ -363,6 +363,11 @@ import {
     scaleTicksVisible,
     writeScaleTickCount
 } from '../src/ui/scaleTickCount.js';
+import {
+    normalizeScaleLabelFontSize,
+    readScaleLabelFontSize,
+    writeScaleLabelFontSize
+} from '../src/ui/scaleLabelFont.js';
 
 const expect = chai.expect;
 
@@ -21534,6 +21539,20 @@ describe('Scale bar tick count', () => {
         expect(scaleTicksVisible(2)).to.equal(true);
         writeScaleTickCount(memory, 5);
         expect(readScaleTickCount(memory)).to.equal(5);
+    });
+});
+
+describe('Scale label font', () => {
+    it('starts at 10px and stores a later size', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelFontSize(memory)).to.equal(10);
+        expect(normalizeScaleLabelFontSize(22)).to.equal(10);
+        writeScaleLabelFontSize(memory, 16);
+        expect(readScaleLabelFontSize(memory)).to.equal(16);
     });
 });
 
