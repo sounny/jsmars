@@ -1,6 +1,6 @@
 /**
  * JSMARS - Service Worker (Application Shell & Offline Cache)
- * Version: jsmars-shell-v1.8.76
+ * Version: jsmars-shell-v1.8.77
  * 
  * Rules:
  * 1. Cache-first strategy for versioned owned local application shell assets.
@@ -12,7 +12,7 @@
  * 7. User-prompted update flow via SKIP_WAITING to avoid interrupting active workflows.
  */
 
-const CACHE_NAME = 'jsmars-shell-v1.8.76';
+const CACHE_NAME = 'jsmars-shell-v1.8.77';
 
 const PRECACHE_ASSETS = [
   './',
@@ -210,6 +210,7 @@ const PRECACHE_ASSETS = [
   './src/ui/reloadSavedLayers.js',
   './src/ui/viewLog.js',
   './src/ui/centerProjection.js',
+  './src/ui/zoomCenter.js',
 ];
 
 // 1x1 transparent PNG fallback for missing offline tiles

@@ -40,6 +40,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Cursor status line**: Planetocentric latitude and east longitude while the pointer is over the map (`OCENTRIC  0°N, 10°E `).
     - [x] **Pan tool**: Hand-cursor pan mode (`Pan   Ctrl+⇧-P`) and middle-mouse drag panning.
     - [x] **Center of projection**: Status readout of the map center in degrees and a hemisphere.
+    - [x] **Zoom & Center**: Right-click a point and choose a pixels-per-degree step to center and zoom.
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport.
     - [x] **Overview outline**: The overview draws the current view in red with a hairline stroke and no fill.
     - [x] **Recent places**: Previous Place and Next Place keep 20 center-and-zoom views per body. Motions within 500 ms share one view.

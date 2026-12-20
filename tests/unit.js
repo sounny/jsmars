@@ -234,6 +234,7 @@ import {
 } from '../src/ui/reloadSavedLayers.js';
 import { VIEW_LOG_CLOSE, VIEW_LOG_LABEL, appendLogLine, formatLogLine, logDialogTitle, trimLogLines } from '../src/ui/viewLog.js';
 import { CENTER_PROJECTION_LABEL, CENTER_PROJECTION_TITLE, formatCenterProjection, wrapCenterLongitude } from '../src/ui/centerProjection.js';
+import { ZOOM_CENTER_LABEL, formatPixPerDeg, pixPerDegChoices, snapZoom, zoomForPixPerDeg } from '../src/ui/zoomCenter.js';
 
 const expect = chai.expect;
 
@@ -20600,6 +20601,20 @@ describe('Center of projection', () => {
         expect(formatCenterProjection(100, 190)).to.equal('90.000° N, 170.000° W');
         expect(wrapCenterLongitude(-180)).to.equal(180);
         expect(formatCenterProjection('nope', 10)).to.equal('');
+    });
+});
+
+describe('Zoom & Center', () => {
+    it('lists pixels-per-degree steps that fit the zoom range', () => {
+        expect(ZOOM_CENTER_LABEL).to.equal('Zoom & Center');
+        expect(formatPixPerDeg(256)).to.equal('256 Pix/Deg');
+        expect(zoomForPixPerDeg(256)).to.be.closeTo(Math.log2(180), 1e-9);
+        expect(snapZoom(zoomForPixPerDeg(256), 1)).to.equal(7);
+        expect(zoomForPixPerDeg(0)).to.equal(null);
+        const choices = pixPerDegChoices(0, 8);
+        expect(choices).to.include(256);
+        expect(choices.every((ppd) => zoomForPixPerDeg(ppd) <= 8 + 1e-9)).to.equal(true);
+        expect(pixPerDegChoices(0, 8)).to.not.include(1 << 20);
     });
 });
 
