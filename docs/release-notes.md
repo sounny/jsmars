@@ -348,6 +348,10 @@
 
 - **Bookmarks**: **Restore Zoom on Selection** is off by default, matching desktop JMARS. A bookmark pans to its place and keeps the current zoom unless the option is on. Shell cache `jsmars-shell-v1.8.103`.
 
+## Unreleased — Bookmark CSV export
+
+- **Bookmarks**: **Export to CSV** downloads saved views with east longitude, latitude, name, zoom, and body. Shell cache `jsmars-shell-v1.8.104`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

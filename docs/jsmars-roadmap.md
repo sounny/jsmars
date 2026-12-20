@@ -126,6 +126,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Landmarks**: Levenshtein typo-tolerant fuzzy search against local IAU JSON gazetteer with cross-body navigation (`SearchBar.js`, `QuickActions.js`).
     - [x] **Bookmarks**: Save/Rename/Delete current viewport (localStorage & Session).
     - [x] **Restore Zoom on Selection**: Off by default, matching the desktop Places option.
+    - [x] **Export to CSV**: Download bookmarks with east longitude, latitude, name, zoom, and body.
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.

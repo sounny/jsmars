@@ -205,6 +205,7 @@ Open **Mars Solar Time & Ephemeris** in the Tools list. The **Time** box accepts
 - **About:** In Map Options, **About** opens the JSMARS name, version 0.14.0, and a link to the About page. The map stays open.
 - **Autosave:** Every 5 minutes, and when the page closes, JSMARS keeps a backup of the body, layers, and map view in this browser. In **Session**, **Restore Autosave** puts that backup back. Bookmarks already stay saved as you edit them. After 3 failed backups, autosave stops and asks you to use **Save Session**.
 - **Restore Zoom on Selection:** Under Saved Views, this option is off by default, matching desktop JMARS. Choosing a bookmark then pans to that place and keeps the current zoom. Turn it on to also apply the zoom saved with the bookmark.
+- **Export to CSV:** Under Saved Views, **Export to CSV** downloads the bookmarks. Columns are east longitude, latitude, name, zoom, and body. Desktop labels, pixels-per-degree, and projection center are not stored on these bookmarks.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion.
 - **Confirm on exit:** The **Confirm on exit** control on the map is off by default. Turn it on to have the browser ask before leaving the page. The choice is remembered in this browser.
 

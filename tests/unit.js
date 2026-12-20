@@ -290,6 +290,12 @@ import {
     writeRestoreZoom,
     zoomForBookmark
 } from '../src/ui/bookmarkZoomRestore.js';
+import {
+    BOOKMARK_CSV_LABEL,
+    bookmarksToCsv,
+    csvCell,
+    eastLongitude
+} from '../src/ui/bookmarkCsvExport.js';
 
 const expect = chai.expect;
 
@@ -21152,6 +21158,24 @@ describe('Restore Zoom on Selection', () => {
         expect(readRestoreZoom(storage)).to.equal(true);
         expect(zoomForBookmark({ zoom: 6 }, 3, true)).to.equal(6);
         expect(zoomForBookmark({ zoom: 'nope' }, 4, true)).to.equal(4);
+    });
+});
+
+describe('Bookmark CSV export', () => {
+    it('writes east longitude and quotes markup-like names', () => {
+        expect(BOOKMARK_CSV_LABEL).to.equal('Export to CSV');
+        expect(eastLongitude(-133.8)).to.equal('226.2');
+        expect(eastLongitude(23.473)).to.equal('23.473');
+        expect(csvCell('Gale, crater')).to.equal('"Gale, crater"');
+        expect(csvCell('<img src=x onerror=alert(1)>')).to.equal('<img src=x onerror=alert(1)>');
+        const csv = bookmarksToCsv([
+            { name: 'Olympus, Mons', lat: 18.65, lng: -133.8, zoom: 6, body: 'mars' },
+            { name: '<b>bad</b>', lat: 0.674, lng: 23.473, zoom: 8, body: 'moon' }
+        ]);
+        expect(csv.split('\n')[0]).to.equal('longitude,latitude,Name,zoom,body');
+        expect(csv).to.include('226.2,18.65,"Olympus, Mons",6,mars');
+        expect(csv).to.include('23.473,0.674,<b>bad</b>,8,moon');
+        expect(csv).to.not.include('innerHTML');
     });
 });
 
