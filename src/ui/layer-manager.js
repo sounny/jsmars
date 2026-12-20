@@ -8,6 +8,7 @@
  */
 import { jmarsState } from '../jmars-state.js';
 import { EVENTS } from '../constants.js';
+import { installShapePoints } from '../features/shapes/shapePoint.js';
 
 /**
  * @class LayerManager
@@ -32,6 +33,7 @@ export class LayerManager {
     this.settingsContent = null;
     this.settingsTitle = null;
     this.lastFocusedElement = null;
+    installShapePoints();
 
     if (!this.container) {
       console.error(`LayerManager container not found.`);
@@ -925,4 +927,10 @@ export class LayerManager {
     this.settingsModal.setAttribute('aria-hidden', 'true');
     this.lastFocusedElement?.focus?.();
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./aboutDialog.js').then((mod) => mod.scheduleAboutDialog());
 }
