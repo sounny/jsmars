@@ -8,6 +8,7 @@
  */
 
 import { jmarsState } from '../../jmars-state.js';
+import { geotiffLayerOptions } from './geotiffDisplay.js';
 
 export class CustomMapManager {
   /**
@@ -18,6 +19,7 @@ export class CustomMapManager {
     this.map = map;
     this.customLayers = {}; // ID -> L.GeoRasterLayer
     this.layerCounter = 1;
+    this.installIgnoreControl();
   }
 
   /**
@@ -38,11 +40,8 @@ export class CustomMapManager {
 
       // 4. Create Leaflet Layer
       // GeoRasterLayer is expected to be global
-      const layer = new GeoRasterLayer({
-        georaster: georaster,
-        opacity: 0.8,
-        resolution: 256
-      });
+      const ignoreText = document.getElementById('custom-geotiff-ignore')?.value ?? '';
+      const layer = new GeoRasterLayer(geotiffLayerOptions(georaster, ignoreText));
 
       // 5. Generate ID and add to map
       const id = `custom_geotiff_${this.layerCounter++}`;
@@ -79,6 +78,38 @@ export class CustomMapManager {
       console.error('Failed to load GeoTIFF:', err);
       alert('Failed to load GeoTIFF. Check console for details.');
     }
+  }
+
+  /**
+   * Add the desktop ignore-value field to the GeoTIFF section.
+   * Blank shows every pixel. The layer still opens at full opacity.
+   */
+  installIgnoreControl() {
+    const fileInput = document.getElementById('custom-geotiff-input');
+    const section = fileInput?.parentElement;
+    if (!section || document.getElementById('custom-geotiff-ignore')) return;
+
+    const label = document.createElement('label');
+    label.htmlFor = 'custom-geotiff-ignore';
+    label.textContent = 'Ignore value';
+    label.style.cssText = 'display:block; margin-top:8px; font-size:12px; color:#cbd5e1;';
+
+    const field = document.createElement('input');
+    field.id = 'custom-geotiff-ignore';
+    field.type = 'text';
+    field.placeholder = 'blank, 0, or 255,255,0';
+    field.setAttribute('aria-label', 'Ignore value');
+    field.autocomplete = 'off';
+    field.style.cssText = 'width:100%; margin-top:4px; box-sizing:border-box; padding:4px; font-size:11px; background:#222; color:#fff; border:1px solid #444; border-radius:3px;';
+
+    const note = document.createElement('div');
+    note.id = 'custom-geotiff-ignore-note';
+    note.style.cssText = 'font-size:11px; color:#94a3b8; margin-top:4px; line-height:1.4;';
+    note.textContent = 'The layer opens at full opacity. Leave this blank to show every pixel. One number hides that value in every band. A list such as 255,255,0 or 0,-,- matches the desktop upload dialog.';
+
+    section.appendChild(label);
+    section.appendChild(field);
+    section.appendChild(note);
   }
 
   /**

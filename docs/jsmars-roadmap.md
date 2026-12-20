@@ -64,6 +64,9 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Drawing & GIS Attributes**: Points, Lines, Polygons, Circles, and Rectangles with multi-body geodesic buffering, custom attribute columns (`+ Column`), WKT (`.wkt`), and binary ESRI Shapefile triad (`.shp`/`.shx`/`.dbf`) import/export (`ShapeLayer.js`, `ShapeTable.js`, `ShapeIO.js`).
 - [x] **Measurements**: Independent geodesic distance & area tools isolated from `ShapeLayer`, computing forward geodesic Azimuth ($0^\circ\text{–}360^\circ$), Length, Perimeter, and Spherical Area with per-row deletion (`MeasureTool.js`, `MeasurementTable.js`).
 
+### Custom GeoTIFF upload
+- [x] **Ignore value**: A local GeoTIFF opens at full opacity. An optional ignore value (`0`, `255,255,0`, or `0,-,-`) is drawn transparent.
+
 ### 3.4 Investigate Tool (New)
 - [x] **Pixel Inspector**: Click to query WMS/Numeric values at a point.
 - [x] **Point sample readout**: Numeric map values use the desktop `0.00000` format, and the sample popup inserts layer names and returned values as text.

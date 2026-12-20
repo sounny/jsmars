@@ -200,6 +200,7 @@ import { ZOOM_FACTORS, ZOOM_MAX_LOG2, nearestZoomFactor, pixelsPerDegree, zoomFo
 import { MINIMAP_VIEW_COLOR, MINIMAP_VIEW_WEIGHT, minimapViewRectOptions } from '../src/ui/minimapOutline.js';
 import { geographicPrjWkt } from '../src/features/export/georeferencePrj.js';
 import { buildSamplePopup, displaySampleValue, formatDesktopNumeric } from '../src/features/sampling/sampleValue.js';
+import { DEFAULT_LAYER_ALPHA, colorForSamples, geotiffLayerOptions, parseIgnoreSpec } from '../src/features/custom-map/geotiffDisplay.js';
 
 const expect = chai.expect;
 
@@ -20122,6 +20123,32 @@ describe('Desktop sample value readout', () => {
         expect(el.textContent).to.contain('<img src=x>');
         expect(el.textContent).to.contain('1.20000');
         expect(el.textContent).to.contain('Lat: 18.6500, Lon: 226.2000');
+    });
+});
+
+describe('Desktop GeoTIFF opacity and ignore value', () => {
+    it('opens at full opacity and hides the desktop ignore patterns', () => {
+        expect(DEFAULT_LAYER_ALPHA).to.equal(1);
+        expect(parseIgnoreSpec('')).to.equal(null);
+        expect(parseIgnoreSpec('nope')).to.equal(null);
+        const plain = geotiffLayerOptions({ mins: [0], maxs: [255] }, '');
+        expect(plain.opacity).to.equal(1);
+        expect(plain.pixelValuesToColorFn).to.equal(undefined);
+
+        const black = geotiffLayerOptions({ mins: [0, 0, 0], maxs: [255, 255, 255] }, '0');
+        expect(black.pixelValuesToColorFn([0, 0, 0])).to.equal(null);
+        expect(black.pixelValuesToColorFn([0, 10, 0])).to.equal('rgb(0, 10, 0)');
+
+        const yellow = colorForSamples([255, 255, 0], parseIgnoreSpec('255,255,0'), {
+            mins: [0, 0, 0], maxs: [255, 255, 255]
+        });
+        expect(yellow).to.equal(null);
+        expect(colorForSamples([0, 10, 20], parseIgnoreSpec('0,-,-'), {
+            mins: [0, 0, 0], maxs: [255, 255, 255]
+        })).to.equal(null);
+        expect(colorForSamples([8, 10, 20], parseIgnoreSpec('0,-,-'), {
+            mins: [0, 0, 0], maxs: [255, 255, 255]
+        })).to.equal('rgb(8, 10, 20)');
     });
 });
 

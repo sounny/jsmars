@@ -120,6 +120,9 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 ## Point Sampling
 1. Open **Sampling** in the Tools list and click **Sample Point**, then click the map.
 2. Numeric layer values are shown to five decimal places (`0.00000`), matching the desktop map readout. Layer names and returned values are shown as text.
+## Custom GeoTIFF
+1. Open **Custom GeoTIFF** in the Tools list and choose a local `.tif` file.
+2. The layer opens at full opacity. **Ignore value** can stay blank. One number, such as `0`, hides that value in every band. A list such as `255,255,0` or `0,-,-` hides a color the way the desktop upload dialog does.
 
 ## Drawing Shapes, Geologic Patterns & Shapefile/WKT I/O
 1. Open the **Shapes** section under **Cartography & Geology** (or use the map draw toolbar).

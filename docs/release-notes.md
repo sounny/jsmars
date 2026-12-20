@@ -132,6 +132,10 @@
 
 - **Point sampling** (`sampleValue.js`): Numeric layer values in the sample popup and table use the desktop five-decimal readout (`0.00000`, half-even). Layer names and returned values are inserted as text. Shell cache `jsmars-shell-v1.8.46`.
 
+## Unreleased — GeoTIFF opacity and ignore value
+
+- **Custom GeoTIFF** (`geotiffDisplay.js`): Uploaded layers open at full opacity. The Ignore value field accepts a blank, a single number, or a per-band list (`255,255,0`, `0,-,-`) and draws matches transparent, matching the desktop upload dialog. Shell cache `jsmars-shell-v1.8.47`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
