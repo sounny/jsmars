@@ -5,6 +5,8 @@
  * collapses the previous one). Supports keyboard activation via
  * Enter and Space keys.
  */
+import { installPanTool } from './panTool.js';
+
 export class Accordion {
     /**
      * Create a new Accordion.
@@ -17,6 +19,9 @@ export class Accordion {
         /** @type {NodeListOf<Element>} */
         this.sections = this.container.querySelectorAll('.accordion-section');
         this.bindEvents();
+        if (typeof window !== 'undefined' && window.jmars?.map) {
+            installPanTool(window.jmars.map);
+        }
     }
 
     /**
@@ -75,4 +80,10 @@ export class Accordion {
             }
         });
     }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkEdit.js').then((mod) => mod.scheduleBookmarkEdit());
 }

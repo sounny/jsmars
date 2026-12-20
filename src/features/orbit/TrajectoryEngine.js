@@ -13297,6 +13297,12 @@ export class TrajectoryEngine {
   }
 }
 
+import { scheduleZoomCenter } from '../../ui/zoomCenter.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map exists.
+scheduleZoomCenter();
+
 
 
 
