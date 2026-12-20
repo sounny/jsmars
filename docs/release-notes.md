@@ -324,6 +324,10 @@
 
 - **Options**: **Memory Settings** shows the browser's total memory and the page heap, then saves a desktop-style `-Xmx` and `-Xss` choice in this profile. The dialog states that a browser does not apply those flags. Shell cache `jsmars-shell-v1.8.97`.
 
+## Unreleased — Export at higher resolution
+
+- **File**: **Export at higher resolution...** writes a JPEG at the next pixels-per-degree steps, 2×, 4×, or 8× the current step. Checked, shapes and labels grow with the image. Unchecked, the JPEG stays at the current view size. The long edge stays within 4096 pixels. Shell cache `jsmars-shell-v1.8.98`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

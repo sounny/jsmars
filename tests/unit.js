@@ -266,6 +266,7 @@ import { downloadNameWithLocation, fileLocationPrefix } from '../src/ui/fileLoca
 import { clampFramePosition, shouldUndock } from '../src/ui/dockLayerManager.js';
 import { confirmMessage, pendingNotice, themeToApply } from '../src/ui/uiTheme.js';
 import { defaultHeap, heapChoices, parseHeapMegabytes, stackChoices, totalMemoryLine, usageLine, usagePercent } from '../src/ui/memorySettings.js';
+import { canExport, captureScale, ensureJpegName, estimatePpd, exportZoomFactors, nearestZoomPpd, zoomFactorList } from '../src/ui/highResExport.js';
 
 const expect = chai.expect;
 
@@ -20978,6 +20979,28 @@ describe('Memory Settings', () => {
         expect(totalMemoryLine(8)).to.equal('You currently have 8192 MB total memory available.');
         expect(totalMemoryLine(null)).to.contain('does not report total memory');
         expect(usageLine(null, null)).to.contain('does not report how much of the heap');
+    });
+});
+
+describe('High resolution JPEG export', () => {
+    it('offers the next desktop PPD doublings and caps the JPEG edge', () => {
+        const factors = zoomFactorList(6);
+        expect(factors).to.deep.equal([1, 2, 4, 8, 16, 32]);
+        expect(exportZoomFactors(4, factors)).to.deep.equal([8, 16, 32]);
+        expect(exportZoomFactors(16, factors)).to.deep.equal([32]);
+        expect(exportZoomFactors(32, factors)).to.deep.equal([]);
+        expect(exportZoomFactors(3, factors)).to.deep.equal([]);
+        expect(nearestZoomPpd(6, factors)).to.equal(8);
+        expect(estimatePpd(360, 0, 180)).to.equal(2);
+        expect(estimatePpd(0, 0, 10)).to.equal(null);
+        expect(captureScale(4, 8, 1000, 800)).to.deep.equal({ scale: 2, capped: false });
+        expect(captureScale(4, 32, 1000, 800).capped).to.equal(true);
+        expect(captureScale(4, 32, 1000, 800).scale).to.be.closeTo(4.096, 1e-9);
+        expect(ensureJpegName('gale')).to.equal('gale.jpg');
+        expect(ensureJpegName('gale.JPG')).to.equal('gale.JPG');
+        expect(ensureJpegName('  ')).to.equal('');
+        expect(canExport('gale.jpg')).to.equal(true);
+        expect(canExport('gale.png')).to.equal(false);
     });
 });
 
