@@ -320,6 +320,10 @@
 
 - **Options**: **UI Theme** offers Dark mode and Light mode. Confirming a change saves it for the next reload, then the sidebar, status bar, and tool chrome use that theme. Map imagery is unchanged. Shell cache `jsmars-shell-v1.8.96`.
 
+## Unreleased — Memory Settings
+
+- **Options**: **Memory Settings** shows the browser's total memory and the page heap, then saves a desktop-style `-Xmx` and `-Xss` choice in this profile. The dialog states that a browser does not apply those flags. Shell cache `jsmars-shell-v1.8.97`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
