@@ -207,6 +207,7 @@ import { formatLinkTable, javaDouble } from '../src/features/export/georefLinkTa
 import { createPlaceHistory } from '../src/ui/viewHistory.js';
 import { formatTabTable, readHtmlTable } from '../src/features/measure/tableExport.js';
 import { resetProjectionTarget } from '../src/ui/resetProjection.js';
+import { formatGraticuleLatitude, formatGraticuleLongitude } from '../src/layers/graticuleLabel.js';
 
 const expect = chai.expect;
 
@@ -20281,6 +20282,18 @@ describe('Reset projection', () => {
         expect(resetProjectionTarget(5)).to.deep.equal({ lat: 0, lng: 0, zoom: 5 });
         expect(resetProjectionTarget(2.5).zoom).to.equal(2.5);
         expect(resetProjectionTarget(Number.NaN).zoom).to.equal(0);
+    });
+});
+
+describe('Graticule labels', () => {
+    it('labels latitude with N and S and longitude as east 0 to 360', () => {
+        expect(formatGraticuleLatitude(10)).to.equal('10°N');
+        expect(formatGraticuleLatitude(-30)).to.equal('30°S');
+        expect(formatGraticuleLatitude(0)).to.equal('0°');
+        expect(formatGraticuleLongitude(40)).to.equal('40°E');
+        expect(formatGraticuleLongitude(-10)).to.equal('350°E');
+        expect(formatGraticuleLongitude(-180)).to.equal('180°E');
+        expect(formatGraticuleLatitude(10.5)).to.equal('10.5°N');
     });
 });
 
