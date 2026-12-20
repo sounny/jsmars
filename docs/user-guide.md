@@ -63,6 +63,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Default time format:** Map Options → **Default time format** shows the current time as **ET** (`et:` seconds past J2000) or **UTC** (`utc:`). **Orbit+Offset** and **Sclk** stay labeled as needing a spacecraft clock. The choice is remembered in this browser.
 - **Check for Updates:** **Check for Updates**, next to About, warns to save a session or layer file first. **CONTINUE** reloads the page. **CANCEL** leaves it open.
 - **Check for Updates Schedule:** In Map Options, choose **Daily**, **Monthly** (30 days), **Never**, **On every start**, or **Weekly**. Opening the page records a check when one is due. **Never** leaves the last check time unchanged.
+- **Memory Meter:** In Map Options, **Memory Meter** shows a status-bar bar for the JavaScript heap, as a percent of the heap limit. It stays off until you turn it on. Clicking the bar runs garbage collection only when the browser exposes it.
 
 ## Planetary Science Tools
 

@@ -252,6 +252,7 @@ import {
     isUpdateCheckDue,
     normalizeSchedule
 } from '../src/ui/updateSchedule.js';
+import { MEMORY_METER_UNAVAILABLE, cleanMemory, memoryMeterSample } from '../src/ui/memoryMeter.js';
 
 const expect = chai.expect;
 
@@ -20818,6 +20819,25 @@ describe('Check for Updates Schedule', () => {
         expect(isUpdateCheckDue('monthly', now - 30 * day, now)).to.equal(true);
         expect(isUpdateCheckDue('daily', null, now)).to.equal(true);
         expect(isUpdateCheckDue('unknown', null, now)).to.equal(true);
+    });
+});
+
+describe('Memory Meter', () => {
+    it('reports heap percent against the heap limit', () => {
+        const sample = memoryMeterSample({ usedJSHeapSize: 50 * 1024 * 1024, jsHeapSizeLimit: 200 * 1024 * 1024 }, true);
+        expect(sample.available).to.equal(true);
+        expect(sample.percent).to.equal(25);
+        expect(sample.limitMb).to.equal(200);
+        expect(sample.tooltip).to.equal('Memory: 25% of 200 MB used, click to clean');
+    });
+
+    it('stays honest when the heap or a collector is unavailable', () => {
+        expect(memoryMeterSample(null, false).tooltip).to.equal(MEMORY_METER_UNAVAILABLE);
+        expect(memoryMeterSample({ usedJSHeapSize: 10, jsHeapSizeLimit: 0 }, false).available).to.equal(false);
+        const hidden = memoryMeterSample({ usedJSHeapSize: 1024 * 1024, jsHeapSizeLimit: 2 * 1024 * 1024 }, false);
+        expect(hidden.percent).to.equal(50);
+        expect(hidden.tooltip).to.equal('Memory: 50% of 2 MB used. This browser does not expose a garbage collector.');
+        expect(cleanMemory()).to.equal(typeof gc === 'function');
     });
 });
 

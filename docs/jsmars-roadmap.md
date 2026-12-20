@@ -40,6 +40,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Default time format**: ET and UTC readouts, with Orbit+Offset and Sclk left for a spacecraft clock.
 - [x] **Check for Updates**: Warns to save work, then reloads the page.
 - [x] **Check for Updates Schedule**: Daily, Weekly, Monthly, On every start, or Never. Opening the page records a check when one is due.
+- [x] **Memory Meter**: Optional status-bar heap percent, hidden until turned on.
 - [x] **Quick Actions Palette (`Ctrl+K`)**:
     - [x] Accessible modal Command & Navigation Palette (`#quick-command-backdrop`) and top-HUD trigger (`#quick-cmd-trigger`).
     - [x] Unified fuzzy search across IAU landmarks, saved bookmarks, direct `lat, lon` coordinates, planetary body switches, 2D/3D view modes, science tools, and session actions.

@@ -292,6 +292,10 @@
 
 - **Map Options**: **Check for Updates Schedule** stores Daily, Monthly (30 days), Never, On every start, or Weekly. Opening the page records a check when the saved interval has elapsed. Never leaves the last check time unchanged. Shell cache `jsmars-shell-v1.8.89`.
 
+## Unreleased — Memory Meter
+
+- **View**: **Memory Meter** in Map Options shows used JavaScript heap as a percent of the heap limit on the status bar. It stays hidden until turned on, and the choice is remembered. Clicking the bar runs garbage collection only when the browser exposes `gc()`. Shell cache `jsmars-shell-v1.8.90`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
