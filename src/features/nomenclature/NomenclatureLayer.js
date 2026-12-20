@@ -1,6 +1,12 @@
 import { EVENTS } from '../../constants.js';
 import { BODIES, to180 } from '../../util/geo.js';
 import { jmarsState } from '../../jmars-state.js';
+import {
+  DEFAULT_NOMENCLATURE_LABEL_COLOR,
+  DEFAULT_NOMENCLATURE_POINT_COLOR,
+  formatNomenclatureTip,
+  normalizeNomenclatureColor
+} from './nomenclatureDisplay.js';
 
 /**
  * @class NomenclatureLayer
@@ -34,6 +40,11 @@ export class NomenclatureLayer {
       'Other': true
     };
     this.isActive = false;
+    this.showPoints = true;
+    this.showLabels = true;
+    this.enableTips = true;
+    this.pointColor = DEFAULT_NOMENCLATURE_POINT_COLOR;
+    this.labelColor = DEFAULT_NOMENCLATURE_LABEL_COLOR;
 
     // Color theme per IAU category
     this.typeColors = {
@@ -75,6 +86,23 @@ export class NomenclatureLayer {
     } catch (e) {
       console.error('Failed to load landmarks', e);
     }
+  }
+
+  /**
+   * Apply the desktop point, label, color, and hover-tip settings.
+   * @param {{ showPoints?: boolean, showLabels?: boolean, enableTips?: boolean, pointColor?: string, labelColor?: string }} settings
+   */
+  setDisplay(settings = {}) {
+    if (typeof settings.showPoints === 'boolean') this.showPoints = settings.showPoints;
+    if (typeof settings.showLabels === 'boolean') this.showLabels = settings.showLabels;
+    if (typeof settings.enableTips === 'boolean') this.enableTips = settings.enableTips;
+    if (settings.pointColor != null) {
+      this.pointColor = normalizeNomenclatureColor(settings.pointColor, this.pointColor);
+    }
+    if (settings.labelColor != null) {
+      this.labelColor = normalizeNomenclatureColor(settings.labelColor, this.labelColor);
+    }
+    if (this.isActive) this.render();
   }
 
   toggleType(type, isVisible) {
@@ -194,44 +222,92 @@ export class NomenclatureLayer {
 
     filtered.forEach(l => {
       const lon = to180(l.lon);
-      const color = this.typeColors[l.type] || this.typeColors['Other'];
+      const iconElement = this.buildMarkerContents(l);
+      if (!iconElement) return;
 
       const icon = L.divIcon({
         className: 'nomenclature-label-container',
-        html: `<div style="display:flex; align-items:center; gap:4px; transform:translate(-50%, -50%); cursor:pointer;">
-                 <div style="width:6px; height:6px; border-radius:50%; background:${color}; box-shadow:0 0 4px ${color};"></div>
-                 <span style="font-size:11px; font-weight:bold; color:${color}; text-shadow:0 1px 3px rgba(0,0,0,0.9); white-space:nowrap; pointer-events:auto;">${l.name}</span>
-               </div>`,
+        html: iconElement,
         iconSize: [1, 1],
         iconAnchor: [0, 0]
       });
 
       const marker = L.marker([l.lat, lon], { icon: icon });
-
-      const diamStr = l.diameterKm ? `<div><b>Diameter:</b> ${l.diameterKm} km</div>` : '';
-      const originStr = l.origin ? `<div style="margin-top:4px; font-size:11px; color:#94a3b8; font-style:italic;">${l.origin}</div>` : '';
-
-      marker.bindPopup(`
-        <div style="padding:4px; font-family:sans-serif; color:#f8fafc;">
-          <h3 style="margin:0 0 4px; font-size:14px; color:${color};">${l.name}</h3>
-          <div style="font-size:11px; color:#cbd5e1; margin-bottom:4px;">
-            <b>Type:</b> ${l.type || 'Feature'}
-          </div>
-          ${diamStr}
-          <div style="font-size:11px; color:#94a3b8; margin-top:2px;">
-            <b>Coordinates:</b> ${l.lat.toFixed(2)}°, ${lon.toFixed(2)}°
-          </div>
-          ${originStr}
-        </div>
-      `, {
+      marker.bindPopup(this.buildPopup(l, lon), {
         className: 'nomenclature-popup',
         maxWidth: 260
       });
+      if (this.enableTips) {
+        const tip = document.createElement('span');
+        tip.textContent = formatNomenclatureTip(l);
+        marker.bindTooltip(tip, { direction: 'top', opacity: 1 });
+      }
 
       this.layerGroup.addLayer(marker);
       if (flyTarget && l === flyTarget) flyMarker = marker;
     });
 
     this.flyToFeature(flyTarget, flyMarker);
+  }
+
+  /**
+   * Point and label for one feature. Returns null when both are hidden.
+   * @param {object} feature
+   * @returns {HTMLElement|null}
+   */
+  buildMarkerContents(feature) {
+    if (!this.showPoints && !this.showLabels) return null;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex; align-items:center; gap:4px; transform:translate(-50%, -50%); cursor:pointer;';
+    if (this.showPoints) {
+      const dot = document.createElement('div');
+      dot.className = 'nomenclature-point';
+      dot.style.cssText = `width:6px; height:6px; border-radius:50%; background:${this.pointColor}; box-shadow:0 0 4px ${this.pointColor};`;
+      wrap.appendChild(dot);
+    }
+    if (this.showLabels) {
+      const label = document.createElement('span');
+      label.className = 'nomenclature-name';
+      label.textContent = feature.name || '';
+      label.style.cssText = `font-size:11px; font-weight:bold; color:${this.labelColor}; text-shadow:0 1px 3px rgba(0,0,0,0.9); white-space:nowrap;`;
+      wrap.appendChild(label);
+    }
+    return wrap;
+  }
+
+  /**
+   * Click popup built without interpolating names into HTML.
+   * @param {object} feature
+   * @param {number} lon
+   * @returns {HTMLElement}
+   */
+  buildPopup(feature, lon) {
+    const root = document.createElement('div');
+    root.style.cssText = 'padding:4px; font-family:sans-serif; color:#f8fafc;';
+    const title = document.createElement('h3');
+    title.style.cssText = `margin:0 0 4px; font-size:14px; color:${this.labelColor};`;
+    title.textContent = feature.name || '';
+    const typeRow = document.createElement('div');
+    typeRow.style.cssText = 'font-size:11px; color:#cbd5e1; margin-bottom:4px;';
+    typeRow.textContent = `Type: ${feature.type || 'Feature'}`;
+    const coords = document.createElement('div');
+    coords.style.cssText = 'font-size:11px; color:#94a3b8; margin-top:2px;';
+    coords.textContent = `Coordinates: ${Number(feature.lat).toFixed(2)}°, ${Number(lon).toFixed(2)}°`;
+    root.append(title, typeRow);
+    const diameter = Number(feature.diameterKm != null ? feature.diameterKm : feature.diameter);
+    if (Number.isFinite(diameter) && diameter > 0) {
+      const diamRow = document.createElement('div');
+      diamRow.style.cssText = 'font-size:11px; color:#cbd5e1;';
+      diamRow.textContent = `Diameter: ${diameter} km`;
+      root.appendChild(diamRow);
+    }
+    root.appendChild(coords);
+    if (feature.origin) {
+      const origin = document.createElement('div');
+      origin.style.cssText = 'margin-top:4px; font-size:11px; color:#94a3b8; font-style:italic;';
+      origin.textContent = feature.origin;
+      root.appendChild(origin);
+    }
+    return root;
   }
 }

@@ -1,6 +1,11 @@
 import { EVENTS } from '../../constants.js';
 import { getPlanetaryRadius, haversineDistance } from '../../util/geo.js';
 import { jmarsState } from '../../jmars-state.js';
+import {
+  CRATER_LINE_WEIGHTS,
+  craterCircleStyle,
+  formatCraterDiameter
+} from './craterDisplay.js';
 
 const EARTH_RADIUS_METERS = 6371000;
 
@@ -24,6 +29,10 @@ export class CraterLayer {
         this.isActive = false;
         this.ghostCircle = null;
         this.currentRadius = 50000; // True physical radius in meters
+        this.lineWeight = 2;
+        this.fillCraters = true;
+        this.showDiameter = true;
+        this._diameterEl = null;
         this.currentBody = (jmarsState?.get?.('body') || 'mars').toLowerCase();
         this._hasCustomRadius = false;
         this.layerGroup = L.layerGroup(); // Added lazily & kept visible across tool switches
@@ -87,6 +96,7 @@ export class CraterLayer {
         }
         if (this.ghostCircle) {
             this.ghostCircle.setRadius(this.physicalToLeafletRadius(this.currentRadius));
+            this.updateDiameterLabel();
         }
     }
 
@@ -121,13 +131,11 @@ export class CraterLayer {
 
         // Create ghost circle scaled for active planetary radius
         this.ghostCircle = L.circle(this.map.getCenter(), {
-            color: '#ffffff',
-            fillColor: '#ffff00',
-            weight: 2,
-            fillOpacity: 0.1,
+            ...this.previewStyle(),
             radius: this.physicalToLeafletRadius(this.currentRadius),
             interactive: false
         }).addTo(this.map);
+        this.updateDiameterLabel();
 
         // Add listeners (passive: false on wheel so preventDefault works)
         this.map.on('mousemove', this.onMouseMove);
@@ -150,6 +158,7 @@ export class CraterLayer {
         if (this.ghostCircle) {
             this.ghostCircle.remove();
             this.ghostCircle = null;
+            this._diameterEl = null;
         }
 
         // Remove interaction listeners
@@ -227,10 +236,7 @@ export class CraterLayer {
         }
         // Draw permanent circle scaled to active planetary body angular diameter
         const circle = L.circle([crater.lat, crater.lng], {
-            color: '#ffffff',
-            fillColor: '#ff0000',
-            weight: 2,
-            fillOpacity: 0.2,
+            ...this.stampedStyle(),
             radius: this.physicalToLeafletRadius(crater.diameter / 2)
         }).addTo(this.layerGroup);
 
@@ -302,5 +308,141 @@ export class CraterLayer {
             // but for session loading we usually trust the source.
             this.addCrater(c);
         });
+    }
+
+    /**
+     * Outline, fill, and diameter-label style for the placement preview.
+     * @returns {{ color: string, weight: number, fillColor: string, fillOpacity: number }}
+     */
+    previewStyle() {
+        return craterCircleStyle({
+            weight: this.lineWeight,
+            fill: this.fillCraters,
+            ghost: true
+        });
+    }
+
+    /**
+     * Outline and fill style for a stamped crater.
+     * @returns {{ color: string, weight: number, fillColor: string, fillOpacity: number }}
+     */
+    stampedStyle() {
+        return craterCircleStyle({
+            weight: this.lineWeight,
+            fill: this.fillCraters,
+            ghost: false
+        });
+    }
+
+    /**
+     * Apply desktop display settings and refresh circles already on the map.
+     * @param {{ lineWeight?: number, fill?: boolean, showDiameter?: boolean }} settings
+     */
+    setDisplay(settings = {}) {
+        if (settings.lineWeight != null) {
+            this.lineWeight = craterCircleStyle({ weight: settings.lineWeight }).weight;
+        }
+        if (typeof settings.fill === 'boolean') this.fillCraters = settings.fill;
+        if (typeof settings.showDiameter === 'boolean') this.showDiameter = settings.showDiameter;
+        const stamped = this.stampedStyle();
+        this.craters.forEach((crater) => crater.layer?.setStyle?.(stamped));
+        if (this.ghostCircle) {
+            this.ghostCircle.setStyle(this.previewStyle());
+            this.updateDiameterLabel();
+        }
+    }
+
+    /**
+     * Show the desktop diameter string above the preview circle.
+     */
+    updateDiameterLabel() {
+        if (!this.ghostCircle) return;
+        if (!this.showDiameter) {
+            this.ghostCircle.unbindTooltip();
+            this._diameterEl = null;
+            return;
+        }
+        const text = formatCraterDiameter(this.currentRadius * 2);
+        if (!this._diameterEl) {
+            this._diameterEl = document.createElement('span');
+            this.ghostCircle.bindTooltip(this._diameterEl, {
+                permanent: true,
+                direction: 'top',
+                offset: [-10, -5],
+                className: 'crater-diameter-label',
+                opacity: 1
+            });
+        }
+        this._diameterEl.textContent = text;
+    }
+
+    /**
+     * Build the outline, fill, and diameter controls.
+     * @param {HTMLElement|null} container
+     */
+    mountDisplayControls(container) {
+        if (!container) return;
+        container.replaceChildren();
+
+        const weightLabel = document.createElement('label');
+        weightLabel.htmlFor = 'crater-line-weight';
+        weightLabel.textContent = 'Outline width';
+
+        const select = document.createElement('select');
+        select.id = 'crater-line-weight';
+        select.setAttribute('aria-label', 'Crater outline width');
+        CRATER_LINE_WEIGHTS.forEach((weight) => {
+            const option = document.createElement('option');
+            option.value = String(weight);
+            option.textContent = String(weight);
+            if (weight === this.lineWeight) option.selected = true;
+            select.appendChild(option);
+        });
+        select.addEventListener('change', () => {
+            this.setDisplay({ lineWeight: select.value });
+        });
+
+        const weightRow = document.createElement('div');
+        weightRow.style.cssText = 'display:flex; align-items:center; gap:8px;';
+        weightLabel.style.flex = '1';
+        select.style.minHeight = '32px';
+        weightRow.append(weightLabel, select);
+
+        const fillLabel = document.createElement('label');
+        fillLabel.style.display = 'flex';
+        fillLabel.style.alignItems = 'center';
+        fillLabel.style.gap = '8px';
+        fillLabel.style.minHeight = '32px';
+        const fillBox = document.createElement('input');
+        fillBox.type = 'checkbox';
+        fillBox.id = 'crater-fill';
+        fillBox.checked = this.fillCraters;
+        fillBox.setAttribute('aria-label', 'Fill craters');
+        fillLabel.append(fillBox, document.createTextNode('Fill craters'));
+        fillBox.addEventListener('change', () => {
+            this.setDisplay({ fill: fillBox.checked });
+        });
+
+        const diameterLabel = document.createElement('label');
+        diameterLabel.style.display = 'flex';
+        diameterLabel.style.alignItems = 'center';
+        diameterLabel.style.gap = '8px';
+        diameterLabel.style.minHeight = '32px';
+        const diameterBox = document.createElement('input');
+        diameterBox.type = 'checkbox';
+        diameterBox.id = 'crater-show-diameter';
+        diameterBox.checked = this.showDiameter;
+        diameterBox.title = 'If checked, the preview circle shows the crater diameter.';
+        diameterBox.setAttribute('aria-label', 'Visible circle diameter value');
+        diameterLabel.append(diameterBox, document.createTextNode('Visible circle diameter value'));
+        diameterBox.addEventListener('change', () => {
+            this.setDisplay({ showDiameter: diameterBox.checked });
+        });
+
+        const panel = document.createElement('div');
+        panel.className = 'crater-display-settings';
+        panel.style.cssText = 'display:flex; flex-direction:column; gap:4px; margin:8px 0; font-size:12px; color:#cbd5e1;';
+        panel.append(weightRow, fillLabel, diameterLabel);
+        container.appendChild(panel);
     }
 }
