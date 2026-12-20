@@ -216,6 +216,7 @@ import { PAN_TITLE, middlePanBy, panShortcut } from '../src/ui/panTool.js';
 import { SHOW_LAYER_MANAGER_LABEL, showLayerManagerShortcut } from '../src/ui/showLayerManager.js';
 import { CONFIRM_EXIT_LABEL, CONFIRM_EXIT_MESSAGE, CONFIRM_EXIT_TITLE, leaveIsConfirmed, readConfirmExit, writeConfirmExit } from '../src/ui/confirmExit.js';
 import { MEASURE_TITLE, measureShortcut } from '../src/ui/measureShortcut.js';
+import { HIDE_MP_LABEL, HIDE_MP_TITLE, readHideMPIcons, writeHideMPIcons } from '../src/ui/mapPaneIcons.js';
 
 const expect = chai.expect;
 
@@ -20411,6 +20412,31 @@ describe('Measure shortcut', () => {
         expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: false })).to.equal(false);
         expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
         expect(measureShortcut({ key: 'n', ctrlKey: true, shiftKey: true })).to.equal(false);
+    });
+});
+
+describe('Main and panner marks', () => {
+    const key = 'jsmars.hideMPIcons';
+    let previous;
+
+    beforeEach(() => {
+        previous = localStorage.getItem(key);
+        localStorage.removeItem(key);
+    });
+
+    afterEach(() => {
+        if (previous == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+    });
+
+    it('shows the marks by default and remembers Hide M & P Icons', () => {
+        expect(HIDE_MP_LABEL).to.equal('Hide M & P Icons');
+        expect(HIDE_MP_TITLE).to.include('M and P icons');
+        expect(readHideMPIcons()).to.equal(false);
+        writeHideMPIcons(true);
+        expect(readHideMPIcons()).to.equal(true);
+        writeHideMPIcons(false);
+        expect(readHideMPIcons()).to.equal(false);
     });
 });
 
