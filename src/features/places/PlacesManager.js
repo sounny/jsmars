@@ -1,5 +1,6 @@
 import { EVENTS } from '../../constants.js';
 import { getPlanetaryRadius } from '../../util/geo.js';
+import { parseDesktopCoordinateQuery } from '../../util/coordinateQuery.js';
 
 /**
  * PlacesManager manages bookmarked and recent places.
@@ -105,20 +106,9 @@ export class PlacesManager {
    * @returns {{lat: number, lon: number, name: string}|null}
    */
   static parseCoordinateString(query) {
-    if (!query || typeof query !== 'string') return null;
-
-    // 1. Decimal Degrees: e.g. "18.5, -133.8" or "18.5 226.2"
-    const cleaned = query.replace(/[°'"NSEW]/gi, ' ').trim();
-    const matchDec = cleaned.match(/^(-?\d+\.?\d*)[,\s]+(-?\d+\.?\d*)$/);
-    if (matchDec) {
-      const lat = parseFloat(matchDec[1]);
-      const lon = parseFloat(matchDec[2]);
-      if (lat >= -90 && lat <= 90 && lon >= -360 && lon <= 360) {
-        return { lat, lon, name: `${lat.toFixed(4)}°, ${lon.toFixed(4)}°` };
-      }
-    }
-
-    return null;
+    const hit = parseDesktopCoordinateQuery(query);
+    if (!hit) return null;
+    return { lat: hit.lat, lon: hit.lon, name: `${hit.lat.toFixed(4)}°, ${hit.lon.toFixed(4)}°` };
   }
 
   /**

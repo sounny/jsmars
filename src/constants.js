@@ -154,3 +154,9 @@ export const EVENTS = Object.freeze({
   /** Fired when active lunar south pole site selection changes. */
   LUNAR_SITE_CHANGED: 'jmars:lunar-site-changed'
 });
+
+import { scheduleReloadSavedLayers } from './ui/reloadSavedLayers.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the layer list exist.
+scheduleReloadSavedLayers();
