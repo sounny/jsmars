@@ -86,6 +86,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Label Alignment**: The scale label can sit above or below the bar and align left, center, or right.
     - [x] **Tick Count**: The map scale bar can show 0 to 25 ticks.
     - [x] **Label Font**: The scale label can use a chosen size.
+    - [x] **Ruler Length %**: The map scale bar length can be set as a percent of the map width.
     - [x] **North Arrow**: Simple directional indicator.
     - [x] **Ocentric / Ographic readout**: Status bar and coordinate card follow the desktop latitude conversion and E180 / E360 / W360.
 

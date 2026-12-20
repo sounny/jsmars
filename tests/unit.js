@@ -368,6 +368,12 @@ import {
     readScaleLabelFontSize,
     writeScaleLabelFontSize
 } from '../src/ui/scaleLabelFont.js';
+import {
+    normalizeScaleRulerLength,
+    readScaleRulerLength,
+    scaleRulerMaxWidth,
+    writeScaleRulerLength
+} from '../src/ui/scaleRulerLength.js';
 
 const expect = chai.expect;
 
@@ -21553,6 +21559,21 @@ describe('Scale label font', () => {
         expect(normalizeScaleLabelFontSize(22)).to.equal(10);
         writeScaleLabelFontSize(memory, 16);
         expect(readScaleLabelFontSize(memory)).to.equal(16);
+    });
+});
+
+describe('Scale bar ruler length', () => {
+    it('starts at 20 percent and stores a later length', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleRulerLength(memory)).to.equal(20);
+        expect(normalizeScaleRulerLength(140)).to.equal(20);
+        expect(scaleRulerMaxWidth(1002, 20)).to.equal(200);
+        writeScaleRulerLength(memory, 40);
+        expect(readScaleRulerLength(memory)).to.equal(40);
     });
 });
 

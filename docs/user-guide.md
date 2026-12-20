@@ -230,6 +230,7 @@ Open **Mars Solar Time & Ephemeris** in the Tools list. The **Time** box accepts
 - **Label Alignment:** Under **Map Options → Display Overlays**, place the scale label above or below the bar, and align it left, center, or right. The label starts above the bar and centered.
 - **Tick Count:** Under **Map Options → Display Overlays**, set the scale bar tick count from 0 to 25. Ticks appear when the count is at least 2. The count starts at 0.
 - **Label Font:** Under **Map Options → Display Overlays**, set the scale label size. The label starts at 10px.
+- **Ruler Length %:** Under **Map Options → Display Overlays**, set the map scale bar length from 0 to 100 percent of the map width. The ruler starts at 20%.
 
 ## Troubleshooting
 - **"Loading map data..." stuck?** The map server might be slow or down. Try refreshing the page.
