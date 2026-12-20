@@ -244,6 +244,10 @@
 
 - **Map**: Right-click **Zoom & Center** lists **Pix/Deg** steps. Choosing one recenters on that point and sets the zoom. Shell cache `jsmars-shell-v1.8.77`.
 
+## Unreleased — View Entire Surface
+
+- **Map**: **View Entire Surface** fits the full latitude range. **Meridian centered (-180 to 180)** centers on 0°, and **Meridian on left (0 to 360)** centers on 180°. Shell cache `jsmars-shell-v1.8.78`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
