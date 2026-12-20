@@ -64,6 +64,10 @@
 
 - **Ground track start and end color** (`GroundTrackLayer`, `GroundTrackPanel`): The centerline is 3 pixels wide, matching the desktop ground-track stroke. It runs from a start color to an end color. Both begin as yellow (`#ffff00`). The blend uses the desktop shortest-path HSB mix. A non-hex entry keeps the previous color. Track names in the popup are set with `textContent`. The tracks remain an approximate Keplerian model, not a live ephemeris. Shell cache `jsmars-shell-v1.8.29`.
 
+## Unreleased — KRC point display
+
+- **KRC data points** (`KRCPanel`): Running the thermal simulation drops a named point on the map. The first name is `KRC Point 1`. The marker is an 8px circle with a white fill and a black outline. The label is shown, white, and 12px. Label sizes are 10–18. Fill, outline, and label color can be changed, and the point or the label can be hidden. A blank name or a name already in use is refused, with the desktop message “Name must be unique.” Names are written with `textContent`. The temperatures remain a client-side simulation. Shell cache `jsmars-shell-v1.8.30`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

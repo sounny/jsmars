@@ -157,6 +157,13 @@ import {
     mixGroundTrackColor,
     normalizeGroundTrackColor
 } from '../src/features/groundtrack/groundTrackColor.js';
+import {
+    defaultKrcDisplay,
+    defaultKrcPointName,
+    normalizeKrcColor,
+    normalizeKrcLabelSize,
+    uniqueKrcName
+} from '../src/features/krc/krcDisplay.js';
 
 const expect = chai.expect;
 
@@ -19783,6 +19790,30 @@ describe('Ground track colors', () => {
         expect(mid).to.match(/^#[0-9a-f]{6}$/);
         expect(mid).to.not.equal('#ffff00');
         expect(mid).to.not.equal('#ff0000');
+    });
+});
+
+describe('KRC point display', () => {
+    it('uses the desktop white point, black outline, and 12px label', () => {
+        const display = defaultKrcDisplay();
+        expect(display.showPoint).to.equal(true);
+        expect(display.showLabel).to.equal(true);
+        expect(display.fill).to.equal('#ffffff');
+        expect(display.outline).to.equal('#000000');
+        expect(display.labelColor).to.equal('#ffffff');
+        expect(display.labelSize).to.equal(12);
+        expect(defaultKrcPointName(0)).to.equal('KRC Point 1');
+        expect(defaultKrcPointName(1)).to.equal('KRC Point 2');
+        expect(normalizeKrcLabelSize(18, 12)).to.equal(18);
+        expect(normalizeKrcLabelSize(9, 12)).to.equal(12);
+        expect(normalizeKrcLabelSize(12.5, 12)).to.equal(12);
+        expect(normalizeKrcColor('#FFFFFF', '#000000')).to.equal('#ffffff');
+        expect(normalizeKrcColor('<svg>', '#000000')).to.equal('#000000');
+        expect(uniqueKrcName('  ', [])).to.deep.equal({ ok: false, reason: 'blank' });
+        expect(uniqueKrcName('KRC Point 1', ['KRC Point 1'])).to.deep.equal({ ok: false, reason: 'duplicate' });
+        const accepted = uniqueKrcName(' <b>xss</b> ', []);
+        expect(accepted.ok).to.equal(true);
+        expect(accepted.name).to.equal('<b>xss</b>');
     });
 });
 
