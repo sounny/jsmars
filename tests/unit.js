@@ -264,6 +264,7 @@ import {
 import { linkOpensInThisTab, normalizeBrowserTarget } from '../src/ui/defaultBrowser.js';
 import { downloadNameWithLocation, fileLocationPrefix } from '../src/ui/fileLocation.js';
 import { clampFramePosition, shouldUndock } from '../src/ui/dockLayerManager.js';
+import { confirmMessage, pendingNotice, themeToApply } from '../src/ui/uiTheme.js';
 
 const expect = chai.expect;
 
@@ -20941,6 +20942,18 @@ describe('Dock Layer Manager', () => {
         expect(shouldUndock(null, { x: 1, y: 1 })).to.equal(false);
         expect(clampFramePosition(-40, 20, 360, 240, 1280, 900)).to.deep.equal({ x: 8, y: 20 });
         expect(clampFramePosition(1200, 800, 360, 240, 1280, 900)).to.deep.equal({ x: 912, y: 652 });
+    });
+});
+
+describe('UI Theme', () => {
+    it('keeps the current theme until a pending choice is reloaded', () => {
+        expect(themeToApply('dark', '')).to.equal('dark');
+        expect(themeToApply('dark', 'light')).to.equal('light');
+        expect(themeToApply('light', null)).to.equal('light');
+        expect(themeToApply('nope', 'nope')).to.equal('dark');
+        expect(confirmMessage('light')).to.contain("JMARS 'light' UI mode");
+        expect(confirmMessage('light')).to.contain('reload JSMARS');
+        expect(pendingNotice('dark')).to.equal('Next time you reload JSMARS, dark mode will take effect.');
     });
 });
 
