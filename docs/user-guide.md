@@ -52,6 +52,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Center of projection:** The status bar shows **Center of projection** as degrees and a hemisphere for the current map center. It updates when you pan or zoom.
 - **Zoom & Center:** Right-click the map and choose a **Pix/Deg** step. The clicked point becomes the center and the zoom matches that pixels-per-degree step. Escape dismisses the menu.
 - **View Entire Surface:** **View Entire Surface** fits the full map in the current window. Choose **Meridian centered (-180 to 180)** or **Meridian on left (0 to 360)**. Escape closes the menu.
+- **Crater focus:** In Crater Counting, **Center on crater** pans to the latest crater and **Remove last crater** deletes it. Both stay disabled until a crater exists.
 
 ## Planetary Science Tools
 

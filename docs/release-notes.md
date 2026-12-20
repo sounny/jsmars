@@ -248,6 +248,10 @@
 
 - **Map**: **View Entire Surface** fits the full latitude range. **Meridian centered (-180 to 180)** centers on 0°, and **Meridian on left (0 to 360)** centers on 180°. Shell cache `jsmars-shell-v1.8.78`.
 
+## Unreleased — Center on crater
+
+- **Craters**: **Center on crater** pans to the latest crater. **Remove last crater** deletes it. Both stay disabled until a crater exists. Shell cache `jsmars-shell-v1.8.79`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

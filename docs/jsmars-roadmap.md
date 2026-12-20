@@ -63,6 +63,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 ### 3.1 Crater Counting Tool (Foundation Implemented)
 - [x] **Interaction**: "Ghost Circle" cursor, Scroll to resize, Click to place.
 - [x] **Display**: Outline width 1–5, fill toggle, and the desktop diameter label on the preview circle.
+- [x] **Center on crater** and **Remove last crater** for the latest logged crater.
 - [x] **Data**: Table view (ID, Lat, Lon, Diameter).
 - [x] **Export**: CSV, GeoJSON, and Craterstats `.diam` (old format and 2014 `diameter lon lat`).
 

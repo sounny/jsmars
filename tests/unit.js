@@ -236,6 +236,7 @@ import { VIEW_LOG_CLOSE, VIEW_LOG_LABEL, appendLogLine, formatLogLine, logDialog
 import { CENTER_PROJECTION_LABEL, CENTER_PROJECTION_TITLE, formatCenterProjection, wrapCenterLongitude } from '../src/ui/centerProjection.js';
 import { ZOOM_CENTER_LABEL, formatPixPerDeg, pixPerDegChoices, snapZoom, zoomForPixPerDeg } from '../src/ui/zoomCenter.js';
 import { ENTIRE_SURFACE_LABEL, ENTIRE_SURFACE_TITLE, MERIDIAN_CENTERED, MERIDIAN_LEFT, entireSurfaceTarget } from '../src/ui/entireSurface.js';
+import { CENTER_CRATER_LABEL, REMOVE_LAST_CRATER_LABEL, lastCrater, withoutCrater } from '../src/ui/craterFocus.js';
 
 const expect = chai.expect;
 
@@ -20632,6 +20633,21 @@ describe('View Entire Surface', () => {
             south: -90, west: 0, north: 90, east: 360, lat: 0, lng: 180
         });
         expect(entireSurfaceTarget('nope')).to.equal(null);
+    });
+});
+
+describe('Center on crater', () => {
+    it('keeps the latest crater and drops it by id', () => {
+        expect(CENTER_CRATER_LABEL).to.equal('Center on crater');
+        expect(REMOVE_LAST_CRATER_LABEL).to.equal('Remove last crater');
+        const craters = [
+            { id: 'a', lat: 1, lng: 2 },
+            { id: 'b', lat: 10, lng: 20 }
+        ];
+        expect(lastCrater(craters)).to.deep.equal({ id: 'b', lat: 10, lng: 20 });
+        expect(lastCrater(withoutCrater(craters, 'b'))).to.deep.equal({ id: 'a', lat: 1, lng: 2 });
+        expect(lastCrater([])).to.equal(null);
+        expect(withoutCrater(null, 'a')).to.deep.equal([]);
     });
 });
 
