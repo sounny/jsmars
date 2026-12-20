@@ -240,6 +240,7 @@ import { CENTER_CRATER_LABEL, REMOVE_LAST_CRATER_LABEL, lastCrater, withoutCrate
 import { LOCATION_INVALID, LOCATION_LATITUDE, LOCATION_TOOLTIP, parseLocationInput } from '../src/ui/locationInput.js';
 import { REPORT_COPIED, REPORT_EMAIL_INVALID, REPORT_EMAIL_REQUIRED, buildReport, isReportEmail, reportDebugText, reportEmailLabel } from '../src/ui/reportProblem.js';
 import { FILE_CACHE_NOTE, FILE_CACHE_USING, formatCacheMegabytes } from '../src/ui/fileCache.js';
+import { formatLongitudeSystem, normalizeLongitudeSystem } from '../src/ui/longitudeSystem.js';
 
 const expect = chai.expect;
 
@@ -20696,6 +20697,22 @@ describe('File Cache Manager', () => {
         expect(formatCacheMegabytes(10 * 1024 * 1024 + 1)).to.equal('11 MB');
         expect(FILE_CACHE_USING).to.equal('JSMARS is using: ');
         expect(FILE_CACHE_NOTE).to.equal('Note that some disk space is always used for your settings.');
+    });
+});
+
+describe('Longitude System', () => {
+    it('formats the four desktop longitude ranges from an east longitude', () => {
+        expect(formatLongitudeSystem(20, 'east360')).to.equal('20.000° E');
+        expect(formatLongitudeSystem(20, 'east180')).to.equal('20.000° E');
+        expect(formatLongitudeSystem(20, 'west360')).to.equal('340.000° W');
+        expect(formatLongitudeSystem(20, 'west180')).to.equal('-20.000° W');
+        expect(formatLongitudeSystem(-20, 'east180')).to.equal('-20.000° E');
+        expect(formatLongitudeSystem(-20, 'west360')).to.equal('20.000° W');
+        expect(formatLongitudeSystem(-20, 'west180')).to.equal('20.000° W');
+        expect(formatLongitudeSystem(190, 'east180')).to.equal('-170.000° E');
+        expect(formatLongitudeSystem(190, 'nope')).to.equal('');
+        expect(normalizeLongitudeSystem('west180')).to.equal('west180');
+        expect(normalizeLongitudeSystem('nope')).to.equal('east360');
     });
 });
 
