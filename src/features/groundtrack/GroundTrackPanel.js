@@ -28,7 +28,8 @@ export class GroundTrackPanel {
       <div class="groundtrack-panel" style="padding:10px">
         <div style="margin-bottom:8px; font-size:12px; color:#aaa">
           Select spacecraft to display ground tracks.
-          Tracks are approximate (Keplerian elements).
+          Tracks are approximate (Keplerian elements), not live ephemeris.
+          The centerline runs from the start color to the end color.
         </div>
         <div class="groundtrack-sc-list">
           ${scList.map(sc => `
@@ -63,5 +64,35 @@ export class GroundTrackPanel {
     this.container.querySelector('#groundtrack-clear-btn').addEventListener('click', () => {
       this.layer.clearAll();
     });
+
+    const colors = document.createElement('div');
+    colors.style.cssText = 'margin-top:10px; display:flex; gap:8px;';
+    colors.append(
+      this._colorField('groundtrack-beg', 'Start color', this.layer.begColor),
+      this._colorField('groundtrack-end', 'End color', this.layer.endColor)
+    );
+    this.container.querySelector('.groundtrack-panel').appendChild(colors);
+    colors.addEventListener('change', () => {
+      const beg = colors.querySelector('#groundtrack-beg').value;
+      const end = colors.querySelector('#groundtrack-end').value;
+      const applied = this.layer.setColors(beg, end);
+      colors.querySelector('#groundtrack-beg').value = applied.beg;
+      colors.querySelector('#groundtrack-end').value = applied.end;
+    });
+  }
+
+  _colorField(id, labelText, value) {
+    const wrap = document.createElement('label');
+    wrap.style.cssText = 'flex:1; font-size:12px;';
+    wrap.htmlFor = id;
+    wrap.textContent = labelText;
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.id = id;
+    input.value = value;
+    input.setAttribute('aria-label', labelText);
+    input.style.cssText = 'display:block; width:100%; min-height:44px; padding:0;';
+    wrap.appendChild(input);
+    return wrap;
   }
 }

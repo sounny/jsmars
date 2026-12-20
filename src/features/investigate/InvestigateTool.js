@@ -6,6 +6,14 @@ import { MarsTime } from '../slider/MarsTime.js';
 import { KRCEngine } from '../krc/KRCEngine.js';
 import { MCDEngine } from '../mcd/MCDEngine.js';
 import { formatLatLon, getPlanetaryRadius } from '../../util/geo.js';
+import {
+    defaultInvestigateDisplay,
+    defaultSpikeName,
+    normalizeSpikeColor,
+    normalizeSpikeLabelSize,
+    normalizeSpikeShape,
+    uniqueSpikeName
+} from './investigateDisplay.js';
 
 /**
  * @module InvestigateTool
@@ -23,8 +31,18 @@ export class InvestigateTool {
         this.popup = L.popup({ maxWidth: 320, className: 'investigate-popup' });
         
         this.onClick = this.onClick.bind(this);
+        this.spikes = [];
+        this.display = defaultInvestigateDisplay();
+        this.layerGroup = (typeof L !== 'undefined' && map && typeof map.addLayer === 'function')
+            ? L.layerGroup().addTo(map)
+            : null;
+        this._syncGroup();
+        this.mountDisplayControls();
 
-        document.addEventListener(EVENTS.BODY_CHANGED, () => this.deactivate());
+        document.addEventListener(EVENTS.BODY_CHANGED, () => {
+            this.clearSpikes();
+            this.deactivate();
+        });
     }
 
     /**
@@ -60,6 +78,10 @@ export class InvestigateTool {
      */
     async onClick(e) {
         if (!this.isActive) return;
+
+        const nameInput = document.getElementById('investigate-spike-name');
+        const requested = nameInput ? nameInput.value : defaultSpikeName(this.spikes.length);
+        this.addSpike(e.latlng, requested);
 
         const lat = e.latlng.lat;
         let lng = e.latlng.lng;
@@ -1164,6 +1186,247 @@ export class InvestigateTool {
             materialEstimate: mat
         };
     }
+
+    /**
+     * Add a named investigate spike at a map location.
+     * A blank or duplicate name is refused and the map is left unchanged.
+     * @param {L.LatLng|{lat: number, lng: number}} latlng
+     * @param {string} name
+     * @returns {{name: string, latlng: object}|null}
+     */
+    addSpike(latlng, name) {
+        const check = uniqueSpikeName(name, this.spikes.map((spike) => spike.name));
+        if (!check.ok) {
+            this._setStatus(check.reason === 'blank'
+                ? 'Enter a name for this spike.'
+                : 'That name is already used.');
+            return null;
+        }
+        const spike = { name: check.name, latlng };
+        this.spikes.push(spike);
+        this._drawSpike(spike);
+        this._syncGroup();
+        const nameInput = document.getElementById('investigate-spike-name');
+        if (nameInput) nameInput.value = defaultSpikeName(this.spikes.length);
+        this._setStatus('');
+        return spike;
+    }
+
+    /**
+     * Apply desktop marker and label display settings to every spike.
+     * @param {object} partial
+     */
+    setDisplay(partial = {}) {
+        const next = { ...this.display };
+        if (partial.shape != null) next.shape = normalizeSpikeShape(partial.shape, this.display.shape);
+        if (partial.fill != null) next.fill = normalizeSpikeColor(partial.fill, this.display.fill);
+        if (partial.outline != null) next.outline = normalizeSpikeColor(partial.outline, this.display.outline);
+        if (partial.labelColor != null) next.labelColor = normalizeSpikeColor(partial.labelColor, this.display.labelColor);
+        if (partial.showMarker != null) next.showMarker = !!partial.showMarker;
+        if (partial.showLabel != null) next.showLabel = !!partial.showLabel;
+        if (partial.labelSize != null) next.labelSize = normalizeSpikeLabelSize(partial.labelSize, this.display.labelSize);
+        this.display = next;
+        this._redrawSpikes();
+        this._syncGroup();
+    }
+
+    clearSpikes() {
+        this.spikes = [];
+        if (this.layerGroup) this.layerGroup.clearLayers();
+        const nameInput = document.getElementById('investigate-spike-name');
+        if (nameInput) nameInput.value = defaultSpikeName(0);
+        this._setStatus('');
+        this._syncGroup();
+    }
+
+    mountDisplayControls() {
+        const btn = document.getElementById('investigate-tool-btn');
+        if (!btn || !btn.parentElement || document.getElementById('investigate-display')) return;
+
+        const root = document.createElement('div');
+        root.id = 'investigate-display';
+        root.style.marginTop = '8px';
+
+        const nameLabel = document.createElement('label');
+        nameLabel.htmlFor = 'investigate-spike-name';
+        nameLabel.textContent = 'Spike name';
+        const nameInput = document.createElement('input');
+        nameInput.id = 'investigate-spike-name';
+        nameInput.type = 'text';
+        nameInput.value = defaultSpikeName(0);
+        nameInput.setAttribute('aria-label', 'Spike name');
+        nameInput.style.cssText = 'width:100%; min-height:44px; box-sizing:border-box;';
+
+        const status = document.createElement('p');
+        status.id = 'investigate-spike-status';
+        status.setAttribute('role', 'status');
+        status.style.cssText = 'min-height:1.2em; margin:4px 0; font-size:12px;';
+
+        const showMarker = this._checkbox('investigate-show-marker', 'Show marker', this.display.showMarker);
+        const shape = this._select('investigate-spike-shape', 'Style', [
+            ['Circle', 'Circle'],
+            ['Square', 'Square']
+        ], this.display.shape);
+        const fill = this._color('investigate-spike-fill', 'Fill', this.display.fill);
+        const outline = this._color('investigate-spike-outline', 'Outline', this.display.outline);
+        const showLabel = this._checkbox('investigate-show-label', 'Show label', this.display.showLabel);
+        const size = this._select(
+            'investigate-label-size',
+            'Label size',
+            [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => [String(n), String(n)]),
+            String(this.display.labelSize)
+        );
+        const labelColor = this._color('investigate-label-color', 'Label color', this.display.labelColor);
+
+        root.append(nameLabel, nameInput, status, showMarker, shape, fill, outline, showLabel, size, labelColor);
+        btn.parentElement.appendChild(root);
+
+        const apply = () => {
+            this.setDisplay({
+                showMarker: showMarker.querySelector('input').checked,
+                shape: shape.querySelector('select').value,
+                fill: fill.querySelector('input').value,
+                outline: outline.querySelector('input').value,
+                showLabel: showLabel.querySelector('input').checked,
+                labelSize: size.querySelector('select').value,
+                labelColor: labelColor.querySelector('input').value
+            });
+        };
+        root.addEventListener('change', apply);
+    }
+
+    _checkbox(id, labelText, checked) {
+        const label = document.createElement('label');
+        label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.id = id;
+        input.checked = checked;
+        input.style.cssText = 'width:20px; height:20px;';
+        const text = document.createElement('span');
+        text.textContent = labelText;
+        label.append(input, text);
+        return label;
+    }
+
+    _select(id, labelText, options, value) {
+        const wrap = document.createElement('div');
+        wrap.style.marginBottom = '6px';
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.textContent = labelText;
+        const select = document.createElement('select');
+        select.id = id;
+        select.setAttribute('aria-label', labelText);
+        select.style.cssText = 'width:100%; min-height:44px;';
+        for (const [optValue, optLabel] of options) {
+            const option = document.createElement('option');
+            option.value = optValue;
+            option.textContent = optLabel;
+            select.appendChild(option);
+        }
+        select.value = value;
+        wrap.append(label, select);
+        return wrap;
+    }
+
+    _color(id, labelText, value) {
+        const wrap = document.createElement('div');
+        wrap.style.marginBottom = '6px';
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.textContent = labelText;
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.id = id;
+        input.value = value;
+        input.setAttribute('aria-label', labelText);
+        input.style.cssText = 'width:100%; min-height:44px; padding:0;';
+        wrap.append(label, input);
+        return wrap;
+    }
+
+    _setStatus(message) {
+        const status = document.getElementById('investigate-spike-status');
+        if (status) status.textContent = message;
+    }
+
+    _syncGroup() {
+        if (!this.layerGroup) return;
+        this.layerGroup.options.investigateDisplay = { ...this.display };
+        this.layerGroup.options.investigateSpikeCount = this.spikes.length;
+    }
+
+    _redrawSpikes() {
+        if (!this.layerGroup) return;
+        this.layerGroup.clearLayers();
+        for (const spike of this.spikes) this._drawSpike(spike);
+    }
+
+    _drawSpike(spike) {
+        if (!this.layerGroup || typeof L === 'undefined') return;
+        const marker = L.marker(spike.latlng, {
+            icon: createSpikeIcon(this.display, spike.name),
+            keyboard: false,
+            interactive: false,
+            spikeName: spike.name,
+            spikeShape: this.display.shape,
+            spikeFill: this.display.fill,
+            spikeOutline: this.display.outline,
+            spikeLabelColor: this.display.labelColor,
+            spikeLabelSize: this.display.labelSize,
+            spikeShowMarker: this.display.showMarker,
+            spikeShowLabel: this.display.showLabel
+        });
+        spike.marker = marker;
+        marker.addTo(this.layerGroup);
+    }
+}
+
+function createSpikeIcon(display, name) {
+    const Icon = L.DivIcon.extend({
+        options: {
+            className: 'investigate-spike',
+            iconSize: [220, 48],
+            iconAnchor: [4, 4]
+        },
+        createIcon() {
+            const div = document.createElement('div');
+            div.className = 'investigate-spike';
+            div.style.background = 'transparent';
+            div.style.border = 'none';
+            div.style.overflow = 'visible';
+            if (this.options.display.showMarker) {
+                const mark = document.createElement('div');
+                mark.style.width = '8px';
+                mark.style.height = '8px';
+                mark.style.boxSizing = 'border-box';
+                mark.style.background = this.options.display.fill;
+                mark.style.border = `1px solid ${this.options.display.outline}`;
+                mark.style.borderRadius = this.options.display.shape === 'Square' ? '0' : '50%';
+                div.appendChild(mark);
+            }
+            if (this.options.display.showLabel) {
+                const label = document.createElement('div');
+                label.className = 'investigate-spike-label';
+                label.textContent = this.options.spikeName;
+                label.style.position = 'absolute';
+                label.style.left = '6px';
+                label.style.top = '8px';
+                label.style.color = this.options.display.labelColor;
+                label.style.fontWeight = '700';
+                label.style.fontSize = `${this.options.display.labelSize}px`;
+                label.style.lineHeight = '1';
+                label.style.whiteSpace = 'nowrap';
+                label.style.pointerEvents = 'none';
+                label.style.textShadow = '0 0 2px #000';
+                div.appendChild(label);
+            }
+            this._setIconStyles(div, 'icon');
+            return div;
+        }
+    });
+    return new Icon({ display, spikeName: name });
 }
 
 
