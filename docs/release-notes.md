@@ -172,6 +172,10 @@
 
 - **Map menu**: Right-click the map and choose **Center Window** to move that point to the middle of the view. The zoom stays the same. Shell cache `jsmars-shell-v1.8.57`.
 
+## Unreleased — Zoom In and Zoom Out click tools
+
+- **Toolbar**: Zoom In and Zoom Out sit at the top right of the map. A click recenters on that point and steps the zoom by one doubling of pixels per degree. At the zoom limit the view still recenters. Shell cache `jsmars-shell-v1.8.58`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

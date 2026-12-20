@@ -210,6 +210,7 @@ import { resetProjectionTarget } from '../src/ui/resetProjection.js';
 import { formatGraticuleLatitude, formatGraticuleLongitude } from '../src/layers/graticuleLabel.js';
 import { navigationAction, panByHalfView } from '../src/ui/mapNavigation.js';
 import { centerWindowTarget } from '../src/ui/centerWindow.js';
+import { zoomClickShortcut, zoomClickTarget } from '../src/ui/zoomClick.js';
 
 const expect = chai.expect;
 
@@ -20322,6 +20323,22 @@ describe('Center Window', () => {
         expect(centerWindowTarget({ lat: 95, lng: -10 }, 3)).to.deep.equal({ lat: 90, lng: -10, zoom: 3 });
         expect(centerWindowTarget({ lat: 0, lng: 12 }, Number.NaN)).to.deep.equal({ lat: 0, lng: 12, zoom: 0 });
         expect(centerWindowTarget({ lat: 'x', lng: 1 }, 2)).to.equal(null);
+    });
+});
+
+describe('Zoom click tools', () => {
+    it('recenters and steps one pixels-per-degree doubling', () => {
+        expect(zoomClickTarget({ lat: 10, lng: 20 }, 4, 'in', { min: 0, max: 18 }))
+            .to.deep.equal({ lat: 10, lng: 20, zoom: 5 });
+        expect(zoomClickTarget({ lat: 10, lng: 20 }, 4, 'out', { min: 0, max: 18 }))
+            .to.deep.equal({ lat: 10, lng: 20, zoom: 3 });
+        expect(zoomClickTarget({ lat: 95, lng: 0 }, 18, 'in', { min: 0, max: 18 }).zoom).to.equal(18);
+        expect(zoomClickTarget({ lat: 95, lng: 0 }, 18, 'in', { min: 0, max: 18 }).lat).to.equal(90);
+        expect(zoomClickTarget({ lat: 0, lng: 0 }, 0, 'out', { min: 0, max: 18 }).zoom).to.equal(0);
+        expect(zoomClickTarget({ lat: 'x', lng: 1 }, 4, 'in')).to.equal(null);
+        expect(zoomClickShortcut({ key: 'i', ctrlKey: true, shiftKey: true, altKey: false })).to.equal('in');
+        expect(zoomClickShortcut({ key: 'o', metaKey: true, shiftKey: true, altKey: false })).to.equal('out');
+        expect(zoomClickShortcut({ key: 'i', ctrlKey: true, shiftKey: false, altKey: false })).to.equal(null);
     });
 });
 
