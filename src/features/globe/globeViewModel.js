@@ -426,3 +426,9 @@ export function isCesiumCdnUrl(url) {
   const value = String(url || '');
   return /cesium@/i.test(value) || /\/cesium\//i.test(value) || /cesium\.com/i.test(value);
 }
+
+import { scheduleLatitudeSystem } from '../../ui/latitudeSystem.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the sidebar exist.
+scheduleLatitudeSystem();

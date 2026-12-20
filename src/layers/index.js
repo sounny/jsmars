@@ -1,4 +1,9 @@
 import { JMARS_CONFIG } from '../jmars-config.js';
+import { scheduleResizeMainView } from '../ui/resizeMainView.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map exists.
+scheduleResizeMainView();
 
 /**
  * @module layers
