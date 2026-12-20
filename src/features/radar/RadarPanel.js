@@ -1,4 +1,5 @@
 import { RadarSounderEngine } from './RadarSounderEngine.js';
+import { defaultHorizonStyle, HORIZON_WIDTHS } from './radarHorizon.js';
 import { RadarChart } from './RadarChart.js';
 import { EVENTS } from '../../constants.js';
 import { jmarsState } from '../../jmars-state.js';
@@ -89,6 +90,9 @@ export class RadarPanel {
     `;
 
     this.chart = new RadarChart(this.container.querySelector('#radar-chart-container'));
+    this.horizonStyle = defaultHorizonStyle();
+    this.chart.setHorizonStyle(this.horizonStyle);
+    this.mountHorizonControls();
 
     this.instrumentLabel = this.container.querySelector('#radar-instrument-label');
     this.disclaimerEl = this.container.querySelector('#radar-disclaimer');
@@ -198,6 +202,59 @@ export class RadarPanel {
       if (this.epsInput) this.epsInput.value = preset.dielectricConstant;
       if (this.lossInput) this.lossInput.value = preset.lossTangent;
     }
+  }
+
+  mountHorizonControls() {
+    if (!this.container || this.container.querySelector('#radar-horizon-style')) return;
+    const root = document.createElement('div');
+    root.id = 'radar-horizon-style';
+    root.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0;';
+
+    const colorWrap = document.createElement('div');
+    const colorLabel = document.createElement('label');
+    colorLabel.htmlFor = 'radar-horizon-color';
+    colorLabel.textContent = 'Horizon color';
+    colorLabel.style.cssText = 'font-size:10px; color:#94a3b8; display:block;';
+    const colorInput = document.createElement('input');
+    colorInput.type = 'color';
+    colorInput.id = 'radar-horizon-color';
+    colorInput.value = this.horizonStyle.color;
+    colorInput.setAttribute('aria-label', 'Horizon color');
+    colorInput.style.cssText = 'width:100%; min-height:44px; padding:0; box-sizing:border-box;';
+    colorWrap.append(colorLabel, colorInput);
+
+    const widthWrap = document.createElement('div');
+    const widthLabel = document.createElement('label');
+    widthLabel.htmlFor = 'radar-horizon-width';
+    widthLabel.textContent = 'Horizon width';
+    widthLabel.style.cssText = 'font-size:10px; color:#94a3b8; display:block;';
+    const widthSelect = document.createElement('select');
+    widthSelect.id = 'radar-horizon-width';
+    widthSelect.setAttribute('aria-label', 'Horizon width');
+    widthSelect.style.cssText = 'width:100%; min-height:44px; box-sizing:border-box;';
+    for (const width of HORIZON_WIDTHS) {
+      const option = document.createElement('option');
+      option.value = String(width);
+      option.textContent = String(width);
+      widthSelect.appendChild(option);
+    }
+    widthSelect.value = String(this.horizonStyle.width);
+    widthWrap.append(widthLabel, widthSelect);
+    root.append(colorWrap, widthWrap);
+
+    const anchor = this.container.querySelector('#radar-chart-container');
+    if (anchor) anchor.insertAdjacentElement('beforebegin', root);
+    else this.container.appendChild(root);
+
+    const apply = () => {
+      this.horizonStyle = {
+        color: colorInput.value,
+        width: widthSelect.value
+      };
+      this.chart.setHorizonStyle(this.horizonStyle);
+    };
+    colorInput.addEventListener('input', apply);
+    widthSelect.addEventListener('change', apply);
   }
 
   runSimulation() {

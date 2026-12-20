@@ -3,10 +3,20 @@ import { jmarsState } from '../jmars-state.js';
 import { EVENTS } from '../constants.js';
 
 /**
+ * Desktop JMARS scale-bar conversions from kilometers.
+ * ScaleLView: mi = km * 0.621371192, ft = km * 3280.83989376.
+ */
+const KM_TO_MI = 0.621371192;
+const KM_TO_FT = 3280.83989376;
+const METERS_PER_FT = 1000 / KM_TO_FT;
+const METERS_PER_MI = 1000 / KM_TO_MI;
+
+/**
  * @class PlanetaryScaleBar
  * @description Accurate, planet-aware cartographic graphic scale bar control for Leaflet.
  * Uses exact planetary radii (Mars, Moon, Earth) and latitude cosine distortion
  * rather than hardcoded terrestrial WGS84 metrics.
+ * Units follow the desktop scale layer: SI (km/m) or Imperial (mi/ft).
  */
 export class PlanetaryScaleBar {
   /**
@@ -51,6 +61,7 @@ export class PlanetaryScaleBar {
         div.style.pointerEvents = 'none';
 
         const label = document.createElement('div');
+        label.id = 'planetary-scale-label';
         label.style.fontSize = '10px';
         label.style.fontWeight = 'bold';
         label.style.color = '#38bdf8';
@@ -81,6 +92,8 @@ export class PlanetaryScaleBar {
     this.map.on('moveend', this._onMove);
     this.map.on('zoomend', this._onMove);
     document.addEventListener(EVENTS.BODY_CHANGED, this._onBodyChanged);
+    this._onUnitsChanged = () => this.update();
+    jmarsState.on(EVENTS.OVERLAYS_CHANGED, this._onUnitsChanged);
 
     this.update();
   }
@@ -95,6 +108,9 @@ export class PlanetaryScaleBar {
       this.map.off('moveend', this._onMove);
       this.map.off('zoomend', this._onMove);
       document.removeEventListener(EVENTS.BODY_CHANGED, this._onBodyChanged);
+      if (this._onUnitsChanged) {
+        jmarsState.off?.(EVENTS.OVERLAYS_CHANGED, this._onUnitsChanged);
+      }
     }
   }
 
@@ -129,11 +145,30 @@ export class PlanetaryScaleBar {
   }
 
   /**
-   * Pick a human-friendly rounded round distance.
+   * Pick a human-friendly rounded distance.
+   * Metric keeps the existing meter steps. Imperial uses the desktop
+   * mile and foot factors and the largest step that fits.
    * @param {number} rawMeters
+   * @param {'metric' | 'imperial'} [system='metric']
    * @returns {{meters: number, text: string}}
    */
-  static getFriendlyDistance(rawMeters) {
+  static getFriendlyDistance(rawMeters, system = 'metric') {
+    if (system === 'imperial') {
+      const steps = [];
+      [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].forEach((feet) => {
+        steps.push({ meters: feet * METERS_PER_FT, text: `${feet} ft` });
+      });
+      [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].forEach((miles) => {
+        steps.push({ meters: miles * METERS_PER_MI, text: `${miles} mi` });
+      });
+      let chosen = steps[0];
+      for (let i = 0; i < steps.length; i++) {
+        if (steps[i].meters <= rawMeters) chosen = steps[i];
+        else break;
+      }
+      return { meters: chosen.meters, text: chosen.text };
+    }
+
     const steps = [
       0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500,
       1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000,
@@ -156,6 +191,13 @@ export class PlanetaryScaleBar {
   }
 
   /**
+   * @returns {'metric' | 'imperial'}
+   */
+  static currentUnits() {
+    return jmarsState.get('overlays')?.scaleUnits === 'imperial' ? 'imperial' : 'metric';
+  }
+
+  /**
    * Update scale bar width and label.
    */
   update() {
@@ -166,7 +208,7 @@ export class PlanetaryScaleBar {
     const metersPerPx = PlanetaryScaleBar.getMetersPerPixel(centerLat, zoom, this.currentBody);
 
     const maxMeters = metersPerPx * this.options.maxWidth;
-    const friendly = PlanetaryScaleBar.getFriendlyDistance(maxMeters);
+    const friendly = PlanetaryScaleBar.getFriendlyDistance(maxMeters, PlanetaryScaleBar.currentUnits());
 
     const pixelWidth = Math.max(Math.round(friendly.meters / metersPerPx), 20);
 
@@ -174,4 +216,10 @@ export class PlanetaryScaleBar {
     this.labelEl.textContent = `${friendly.text} (${bodyDisplay})`;
     this.barEl.style.width = `${pixelWidth}px`;
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkDefaultName.js').then((mod) => mod.scheduleBookmarkDefaultName());
 }

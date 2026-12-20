@@ -2,7 +2,10 @@
  * @module RadarChart
  * @description Renders synthetic (model) B-scan radargrams and A-scope echo power curves.
  * These plots are simulations, not observed SHARAD/MARSIS/REASON products.
+ * Horizon lines use the desktop default: red, 1px, widths 1–8.
  */
+
+import { defaultHorizonStyle, normalizeHorizonColor, normalizeHorizonWidth } from './radarHorizon.js';
 
 export class RadarChart {
   /**
@@ -14,6 +17,7 @@ export class RadarChart {
       : containerOrId;
     this.viewMode = '2d'; // '2d' (B-scan radargram) or '1d' (A-scope power curve)
     this.data = null;
+    this.horizonStyle = defaultHorizonStyle();
 
     if (this.container) {
       this.init();
@@ -58,6 +62,18 @@ export class RadarChart {
       this.btn2d.style.background = '#334155';
       this.render();
     });
+  }
+
+  setHorizonStyle(partial = {}) {
+    const next = { ...this.horizonStyle };
+    if (partial.color != null) next.color = normalizeHorizonColor(partial.color, this.horizonStyle.color);
+    if (partial.width != null) next.width = normalizeHorizonWidth(partial.width, this.horizonStyle.width);
+    this.horizonStyle = next;
+    if (this.canvas) {
+      this.canvas.dataset.horizonColor = next.color;
+      this.canvas.dataset.horizonWidth = String(next.width);
+    }
+    this.render();
   }
 
   setData(data) {
@@ -121,8 +137,12 @@ export class RadarChart {
         const rowIdx = this.data.twt.findIndex(t => t >= hz.twt);
         if (rowIdx >= 0) {
           const y = (rowIdx / numRows) * h;
-          ctx.strokeStyle = idx === 0 ? '#38bdf8' : (idx === this.data.horizons.length - 1 ? '#f43f5e' : '#fbbf24');
-          ctx.lineWidth = 1.5;
+          const horizonColor = this.horizonStyle.color;
+          const horizonWidth = this.horizonStyle.width;
+          ctx.strokeStyle = horizonColor;
+          ctx.lineWidth = horizonWidth;
+          this.canvas.dataset.horizonColor = horizonColor;
+          this.canvas.dataset.horizonWidth = String(horizonWidth);
           ctx.setLineDash([3, 3]);
           ctx.beginPath();
           ctx.moveTo(0, y);

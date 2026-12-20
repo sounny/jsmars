@@ -11,6 +11,7 @@ import { jmarsState } from '../../jmars-state.js';
 import { normalizeBodyKey } from '../../util/body.js';
 import { haversineDistance, sphericalPolygonArea, getPlanetaryRadius } from '../../util/geo.js';
 import { GEOLOGIC_PATTERNS } from './StyleEditor.js';
+import { syncShapeLabels } from './shapeLabel.js';
 
 /**
  * @class ShapeTable
@@ -170,6 +171,7 @@ export class ShapeTable {
    */
   refresh() {
     const shapes = this.shapeLayer.shapes;
+    syncShapeLabels(this.shapeLayer);
     this.countEl.textContent = `${shapes.length} shape${shapes.length !== 1 ? 's' : ''}`;
 
     const extraCols = this.getExtraColumns();
