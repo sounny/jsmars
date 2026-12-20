@@ -122,6 +122,7 @@ import { CraterLayer } from '../src/features/crater-counting/CraterLayer.js';
 import { formatCraterDiameter, normalizeCraterLineWeight } from '../src/features/crater-counting/craterDisplay.js';
 import { applyLeafletDrawPatch } from '../src/util/leaflet-draw-patch.js';
 import { formatGmlCoord, formatJmarsGml, parseJmarsGml } from '../src/features/shapes/GmlIO.js';
+import { normalizeProfileLineWidth } from '../src/features/profile/profileLineWidth.js';
 
 const expect = chai.expect;
 
@@ -19406,6 +19407,65 @@ describe('JMARS GML shape files', () => {
         expect(features[0].positions).to.deep.equal([[10, 20], [30, 40]]);
         expect(features[1].type).to.equal('point');
         expect(features[1].positions[0]).to.deep.equal([1, 2]);
+    });
+});
+
+describe('Profile line width (desktop 1–10, default 2)', () => {
+    it('snaps widths onto the desktop choices', () => {
+        expect(normalizeProfileLineWidth(2)).to.equal(2);
+        expect(normalizeProfileLineWidth(2.4)).to.equal(2);
+        expect(normalizeProfileLineWidth(0)).to.equal(1);
+        expect(normalizeProfileLineWidth(11)).to.equal(10);
+        expect(normalizeProfileLineWidth('nope')).to.equal(2);
+    });
+
+    it('restyles radial preview lines and finished spokes', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const tool = new RadialProfileTool(map);
+        try {
+            expect(tool.lineWidth).to.equal(2);
+            tool.setLineWidth(6);
+            tool.center = L.latLng(0, 0);
+            tool.onMouseMove({ latlng: L.latLng(1, 1) });
+            expect(tool.previewLine.options.weight).to.equal(6);
+            const spoke = L.polyline([[0, 0], [1, 1]], { weight: 2 }).addTo(tool.layerGroup);
+            tool.setLineWidth(9);
+            expect(spoke.options.weight).to.equal(9);
+            expect(tool.previewLine.options.weight).to.equal(9);
+            tool.setLineWidth(40);
+            expect(tool.lineWidth).to.equal(10);
+        } finally {
+            tool.deactivate();
+            map.remove();
+            mapDiv.remove();
+        }
+    });
+
+    it('restyles a linear profile line and the active draw stroke', () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const tool = new EnhancedProfileTool(map);
+        const drawn = L.polyline([[0, 0], [1, 1]], { weight: 3 }).addTo(tool.featureGroup);
+        tool.drawControl = {
+            options: { shapeOptions: { weight: 3 } },
+            _poly: { weight: 3, setStyle(style) { this.weight = style.weight; } }
+        };
+        try {
+            expect(tool.lineWidth).to.equal(2);
+            tool.setLineWidth(5);
+            expect(drawn.options.weight).to.equal(5);
+            expect(tool.drawControl.options.shapeOptions.weight).to.equal(5);
+            expect(tool.drawControl._poly.weight).to.equal(5);
+        } finally {
+            tool.deactivate();
+            map.remove();
+            mapDiv.remove();
+        }
     });
 });
 

@@ -28,6 +28,10 @@
 
 - **Crater outline, fill, and diameter label** (`CraterLayer`, `craterDisplay.js`): Crater Counting matches the desktop outline width (1 to 5, step 0.5, default 2), the fill checkbox, and the preview diameter string (`100 km` above 500 m, otherwise metres, half-even to two places). Shell cache `jsmars-shell-v1.8.19`.
 
+## Unreleased — Profile line width
+
+- **Profile line width** (`RadialProfileTool`, `EnhancedProfileTool`, `profileLineWidth.js`): Profiles has the desktop **Select width** control, integers 1 through 10. The default stays 2. It restyles radial lines, the radius preview, the linear draw stroke, and lines already on the map. Shell cache `jsmars-shell-v1.8.20`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

@@ -51,6 +51,11 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 4. Click **Calculate Profile** to generate vertical profiles up to 50 km altitude.
 5. Toggle between **Temp** $T(z)$, **Pressure** $P(z)$ (log scale), and **Wind** speed curves.
 
+### Elevation Profiles
+1. Open **Profiles** under Tools.
+2. **Select width** sets the map line from 1 to 10 pixels. The default is 2, matching the desktop profile stroke.
+3. **Linear Profile** draws a path. **Radial Profile** takes a center click and an edge click.
+
 ### Crater Counting & CSFD Isochron Dating
 1. Under **Crater Counting**, click **Start Crater Counting**.
 2. Resize the ghost circle cursor using the mouse scroll wheel, and click to digitize craters. The preview shows the circle diameter, for example `100 km`, or metres when the circle is 500 m or smaller. **Outline width** runs from 1 to 5. Uncheck **Fill craters** for an outline only, or **Visible circle diameter value** to hide that label.
