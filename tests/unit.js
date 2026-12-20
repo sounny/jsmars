@@ -215,6 +215,7 @@ import { formatDesktopCursor } from '../src/ui/cursorStatus.js';
 import { PAN_TITLE, middlePanBy, panShortcut } from '../src/ui/panTool.js';
 import { SHOW_LAYER_MANAGER_LABEL, showLayerManagerShortcut } from '../src/ui/showLayerManager.js';
 import { CONFIRM_EXIT_LABEL, CONFIRM_EXIT_MESSAGE, CONFIRM_EXIT_TITLE, leaveIsConfirmed, readConfirmExit, writeConfirmExit } from '../src/ui/confirmExit.js';
+import { MEASURE_TITLE, measureShortcut } from '../src/ui/measureShortcut.js';
 
 const expect = chai.expect;
 
@@ -20399,6 +20400,17 @@ describe('Confirm on exit', () => {
         expect(leaveIsConfirmed(false, false)).to.equal(true);
         expect(leaveIsConfirmed(true, true)).to.equal(true);
         expect(leaveIsConfirmed(true, false)).to.equal(false);
+    });
+});
+
+describe('Measure shortcut', () => {
+    it('recognizes the desktop Measure accelerator', () => {
+        expect(MEASURE_TITLE).to.equal('Measure   Ctrl+\u21E7-M');
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(measureShortcut({ key: 'M', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(measureShortcut({ key: 'm', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(measureShortcut({ key: 'n', ctrlKey: true, shiftKey: true })).to.equal(false);
     });
 });
 

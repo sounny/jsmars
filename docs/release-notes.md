@@ -192,6 +192,10 @@
 
 - **Options**: **Confirm on exit** is off by default. Turning it on asks the browser to confirm before the page is left. The legacy prompt text is `Exit JSMARS ?`. The choice is stored in this browser. Shell cache `jsmars-shell-v1.8.64`.
 
+## Unreleased — Measure shortcut
+
+- **Tools**: **Ctrl+Shift+M** selects the distance tool, the same accelerator as the desktop Measure command. Pressing it again leaves the tool selected. The Distance button tooltip reads `Measure   Ctrl+⇧-M`. Shell cache `jsmars-shell-v1.8.65`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
