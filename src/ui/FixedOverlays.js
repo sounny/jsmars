@@ -77,6 +77,8 @@ export class FixedOverlays {
     this.checkPanner = this.createToggle('Panner View', 'Minimap locator overview', 'panner');
     card.appendChild(this.checkPanner.container);
 
+    card.appendChild(this.createScaleUnits());
+
     this.container.appendChild(card);
   }
 
@@ -122,10 +124,63 @@ export class FixedOverlays {
     return { container: row, input };
   }
 
+  /**
+   * SI or Imperial scale, matching the desktop scale-bar focus panel.
+   * @returns {HTMLElement}
+   */
+  createScaleUnits() {
+    const row = document.createElement('div');
+    row.className = 'switch-toggle-row';
+
+    const labelGroup = document.createElement('div');
+    labelGroup.className = 'switch-label-group';
+
+    const mainLbl = document.createElement('label');
+    mainLbl.className = 'switch-main-label';
+    mainLbl.htmlFor = 'scale-units';
+    mainLbl.textContent = 'Scale units';
+
+    const subLbl = document.createElement('span');
+    subLbl.className = 'switch-sub-label';
+    subLbl.textContent = 'SI (km/m) or Imperial (mi/ft)';
+
+    labelGroup.appendChild(mainLbl);
+    labelGroup.appendChild(subLbl);
+
+    const select = document.createElement('select');
+    select.id = 'scale-units';
+    select.className = 'stamp-select';
+    select.setAttribute('aria-label', 'Scale bar units');
+    select.style.minHeight = '32px';
+    select.style.width = 'auto';
+    select.style.maxWidth = '11rem';
+    select.style.flex = '0 0 auto';
+    [
+      ['metric', 'SI (km/m)'],
+      ['imperial', 'Imperial (mi/ft)']
+    ].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', () => {
+      jmarsState.setScaleUnits(select.value);
+    });
+    this.scaleUnitsSelect = select;
+
+    row.appendChild(labelGroup);
+    row.appendChild(select);
+    return row;
+  }
+
   updateUI(overlays) {
     if (this.checkGraticule) this.checkGraticule.input.checked = !!overlays.graticule;
     if (this.checkLabels) this.checkLabels.input.checked = !!overlays.labels;
     if (this.checkPanner) this.checkPanner.input.checked = !!overlays.panner;
+    if (this.scaleUnitsSelect) {
+      this.scaleUnitsSelect.value = overlays.scaleUnits === 'imperial' ? 'imperial' : 'metric';
+    }
   }
 
   applyState(overlays) {

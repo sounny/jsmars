@@ -8,6 +8,7 @@
  */
 import { jmarsState } from '../jmars-state.js';
 import { EVENTS } from '../constants.js';
+import { installShapePoints } from '../features/shapes/shapePoint.js';
 
 /**
  * @class LayerManager
@@ -32,6 +33,7 @@ export class LayerManager {
     this.settingsContent = null;
     this.settingsTitle = null;
     this.lastFocusedElement = null;
+    installShapePoints();
 
     if (!this.container) {
       console.error(`LayerManager container not found.`);
