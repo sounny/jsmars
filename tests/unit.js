@@ -223,6 +223,7 @@ import { SHAPE_TITLE, shapeShortcut } from '../src/ui/shapeShortcut.js';
 import { AUTOCLOSE_LABEL, AUTOCLOSE_TITLE, readAutocloseAddLayer, writeAutocloseAddLayer } from '../src/ui/autocloseAddLayer.js';
 import { RESIZE_LABEL, UNDO_RESIZE_LABEL, dragIsLargeEnough } from '../src/ui/resizeMainView.js';
 import { WINDOW_BOUNDS_LABEL, formatWindowBound, formatWindowBounds } from '../src/ui/windowBounds.js';
+import { RESET_LAYERS_LABEL, RESET_LAYERS_MESSAGE, defaultLayerId } from '../src/ui/resetLayers.js';
 
 const expect = chai.expect;
 
@@ -20521,6 +20522,16 @@ describe('Copy Window Bounds', () => {
         expect(WINDOW_BOUNDS_LABEL).to.equal('Copy Window Bounds');
         expect(formatWindowBound(-0)).to.equal('0');
         expect(formatWindowBounds(10.5, -20, 30, -40.25)).to.equal('10.5 -20 30 -40.25');
+    });
+});
+
+describe('Reset Layers', () => {
+    it('names the desktop confirm and the body default layer', () => {
+        expect(RESET_LAYERS_LABEL).to.equal('Reset Layers');
+        expect(RESET_LAYERS_MESSAGE).to.equal('Are you sure you want to reset the layers?');
+        expect(defaultLayerId('mars')).to.equal('mars_viking');
+        expect(defaultLayerId('Moon')).to.equal('moon_lro_wac');
+        expect(defaultLayerId('not-a-body')).to.equal('mars_viking');
     });
 });
 

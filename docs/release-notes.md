@@ -224,6 +224,10 @@
 
 - **Map**: **Bounds** copies the current view as `north south east west`, the same order as the desktop Copy Window Bounds command. A status line confirms the copy. Shell cache `jsmars-shell-v1.8.72`.
 
+## Unreleased — Reset Layers
+
+- **Layers**: **Reset Layers** asks “Are you sure you want to reset the layers?” and then restores the current body's default layer. Cancel leaves the stack unchanged. Shell cache `jsmars-shell-v1.8.73`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
