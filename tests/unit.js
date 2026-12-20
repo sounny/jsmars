@@ -176,6 +176,7 @@ import {
     normalizeHorizonColor,
     normalizeHorizonWidth
 } from '../src/features/radar/radarHorizon.js';
+import { pannerRectStyle } from '../src/ui/pannerDisplay.js';
 
 const expect = chai.expect;
 
@@ -19864,6 +19865,16 @@ describe('Radar horizon style', () => {
         expect(normalizeHorizonWidth('3', 1)).to.equal(3);
         expect(normalizeHorizonColor('#FF0000', '#000000')).to.equal('#ff0000');
         expect(normalizeHorizonColor('<svg>', '#ff0000')).to.equal('#ff0000');
+    });
+});
+
+describe('Panner view outline', () => {
+    it('uses the desktop red hairline with no fill', () => {
+        const style = pannerRectStyle();
+        expect(style.color).to.equal('#ff0000');
+        expect(style.weight).to.equal(1);
+        expect(style.fill).to.equal(false);
+        expect(style.fillOpacity).to.equal(0);
     });
 });
 

@@ -76,6 +76,10 @@
 
 - **Radar horizons** (`RadarChart`): Synthetic horizon lines use the desktop stamp-horizon defaults. The color starts red (`#ff0000`). The width starts at 1 and can be 1–8. Changing either redraws the model radargram. The plot remains a simulation, not an observed SHARAD, MARSIS, or REASON product. Shell cache `jsmars-shell-v1.8.32`.
 
+## Unreleased — Panner view outline
+
+- **Panner** (`Panner`): The overview rectangle matches the desktop panner. It is a red (`#ff0000`) hairline outline with no fill. Clicking the overview still recenters the main map. Shell cache `jsmars-shell-v1.8.33`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
