@@ -119,6 +119,7 @@ import {
     SpaceCampCopilot
 } from '../src/features/spacecamp/SpaceCampCopilot.js';
 import { CraterLayer } from '../src/features/crater-counting/CraterLayer.js';
+import { formatCraterDiameter, normalizeCraterLineWeight } from '../src/features/crater-counting/craterDisplay.js';
 import { applyLeafletDrawPatch } from '../src/util/leaflet-draw-patch.js';
 import { formatGmlCoord, formatJmarsGml, parseJmarsGml } from '../src/features/shapes/GmlIO.js';
 
@@ -19182,12 +19183,44 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
             expect(map.hasLayer(crater.layerGroup)).to.be.true;
             crater.deactivate();
             expect(map.hasLayer(crater.layerGroup)).to.be.true;
+
+            crater.setRadius(50000, { custom: true });
+            crater.setDisplay({ lineWeight: 4, fill: false, showDiameter: true });
+            crater.activate();
+            expect(crater.ghostCircle.options.weight).to.equal(4);
+            expect(crater.ghostCircle.options.fillOpacity).to.equal(0);
+            expect(crater.ghostCircle.getTooltip().getContent().textContent).to.equal('100 km');
+            crater.addCrater({ id: 'outline', lat: 0, lng: 0, diameter: 1500 });
+            expect(crater.craters[0].layer.options.weight).to.equal(4);
+            expect(crater.craters[0].layer.options.fillOpacity).to.equal(0);
+            crater.setDisplay({ fill: true, showDiameter: false, lineWeight: 1.2 });
+            expect(crater.lineWeight).to.equal(1);
+            expect(crater.ghostCircle.options.fillOpacity).to.equal(0.1);
+            expect(crater.ghostCircle.getTooltip()).to.equal(null);
+            expect(crater.craters[0].layer.options.fillOpacity).to.equal(0.2);
         } finally {
             crater.deactivate();
             map.remove();
             mapDiv.remove();
             jmarsState.reset();
         }
+    });
+
+    it('formats crater diameters with the desktop 500 m rule and half-even rounding', () => {
+        expect(formatCraterDiameter(100000)).to.equal('100 km');
+        expect(formatCraterDiameter(1500)).to.equal('1.5 km');
+        expect(formatCraterDiameter(1250)).to.equal('1.25 km');
+        expect(formatCraterDiameter(1235)).to.equal('1.24 km');
+        expect(formatCraterDiameter(1225)).to.equal('1.22 km');
+        expect(formatCraterDiameter(501)).to.equal('0.5 km');
+        expect(formatCraterDiameter(500)).to.equal('500 m');
+        expect(formatCraterDiameter(250.4)).to.equal('250.4 m');
+        expect(formatCraterDiameter(-1)).to.equal('');
+        expect(normalizeCraterLineWeight(2)).to.equal(2);
+        expect(normalizeCraterLineWeight(1.25)).to.equal(1.5);
+        expect(normalizeCraterLineWeight(0)).to.equal(1);
+        expect(normalizeCraterLineWeight(9)).to.equal(5);
+        expect(normalizeCraterLineWeight('nope')).to.equal(2);
     });
 
     it('formats areas >= 100,000 m² as km² via applyLeafletDrawPatch GeometryUtil.readableArea', () => {
