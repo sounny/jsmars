@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Grid Label Outline
+
+- **Grid Label Outline**: Lat/Lon Grid coordinate labels can use a chosen outline color. Labels start with no outline. Shell cache `jsmars-shell-v1.8.135`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
