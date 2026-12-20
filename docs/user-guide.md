@@ -148,6 +148,7 @@ The main map shows a circled **M** at the bottom left. The panner shows a circle
 - Customize line color, opacity, major/minor divisions, and coordinate notation formats ($0^\circ-360^\circ\text{ E}$, $\pm 180^\circ$, $0^\circ-360^\circ\text{ W}$).
 - **Visible on Panner:** When the Lat/Lon Grid is shown, the same major lines also draw on the Panner View. The checkbox starts on. Panner labels stay off.
 - **Visible on 3D:** When the Lat/Lon Grid is shown, switching to the 3D globe also turns on the globe grid. The checkbox starts on.
+- **Label Font and Color:** Set the coordinate label color and size. Labels start at 10px in the grid color.
 
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.

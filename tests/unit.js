@@ -342,6 +342,11 @@ import {
     readGridGlobeVisible,
     writeGridGlobeVisible
 } from '../src/ui/gridGlobe.js';
+import {
+    normalizeGridLabelStyle,
+    readGridLabelStyle,
+    writeGridLabelStyle
+} from '../src/ui/gridLabelStyle.js';
 
 const expect = chai.expect;
 
@@ -21455,6 +21460,20 @@ describe('Grid on 3D', () => {
         expect(globeGridDesired({ gridActive: true, visibleOn3d: true, view3d: false })).to.equal(false);
         expect(globeGridDesired({ gridActive: false, visibleOn3d: true, view3d: true })).to.equal(false);
         expect(globeGridDesired({ gridActive: true, visibleOn3d: false, view3d: true })).to.equal(false);
+    });
+});
+
+describe('Grid label font and color', () => {
+    it('defaults to the current label style and stores a later choice', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridLabelStyle(memory)).to.deep.equal({ color: '#38bdf8', size: 10 });
+        expect(normalizeGridLabelStyle({ color: 'red', size: 99 })).to.deep.equal({ color: '#38bdf8', size: 10 });
+        writeGridLabelStyle(memory, { color: '#FF00AA', size: 16 });
+        expect(readGridLabelStyle(memory)).to.deep.equal({ color: '#ff00aa', size: 16 });
     });
 });
 

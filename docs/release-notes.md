@@ -420,6 +420,10 @@
 
 - **Grid on 3D**: Showing the Lat/Lon Grid and switching to the 3D globe turns on the globe grid. Visible on 3D starts on. Shell cache `jsmars-shell-v1.8.123`.
 
+## Unreleased — Grid Label Font and Color
+
+- **Grid Label Font and Color**: Lat/Lon Grid coordinate labels can use a chosen color and size. Labels start at 10px in the grid color. Shell cache `jsmars-shell-v1.8.124`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

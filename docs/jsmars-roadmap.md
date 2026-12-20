@@ -79,6 +79,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Graticule labels**: solid 10° lines labeled N/S and east 0–360 at the view edge.
     - [x] **Grid on Panner**: The Lat/Lon Grid can draw its major lines on the panner.
     - [x] **Grid on 3D**: The Lat/Lon Grid can turn on the globe grid.
+    - [x] **Grid Label Font and Color**: Coordinate labels can use a chosen color and size.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
 - [x] **Confirm on exit**: Optional browser leave confirmation, off by default and remembered locally.
     - [x] **North Arrow**: Simple directional indicator.
