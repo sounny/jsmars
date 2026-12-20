@@ -32,6 +32,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import { isInvestigateShortcut } from '../src/ui/investigateShortcut.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -21700,6 +21701,16 @@ describe('Grid label outline', () => {
         expect(writeGridLabelOutline(memory, '#F8FAFC')).to.equal('#f8fafc');
         expect(readGridLabelOutline(memory)).to.equal('#f8fafc');
         expect(gridLabelOutlineShadow('#f8fafc')).to.include('#f8fafc');
+    });
+});
+
+describe('Investigate shortcut', () => {
+    it('accepts Ctrl+Shift+C and ignores typing in a field', () => {
+        expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: true, key: 'C' })).to.equal(true);
+        expect(isInvestigateShortcut({ metaKey: true, shiftKey: true, key: 'c' })).to.equal(true);
+        expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: false, key: 'c' })).to.equal(false);
+        expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: true, key: 'c', target: { tagName: 'INPUT' } })).to.equal(false);
+        expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: true, key: 'e' })).to.equal(false);
     });
 });
 

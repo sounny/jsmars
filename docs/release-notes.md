@@ -1,5 +1,9 @@
 # JSMARS Release Notes
 
+## Unreleased — Investigate shortcut
+
+- **Investigate shortcut**: Ctrl+Shift+C toggles the Investigate Point tool. Shell cache `jsmars-shell-v1.8.137`.
+
 ## JMARS GML shape import and export
 **Date:** 2026-12-14
 
