@@ -339,3 +339,9 @@ export function formatSubSolarCoord(latDeg, lonEastDeg) {
   const lonHemi = lonWrapped >= 0 ? 'E' : 'W';
   return `${Math.abs(latDeg).toFixed(1)}\u00b0${latHemi}, ${Math.abs(lonWrapped).toFixed(1)}\u00b0${lonHemi}`;
 }
+
+import { scheduleViewLog } from '../ui/viewLog.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the sidebar exist.
+scheduleViewLog();

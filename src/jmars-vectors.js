@@ -12,6 +12,7 @@
  * @requires StyleEditor
  */
 import { StyleEditor } from './features/shapes/StyleEditor.js';
+import { applyDesktopShapeStyle } from './features/shapes/shapeStyle.js';
 
 /**
  * @class JMARSVectors
@@ -88,6 +89,13 @@ export class JMARSVectors {
     });
 
     this.map.addControl(this.drawControl);
+
+    // Apply desktop outline/fill before ShapeLayer records the layer style.
+    // Skip geometries owned by measure, sampling, or profile tools.
+    this.map.on('draw:created', (e) => {
+      if (this.map._exclusiveDrawOwner || e._handledByTool) return;
+      applyDesktopShapeStyle(e.layer);
+    });
 
     // Handle newly created shapes ONLY when not delegated to ShapeLayer
     // and not owned by an exclusive measurement/sampling/profile tool.
