@@ -83,6 +83,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Minor Grid Labels**: Minor lat/lon lines can show coordinate labels.
     - [x] **Minor Line Color**: Minor grid lines can use a chosen color.
     - [x] **Minor Line Width**: Minor grid lines can use a width from 1 to 10.
+    - [x] **Grid Label Outline**: Coordinate labels can use a chosen outline color.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
 - [x] **Confirm on exit**: Optional browser leave confirmation, off by default and remembered locally.
     - [x] **Ruler Color**: The map scale bar can use a chosen color.

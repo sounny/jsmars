@@ -400,6 +400,12 @@ import {
     readGridMinorWidth,
     writeGridMinorWidth
 } from '../src/ui/gridMinorWidth.js';
+import {
+    gridLabelOutlineShadow,
+    normalizeGridLabelOutline,
+    readGridLabelOutline,
+    writeGridLabelOutline
+} from '../src/ui/gridLabelOutline.js';
 
 const expect = chai.expect;
 
@@ -21678,6 +21684,22 @@ describe('Minor grid line width', () => {
         expect(normalizeGridMinorWidth('4px')).to.equal(null);
         expect(writeGridMinorWidth(memory, 4)).to.equal(4);
         expect(readGridMinorWidth(memory)).to.equal(4);
+    });
+});
+
+describe('Grid label outline', () => {
+    it('leaves labels without an outline until a valid color is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridLabelOutline(memory)).to.equal(null);
+        expect(normalizeGridLabelOutline('black')).to.equal(null);
+        expect(gridLabelOutlineShadow('black')).to.equal('');
+        expect(writeGridLabelOutline(memory, '#F8FAFC')).to.equal('#f8fafc');
+        expect(readGridLabelOutline(memory)).to.equal('#f8fafc');
+        expect(gridLabelOutlineShadow('#f8fafc')).to.include('#f8fafc');
     });
 });
 
