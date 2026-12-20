@@ -444,6 +444,10 @@
 
 - **Ruler Length %**: Map Options → Display Overlays can set the map scale bar length from 0 to 100 percent of the map width. The ruler starts at 20%. Shell cache `jsmars-shell-v1.8.129`.
 
+## Unreleased — Scale Label Color
+
+- **Label Color**: Map Options → Display Overlays can set the scale label color. The label keeps its starting color until a color is chosen. Shell cache `jsmars-shell-v1.8.130`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

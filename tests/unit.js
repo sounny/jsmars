@@ -374,6 +374,11 @@ import {
     scaleRulerMaxWidth,
     writeScaleRulerLength
 } from '../src/ui/scaleRulerLength.js';
+import {
+    normalizeScaleLabelColor,
+    readScaleLabelColor,
+    writeScaleLabelColor
+} from '../src/ui/scaleLabelColor.js';
 
 const expect = chai.expect;
 
@@ -21574,6 +21579,20 @@ describe('Scale bar ruler length', () => {
         expect(scaleRulerMaxWidth(1002, 20)).to.equal(200);
         writeScaleRulerLength(memory, 40);
         expect(readScaleRulerLength(memory)).to.equal(40);
+    });
+});
+
+describe('Scale label color', () => {
+    it('leaves the label unchanged until a valid color is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelColor(memory)).to.equal(null);
+        expect(normalizeScaleLabelColor('blue')).to.equal(null);
+        expect(writeScaleLabelColor(memory, '#22C55E')).to.equal('#22c55e');
+        expect(readScaleLabelColor(memory)).to.equal('#22c55e');
     });
 });
 
