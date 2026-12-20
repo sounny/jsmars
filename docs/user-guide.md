@@ -103,7 +103,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Quick Command Palette (`Ctrl+K` / `⌘+K`):** Click **Search / Cmd** at the top of the map or press **Ctrl+K** anywhere to jump to IAU landmarks (typo-tolerant fuzzy search), fly directly to `lat, lon` coordinates, recall saved bookmarks, switch planetary bodies, toggle **2D | 3D**, or launch any science tool.
 - **Pan:** Click and drag the map.
 - **Zoom:** Use the +/- buttons or your mouse wheel.
-- **Coordinates:** View current Latitude/Longitude in the status bar. Click the format button to cycle between $E180$, $E360$, and $DMS$.
+- **Coordinates:** View current latitude and longitude in the status bar. Click the format button to cycle **E180**, **E360**, **W360**, and **DMS**. Under **Map Options → Viewpoint**, switch **Planetocentric / Planetographic** (desktop ocentric → ographic, `atan(tan(lat) / (polar/equatorial)²)`) and east or west longitude. The status bar and the coordinate card use the same setting. The map itself stays planetocentric.
 - **Map Viewpoints:** Use the Map Options panel to jump between Global Equirectangular, North Polar (Planum Boreum), and South Polar (Planum Australe) views.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion. Under **Map Options → Display Overlays → Scale units**, switch **SI (km/m)** and **Imperial (mi/ft)**. The map bar and the status-bar scale use the same setting. Imperial lengths use the desktop factors `0.621371192` mi/km and `3280.83989376` ft/km.
 

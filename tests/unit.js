@@ -429,6 +429,20 @@ describe('Geographic Utilities & Projections', () => {
         expect(east360).to.include('315');
     });
 
+    it('should format planetographic latitude with the desktop ocentric-to-ographic scalar', () => {
+        // Util.ocentric2ographic: atan(tan(lat) / (polar/equat)^2), Mars radii 3396.2 / 3376.2
+        const ratio = (3396.2 / 3376.2) ** 2;
+        const expected = Math.atan(ratio * Math.tan(45 * Math.PI / 180)) * 180 / Math.PI;
+        const graphic = toGraphic(45, 'mars');
+        expect(graphic).to.be.closeTo(expected, 1e-9);
+        expect(graphic).to.be.greaterThan(45);
+
+        const text = formatLatLon(45, 77.58, { latFormat: 'graphic', lonFormat: 'west360', body: 'mars' });
+        const [latStr, lonStr] = text.split(', ');
+        expect(Number(latStr)).to.be.closeTo(expected, 1e-6);
+        expect(Number(lonStr)).to.be.closeTo(282.42, 0.001);
+    });
+
     it('should compute spherical polygon area', () => {
         const polygon = [
             { lat: 0, lng: 0 },

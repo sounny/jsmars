@@ -16,6 +16,10 @@
 
 - **Scale units** (`PlanetaryScaleBar`, `StatusBar`, Display Overlays): the map scale bar and the status-bar scale can switch between **SI (km/m)** and **Imperial (mi/ft)**, matching the desktop scale layer (`ScaleLView` factors `0.621371192` mi/km and `3280.83989376` ft/km). Default remains SI. Shell cache `jsmars-shell-v1.8.14`.
 
+## Unreleased — Planetographic latitude readout
+
+- **Ocentric / Ographic** (`ProjectionManager`, `StatusBar`): Map Options can show planetographic latitude on the coordinate card and the status bar. The conversion is the desktop one, `atan(tan(lat) / (polar/equatorial)²)`, using the body's radii. Longitude **W360** is on the status-bar cycle and follows the same panel. Map positions stay planetocentric. Shell cache `jsmars-shell-v1.8.16`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

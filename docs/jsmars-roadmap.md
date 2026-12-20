@@ -30,6 +30,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
 - [x] **Scalebar**: Custom scale bar in **SI (km/m)** or **Imperial (mi/ft)** (Display Overlays → Scale units; desktop conversion factors).
     - [x] **North Arrow**: Simple directional indicator.
+    - [x] **Ocentric / Ographic readout**: Status bar and coordinate card follow the desktop latitude conversion and E180 / E360 / W360.
 
 ## Phase 3: Science Tools (Feature Modules)
 ### 3.1 Crater Counting Tool (Foundation Implemented)
