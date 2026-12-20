@@ -302,6 +302,10 @@ import {
     formatBookmarkPlace,
     renameBookmark
 } from '../src/ui/bookmarkEdit.js';
+import {
+    BOOKMARK_SEARCH_LABEL,
+    bookmarkMatches
+} from '../src/ui/bookmarkSearch.js';
 
 const expect = chai.expect;
 
@@ -21195,6 +21199,17 @@ describe('Edit Bookmark', () => {
         expect(renameBookmark(bookmark, '  <b>Ridge</b>  ')).to.deep.equal({ ok: true, name: '<b>Ridge</b>' });
         expect(bookmark.name).to.equal('<b>Ridge</b>');
         expect(formatBookmarkPlace(bookmark)).to.equal('mars · 18.65°, -133.80°');
+    });
+});
+
+describe('Search Bookmarked Places', () => {
+    it('matches a bookmark name, body, or empty query', () => {
+        expect(BOOKMARK_SEARCH_LABEL).to.equal('Search Bookmarked Places');
+        expect(bookmarkMatches('Olympus Mons Summit MARS 18.65°, -133.80°', 'olympus')).to.equal(true);
+        expect(bookmarkMatches('Apollo 11 Tranquility Base MOON', 'moon')).to.equal(true);
+        expect(bookmarkMatches('Gale Crater MARS', 'tycho')).to.equal(false);
+        expect(bookmarkMatches('Gale Crater', '   ')).to.equal(true);
+        expect(bookmarkMatches('<b>Ridge</b>', '<b>ridge')).to.equal(true);
     });
 });
 

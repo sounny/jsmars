@@ -207,6 +207,7 @@ Open **Mars Solar Time & Ephemeris** in the Tools list. The **Time** box accepts
 - **Restore Zoom on Selection:** Under Saved Views, this option is off by default, matching desktop JMARS. Choosing a bookmark then pans to that place and keeps the current zoom. Turn it on to also apply the zoom saved with the bookmark.
 - **Export to CSV:** Under Saved Views, **Export to CSV** downloads the bookmarks. Columns are east longitude, latitude, name, zoom, and body. Desktop labels, pixels-per-degree, and projection center are not stored on these bookmarks.
 - **Edit Bookmark:** Under Saved Views, **Edit** opens the bookmark name and place. Save stores the new name. An empty name is rejected. Desktop menu labels are not stored on these bookmarks.
+- **Search Bookmarked Places:** Under Saved Views, type a name, body, or coordinates to filter the bookmark list. Clear the field to show every saved view again.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion.
 - **Confirm on exit:** The **Confirm on exit** control on the map is off by default. Turn it on to have the browser ask before leaving the page. The choice is remembered in this browser.
 
