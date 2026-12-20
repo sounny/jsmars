@@ -57,6 +57,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Report a Problem:** **Report a Problem**, next to About, asks for an email and how to recreate the problem. **SEND** copies that report plus a local debug summary to the clipboard. It does not send the report anywhere by itself.
 - **File Cache:** **Manage File Cache**, next to About, shows how many megabytes the browser cache is using. **CLEAN** deletes those cache files and leaves saved settings in place.
 - **Longitude System:** Map Options → **Longitude System** shows the map center as Positive East 0 to 360, Positive East -180 to 180, Positive West 0 to 360, or Positive West -180 to 180. The choice is remembered in this browser.
+- **Latitude System:** Map Options → **Latitude System** shows the map center as **Ocentric** or **Ographic**. Ographic uses the body ellipsoid. The choice is remembered in this browser.
 
 ## Planetary Science Tools
 

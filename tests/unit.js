@@ -241,6 +241,7 @@ import { LOCATION_INVALID, LOCATION_LATITUDE, LOCATION_TOOLTIP, parseLocationInp
 import { REPORT_COPIED, REPORT_EMAIL_INVALID, REPORT_EMAIL_REQUIRED, buildReport, isReportEmail, reportDebugText, reportEmailLabel } from '../src/ui/reportProblem.js';
 import { FILE_CACHE_NOTE, FILE_CACHE_USING, formatCacheMegabytes } from '../src/ui/fileCache.js';
 import { formatLongitudeSystem, normalizeLongitudeSystem } from '../src/ui/longitudeSystem.js';
+import { formatLatitudeSystem, normalizeLatitudeSystem } from '../src/ui/latitudeSystem.js';
 
 const expect = chai.expect;
 
@@ -20713,6 +20714,22 @@ describe('Longitude System', () => {
         expect(formatLongitudeSystem(190, 'nope')).to.equal('');
         expect(normalizeLongitudeSystem('west180')).to.equal('west180');
         expect(normalizeLongitudeSystem('nope')).to.equal('east360');
+    });
+});
+
+describe('Latitude System', () => {
+    it('shows ocentric latitude and converts ographic latitude with the body ellipsoid', () => {
+        expect(formatLatitudeSystem(45, 'ocentric', 'mars')).to.equal('45.000°');
+        expect(formatLatitudeSystem(0, 'ographic', 'mars')).to.equal('0.000°');
+        expect(formatLatitudeSystem(90, 'ographic', 'mars')).to.equal('90.000°');
+        expect(formatLatitudeSystem(-90, 'ographic', 'mars')).to.equal('-90.000°');
+        const graphic = `${toGraphic(45, 'mars').toFixed(3)}°`;
+        expect(formatLatitudeSystem(45, 'ographic', 'mars')).to.equal(graphic);
+        expect(graphic).to.not.equal('45.000°');
+        expect(formatLatitudeSystem(-45, 'ographic', 'mars')).to.equal(`${toGraphic(-45, 'mars').toFixed(3)}°`);
+        expect(formatLatitudeSystem(10, 'nope', 'mars')).to.equal('');
+        expect(normalizeLatitudeSystem('ographic')).to.equal('ographic');
+        expect(normalizeLatitudeSystem('nope')).to.equal('ocentric');
     });
 });
 
