@@ -218,6 +218,7 @@ Open **Mars Solar Time & Ephemeris** in the Tools list. The **Time** box accepts
 - **Bookmark name:** A bookmark name cannot contain `/` or `\`. Saving such a name shows **Name may not contain path separator** and does not save the bookmark.
 - **Bookmarks by body:** Saved views lists only the bookmarks for the current body. Switching bodies shows that body's bookmarks. Export writes the current body's bookmarks.
 - **Bookmark order:** Saved views are listed by name, ignoring case. JSON export uses the same order.
+- **Default bookmark name:** Saving a view starts with the current latitude and longitude, in Lat, Lon order.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion.
 - **Confirm on exit:** The **Confirm on exit** control on the map is off by default. Turn it on to have the browser ask before leaving the page. The choice is remembered in this browser.
 

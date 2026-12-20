@@ -217,3 +217,9 @@ export class PlanetaryScaleBar {
     this.barEl.style.width = `${pixelWidth}px`;
   }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkDefaultName.js').then((mod) => mod.scheduleBookmarkDefaultName());
+}

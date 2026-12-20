@@ -328,6 +328,7 @@ import { isBlankBookmarkName } from '../src/ui/bookmarkEmptyName.js';
 import { bookmarkNameHasSeparator, bookmarkSeparatorMessage } from '../src/ui/bookmarkSeparator.js';
 import { bookmarksForBody } from '../src/ui/bookmarkBody.js';
 import { bookmarkSortName, readableBookmarkName, sortBookmarksByName } from '../src/ui/bookmarkSort.js';
+import { defaultBookmarkName } from '../src/ui/bookmarkDefaultName.js';
 
 const expect = chai.expect;
 
@@ -21369,6 +21370,15 @@ describe('Bookmark name order', () => {
         expect(readableBookmarkName('❄️ Korolev')).to.equal('Korolev');
         expect(sortBookmarksByName(bookmarks).map((bookmark) => bookmark.id)).to.deep.equal(['3', '1', '2', '4']);
         expect(bookmarks.map((bookmark) => bookmark.id)).to.deep.equal(['2', '1', '3', '4']);
+    });
+});
+
+describe('Default bookmark name', () => {
+    it('uses the current coordinates in Lat, Lon order', () => {
+        expect(defaultBookmarkName(18.65, -133.8)).to.equal('18.65°N, 133.8°W');
+        expect(defaultBookmarkName(-9.8, 76.4)).to.equal('9.8°S, 76.4°E');
+        expect(defaultBookmarkName(0, 360)).to.equal('0°N, 0°E');
+        expect(defaultBookmarkName(Number.NaN, 10)).to.equal('0°N, 0°E');
     });
 });
 

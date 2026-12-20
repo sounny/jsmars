@@ -139,6 +139,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Bookmark name**: A name with a path separator is rejected.
     - [x] **Bookmarks by body**: The saved-views list shows the current body's bookmarks.
     - [x] **Bookmark order**: Saved views are listed by name, ignoring case.
+    - [x] **Default bookmark name**: A new bookmark starts with the current coordinates.
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.

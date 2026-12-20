@@ -400,6 +400,10 @@
 
 - **Bookmarks**: Saved views and JSON export are ordered by name, ignoring case. Shell cache `jsmars-shell-v1.8.116`.
 
+## Unreleased — Default bookmark name
+
+- **Bookmarks**: Saving a view starts with the current latitude and longitude. Shell cache `jsmars-shell-v1.8.117`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
