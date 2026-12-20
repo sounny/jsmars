@@ -448,6 +448,10 @@
 
 - **Label Color**: Map Options → Display Overlays can set the scale label color. The label keeps its starting color until a color is chosen. Shell cache `jsmars-shell-v1.8.130`.
 
+## Unreleased — Scale Label Outline
+
+- **Label Outline**: Map Options → Display Overlays can set the scale label outline color. The label starts with no outline. Shell cache `jsmars-shell-v1.8.131`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

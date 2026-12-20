@@ -88,6 +88,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Label Font**: The scale label can use a chosen size.
     - [x] **Ruler Length %**: The map scale bar length can be set as a percent of the map width.
     - [x] **Label Color**: The scale label can use a chosen color.
+    - [x] **Label Outline**: The scale label can use a chosen outline color.
     - [x] **North Arrow**: Simple directional indicator.
     - [x] **Ocentric / Ographic readout**: Status bar and coordinate card follow the desktop latitude conversion and E180 / E360 / W360.
 

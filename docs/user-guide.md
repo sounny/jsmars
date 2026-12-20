@@ -232,6 +232,7 @@ Open **Mars Solar Time & Ephemeris** in the Tools list. The **Time** box accepts
 - **Label Font:** Under **Map Options → Display Overlays**, set the scale label size. The label starts at 10px.
 - **Ruler Length %:** Under **Map Options → Display Overlays**, set the map scale bar length from 0 to 100 percent of the map width. The ruler starts at 20%.
 - **Label Color:** Under **Map Options → Display Overlays**, set the scale label color. The label keeps its starting color until a color is chosen.
+- **Label Outline:** Under **Map Options → Display Overlays**, set the scale label outline color. The label starts with no outline.
 
 ## Troubleshooting
 - **"Loading map data..." stuck?** The map server might be slow or down. Try refreshing the page.

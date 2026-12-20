@@ -379,6 +379,12 @@ import {
     readScaleLabelColor,
     writeScaleLabelColor
 } from '../src/ui/scaleLabelColor.js';
+import {
+    normalizeScaleLabelOutline,
+    readScaleLabelOutline,
+    scaleLabelOutlineShadow,
+    writeScaleLabelOutline
+} from '../src/ui/scaleLabelOutline.js';
 
 const expect = chai.expect;
 
@@ -21593,6 +21599,22 @@ describe('Scale label color', () => {
         expect(normalizeScaleLabelColor('blue')).to.equal(null);
         expect(writeScaleLabelColor(memory, '#22C55E')).to.equal('#22c55e');
         expect(readScaleLabelColor(memory)).to.equal('#22c55e');
+    });
+});
+
+describe('Scale label outline', () => {
+    it('starts with no outline and stores a later color', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelOutline(memory)).to.equal(null);
+        expect(normalizeScaleLabelOutline('black')).to.equal(null);
+        expect(scaleLabelOutlineShadow(null)).to.equal('none');
+        expect(writeScaleLabelOutline(memory, '#F8FAFC')).to.equal('#f8fafc');
+        expect(readScaleLabelOutline(memory)).to.equal('#f8fafc');
+        expect(scaleLabelOutlineShadow('#f8fafc')).to.include('#f8fafc');
     });
 });
 
