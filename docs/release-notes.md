@@ -416,6 +416,10 @@
 
 - **Grid on Panner**: The Lat/Lon Grid draws its major lines on the Panner View. Visible on Panner starts on. Shell cache `jsmars-shell-v1.8.122`.
 
+## Unreleased — Grid on 3D
+
+- **Grid on 3D**: Showing the Lat/Lon Grid and switching to the 3D globe turns on the globe grid. Visible on 3D starts on. Shell cache `jsmars-shell-v1.8.123`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

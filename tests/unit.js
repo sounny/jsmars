@@ -337,6 +337,11 @@ import {
     readGridPannerVisible,
     writeGridPannerVisible
 } from '../src/ui/gridPanner.js';
+import {
+    globeGridDesired,
+    readGridGlobeVisible,
+    writeGridGlobeVisible
+} from '../src/ui/gridGlobe.js';
 
 const expect = chai.expect;
 
@@ -21433,6 +21438,23 @@ describe('Grid on panner', () => {
         expect(lines.lons).to.include(0);
         expect(lines.lons).to.include(-150);
         expect(lines.lats).to.not.include(90);
+    });
+});
+
+describe('Grid on 3D', () => {
+    it('defaults on and turns the globe grid on only in 3D', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridGlobeVisible(memory)).to.equal(true);
+        writeGridGlobeVisible(memory, false);
+        expect(readGridGlobeVisible(memory)).to.equal(false);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: true, view3d: true })).to.equal(true);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: true, view3d: false })).to.equal(false);
+        expect(globeGridDesired({ gridActive: false, visibleOn3d: true, view3d: true })).to.equal(false);
+        expect(globeGridDesired({ gridActive: true, visibleOn3d: false, view3d: true })).to.equal(false);
     });
 });
 
