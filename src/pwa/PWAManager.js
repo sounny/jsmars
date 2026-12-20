@@ -3,6 +3,8 @@
  * @description Progressive Web App (PWA) installation, update lifecycle,
  * service worker registration, and network connectivity state management.
  */
+import { installShowLayerManager } from '../ui/showLayerManager.js';
+
 export class PWAManager {
   constructor(options = {}) {
     this.options = options;
@@ -24,6 +26,9 @@ export class PWAManager {
    * Initialize PWA handlers, register Service Worker, and bind UI events.
    */
   async init() {
+    if (typeof window !== 'undefined' && window.jmars?.map) {
+      installShowLayerManager(window.jmars.map);
+    }
     this._bindNetworkEvents();
     if (!this.options?.suppressInstallPrompt) {
       this._bindInstallPrompt();
@@ -199,4 +204,10 @@ export class PWAManager {
       };
     }
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../ui/bookmarkLabels.js').then((mod) => mod.scheduleBookmarkLabels());
 }

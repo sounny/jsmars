@@ -1,4 +1,5 @@
 import { CSFDEngine } from './CSFDEngine.js';
+import { defaultCsfdChartStyle } from './csfdChartStyle.js';
 
 /**
  * @module CSFDChart
@@ -15,6 +16,7 @@ export class CSFDChart {
     this.ctx = null;
     this.lastCSFD = null;
     this.showIsochrons = true;
+    this.chartStyle = defaultCsfdChartStyle();
 
     if (this.container) {
       this.init();
@@ -74,6 +76,11 @@ export class CSFDChart {
   }
 
   draw() {
+    if (this.canvas) {
+      this.canvas.dataset.plotColor = this.chartStyle.plot;
+      this.canvas.dataset.tickColor = this.chartStyle.tick;
+      this.canvas.dataset.tickFont = String(this.chartStyle.fontPx);
+    }
     if (!this.lastCSFD || !this.lastCSFD.bins || this.lastCSFD.bins.length === 0) {
       this.drawEmpty();
       return;
@@ -82,7 +89,7 @@ export class CSFDChart {
     const ctx = this.ctx;
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const padL = 36;
+    const padL = 48;
     const padR = 10;
     const padT = 16;
     const padB = 24;
@@ -120,8 +127,8 @@ export class CSFDChart {
       ctx.lineTo(x, h - padB);
       ctx.stroke();
 
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '8px sans-serif';
+      ctx.fillStyle = this.chartStyle.tick;
+      ctx.font = `${this.chartStyle.fontPx}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText(logD === 0 ? '1km' : `10^${logD}`, x, h - 8);
     }
@@ -133,8 +140,8 @@ export class CSFDChart {
       ctx.lineTo(w - padR, y);
       ctx.stroke();
 
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '8px sans-serif';
+      ctx.fillStyle = this.chartStyle.tick;
+      ctx.font = `${this.chartStyle.fontPx}px sans-serif`;
       ctx.textAlign = 'right';
       ctx.fillText(`10^${logN}`, padL - 2, y + 3);
     }
@@ -173,10 +180,10 @@ export class CSFDChart {
       });
     }
 
-    // Draw Measured CSFD Points & Step Curve (Orange)
+    // Measured CSFD uses the desktop plot color. Isochrons stay separate.
     const bins = this.lastCSFD.bins.filter(b => b.cumulativeDensity > 0);
     if (bins.length > 0) {
-      ctx.strokeStyle = '#f97316';
+      ctx.strokeStyle = this.chartStyle.plot;
       ctx.lineWidth = 2;
       ctx.beginPath();
       bins.forEach((b, i) => {
@@ -188,7 +195,7 @@ export class CSFDChart {
       ctx.stroke();
 
       // Draw point markers
-      ctx.fillStyle = '#fb923c';
+      ctx.fillStyle = this.chartStyle.plot;
       bins.forEach(b => {
         const x = scaleX(b.diameterKm);
         const y = scaleY(b.cumulativeDensity);
@@ -202,7 +209,7 @@ export class CSFDChart {
     }
 
     // Title & Age Badge
-    ctx.fillStyle = '#f97316';
+    ctx.fillStyle = this.chartStyle.plot;
     ctx.font = '9px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(`CSFD: ~${this.lastCSFD.estimatedAgeGa} Ga (${this.lastCSFD.epoch})`, padL + 4, padT - 4);

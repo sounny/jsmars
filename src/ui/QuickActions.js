@@ -57,7 +57,7 @@ export class QuickActions {
         const input = document.createElement('input');
         input.type = 'text';
         input.id = 'quick-action-input';
-        input.placeholder = 'Type a command or lat, lon...';
+        input.placeholder = 'Type a command, lat lon, or DMS...';
         input.setAttribute('aria-label', 'Quick command input');
         input.style.cssText = 'flex:1; padding:6px 8px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f1f5f9; font-size:12px;';
 
