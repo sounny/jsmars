@@ -2287,6 +2287,12 @@ export class MCDEngine {
   }
 }
 
+import { scheduleCraterFocus } from '../../ui/craterFocus.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the crater table exist.
+scheduleCraterFocus();
+
 
 
 

@@ -35,6 +35,10 @@ export class ContourPanel {
 
         <div id="contour-controls" style="margin-top:10px; display:none">
           <div class="style-field">
+            <label for="ct-base">Base (m)</label>
+            <input type="number" id="ct-base" value="0" step="any" aria-label="Contour base elevation" style="width:100%; min-height:44px;">
+          </div>
+          <div class="style-field">
             <label>Interval: <span id="ct-step-val">1000</span> m</label>
             <input type="range" id="ct-step" min="100" max="5000" value="1000" step="100">
           </div>
@@ -69,10 +73,17 @@ export class ContourPanel {
       controls.style.display = active ? 'block' : 'none';
     });
 
+    const base = this.container.querySelector('#ct-base');
     const step = this.container.querySelector('#ct-step');
     const color = this.container.querySelector('#ct-color');
     const opacity = this.container.querySelector('#ct-opacity');
     const width = this.container.querySelector('#ct-width');
+
+    base.value = String(this.layer.baseElevation);
+    base.addEventListener('change', () => {
+      this.layer.setParams({ baseElevation: base.value });
+      base.value = String(this.layer.baseElevation);
+    });
 
     step.addEventListener('input', (e) => {
       this.container.querySelector('#ct-step-val').textContent = e.target.value;
