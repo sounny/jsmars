@@ -44,6 +44,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Reset Projection to 0N, 0E**: Recenter on the equator and prime meridian without changing zoom.
     - [x] **Graticule labels**: solid 10° lines labeled N/S and east 0–360 at the view edge.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
+- [x] **Confirm on exit**: Optional browser leave confirmation, off by default and remembered locally.
     - [x] **North Arrow**: Simple directional indicator.
     - [x] **Ocentric / Ographic readout**: Status bar and coordinate card follow the desktop latitude conversion and E180 / E360 / W360.
 

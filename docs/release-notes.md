@@ -188,6 +188,10 @@
 
 - **View**: **Show Layer Manager** opens the sidebar and expands the Layer Manager section. **Ctrl+H** is the desktop accelerator. Shell cache `jsmars-shell-v1.8.63`.
 
+## Unreleased — Confirm on exit
+
+- **Options**: **Confirm on exit** is off by default. Turning it on asks the browser to confirm before the page is left. The legacy prompt text is `Exit JSMARS ?`. The choice is stored in this browser. Shell cache `jsmars-shell-v1.8.64`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

@@ -214,6 +214,7 @@ import { zoomClickShortcut, zoomClickTarget } from '../src/ui/zoomClick.js';
 import { formatDesktopCursor } from '../src/ui/cursorStatus.js';
 import { PAN_TITLE, middlePanBy, panShortcut } from '../src/ui/panTool.js';
 import { SHOW_LAYER_MANAGER_LABEL, showLayerManagerShortcut } from '../src/ui/showLayerManager.js';
+import { CONFIRM_EXIT_LABEL, CONFIRM_EXIT_MESSAGE, CONFIRM_EXIT_TITLE, leaveIsConfirmed, readConfirmExit, writeConfirmExit } from '../src/ui/confirmExit.js';
 
 const expect = chai.expect;
 
@@ -20377,6 +20378,27 @@ describe('Show Layer Manager', () => {
         expect(showLayerManagerShortcut({ key: 'h', metaKey: true })).to.equal(false);
         expect(showLayerManagerShortcut({ key: 'h', ctrlKey: true, altKey: true })).to.equal(false);
         expect(showLayerManagerShortcut({ key: 'g', ctrlKey: true })).to.equal(false);
+    });
+});
+
+describe('Confirm on exit', () => {
+    it('stays off until the user opts in, then requires a yes to leave', () => {
+        expect(CONFIRM_EXIT_LABEL).to.equal('Confirm on exit');
+        expect(CONFIRM_EXIT_TITLE).to.equal('Ask for a confirmation on exit of JMARS.');
+        expect(CONFIRM_EXIT_MESSAGE).to.equal('Exit JSMARS ?');
+        const store = {
+            value: null,
+            getItem() { return this.value; },
+            setItem(_key, value) { this.value = value; }
+        };
+        expect(readConfirmExit(store)).to.equal(false);
+        writeConfirmExit(store, true);
+        expect(readConfirmExit(store)).to.equal(true);
+        writeConfirmExit(store, false);
+        expect(readConfirmExit(store)).to.equal(false);
+        expect(leaveIsConfirmed(false, false)).to.equal(true);
+        expect(leaveIsConfirmed(true, true)).to.equal(true);
+        expect(leaveIsConfirmed(true, false)).to.equal(false);
     });
 });
 
