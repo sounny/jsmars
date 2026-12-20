@@ -1,6 +1,7 @@
 import { jmarsState } from '../jmars-state.js';
 import { EVENTS } from '../constants.js';
 import { normalizeBodyKey, switchActiveBody } from '../util/body.js';
+import { installDesktopTimeField } from '../features/slider/timeField.js';
 
 /**
  * @module SessionManager
@@ -24,6 +25,7 @@ export class SessionManager {
         this.measureTool = measureTool;
         this.bookmarksTool = bookmarksTool;
         this.shapeLayer = shapeLayer;
+        installDesktopTimeField();
     }
 
     /**
@@ -192,4 +194,10 @@ export class SessionManager {
         element.click();
         document.body.removeChild(element);
     }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkCsvExport.js').then((mod) => mod.scheduleBookmarkCsvExport());
 }
