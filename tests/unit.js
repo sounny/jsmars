@@ -325,6 +325,7 @@ import { bookmarkDeleteMessage } from '../src/ui/bookmarkDelete.js';
 import { formatBookmarkTooltip } from '../src/ui/bookmarkTooltip.js';
 import { isBookmarkShortcut } from '../src/ui/bookmarkShortcut.js';
 import { isBlankBookmarkName } from '../src/ui/bookmarkEmptyName.js';
+import { bookmarkNameHasSeparator, bookmarkSeparatorMessage } from '../src/ui/bookmarkSeparator.js';
 
 const expect = chai.expect;
 
@@ -21326,6 +21327,16 @@ describe('Empty bookmark names', () => {
         expect(isBlankBookmarkName(null)).to.equal(true);
         expect(isBlankBookmarkName('Ridge')).to.equal(false);
         expect(isBlankBookmarkName('<b>ridge</b>')).to.equal(false);
+    });
+});
+
+describe('Bookmark path separators', () => {
+    it('rejects slash and backslash and names the separator', () => {
+        expect(bookmarkNameHasSeparator('ridge/north')).to.equal(true);
+        expect(bookmarkNameHasSeparator('ridge\\north')).to.equal(true);
+        expect(bookmarkNameHasSeparator('<b>ridge')).to.equal(false);
+        expect(bookmarkSeparatorMessage('ridge/north')).to.equal("Name may not contain path separator '/'");
+        expect(bookmarkSeparatorMessage('ridge\\north')).to.equal("Name may not contain path separator '\\'");
     });
 });
 

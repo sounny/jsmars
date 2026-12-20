@@ -136,6 +136,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Bookmark tooltip**: Show location, zoom, body, and name on a saved view.
     - [x] **Bookmark Current Place**: Ctrl+P saves the current map view.
     - [x] **Bookmark name**: A blank name is rejected and is not saved.
+    - [x] **Bookmark name**: A name with a path separator is rejected.
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.
