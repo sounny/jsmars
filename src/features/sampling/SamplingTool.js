@@ -3,6 +3,7 @@ import { jmarsState } from '../../jmars-state.js';
 import { EVENTS } from '../../constants.js';
 import { getPlanetaryRadius, sphericalPolygonArea } from '../../util/geo.js';
 import { applyLeafletDrawPatch } from '../../util/leaflet-draw-patch.js';
+import { buildSamplePopup } from './sampleValue.js';
 
 /**
  * @module SamplingTool
@@ -156,7 +157,9 @@ export class SamplingTool {
             fillOpacity: 0.8
         }).addTo(this.featureGroup);
         
-        marker.bindPopup(`Sample ${pointId}: Loading...`).openPopup();
+        const loading = document.createElement('div');
+        loading.textContent = `Sample ${pointId}: Loading...`;
+        marker.bindPopup(loading).openPopup();
 
         // Query Data
         const data = await this.queryLayers(latlng, e.containerPoint);
@@ -236,11 +239,7 @@ export class SamplingTool {
     }
 
     formatPopup(sample) {
-        let html = `<b>Sample ${sample.id}</b><br>Lat: ${sample.lat.toFixed(4)}, Lon: ${sample.lng.toFixed(4)}<hr>`;
-        sample.values.forEach(v => {
-            html += `<b>${v.name}:</b> ${v.value}<br>`;
-        });
-        return html;
+        return buildSamplePopup(sample);
     }
 
     /**

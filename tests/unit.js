@@ -199,6 +199,7 @@ import { parseDesktopCoordinateQuery } from '../src/util/coordinateQuery.js';
 import { ZOOM_FACTORS, ZOOM_MAX_LOG2, nearestZoomFactor, pixelsPerDegree, zoomForPpd, zoomFactorsForMaxZoom } from '../src/ui/zoomPpd.js';
 import { MINIMAP_VIEW_COLOR, MINIMAP_VIEW_WEIGHT, minimapViewRectOptions } from '../src/ui/minimapOutline.js';
 import { geographicPrjWkt } from '../src/features/export/georeferencePrj.js';
+import { buildSamplePopup, displaySampleValue, formatDesktopNumeric } from '../src/features/sampling/sampleValue.js';
 
 const expect = chai.expect;
 
@@ -20095,6 +20096,32 @@ describe('Desktop georeference projection', () => {
         expect(moon).to.contain('1737400.0,0.0');
         expect(geographicPrjWkt('not-a-body')).to.equal(mars);
         expect(geographicPrjWkt('earth')).to.contain('6371000.0,0.0');
+    });
+});
+
+describe('Desktop sample value readout', () => {
+    it('formats finite map values to five decimals with half-even rounding', () => {
+        expect(formatDesktopNumeric(1.2)).to.equal('1.20000');
+        expect(formatDesktopNumeric('1.234567')).to.equal('1.23457');
+        expect(formatDesktopNumeric('1.234565')).to.equal('1.23456');
+        expect(formatDesktopNumeric('1.234555')).to.equal('1.23456');
+        expect(formatDesktopNumeric(-1.234565)).to.equal('-1.23456');
+        expect(formatDesktopNumeric('nope')).to.equal(null);
+        expect(displaySampleValue('No Data')).to.equal('No Data');
+        expect(displaySampleValue('<b>1</b>')).to.equal('<b>1</b>');
+    });
+
+    it('builds the sample popup from text so markup-like values stay text', () => {
+        const el = buildSamplePopup({
+            id: '1',
+            lat: 18.65,
+            lng: 226.2,
+            values: [{ name: '<img src=x>', value: '1.2' }]
+        });
+        expect(el.querySelector('img')).to.equal(null);
+        expect(el.textContent).to.contain('<img src=x>');
+        expect(el.textContent).to.contain('1.20000');
+        expect(el.textContent).to.contain('Lat: 18.6500, Lon: 226.2000');
     });
 });
 

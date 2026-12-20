@@ -117,6 +117,10 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 2. Click **Distance** to draw a multi-segment polyline (computes planet-scaled geodesic length and initial forward **Azimuth** bearing $0^\circ\text{–}360^\circ$) or **Area** to draw a polygon (computes spherical **Area** and geodesic **Perimeter**).
 3. Measurements stay strictly isolated from the **Shapes** layer. Review values in the table, delete individual rows with **×**, or export to **GeoJSON** / **CSV**.
 
+## Point Sampling
+1. Open **Sampling** in the Tools list and click **Sample Point**, then click the map.
+2. Numeric layer values are shown to five decimal places (`0.00000`), matching the desktop map readout. Layer names and returned values are shown as text.
+
 ## Drawing Shapes, Geologic Patterns & Shapefile/WKT I/O
 1. Open the **Shapes** section under **Cartography & Geology** (or use the map draw toolbar).
 2. Select a geometry tool: **Point**, **Line**, **Polygon**, **Circle**, or **Rectangle**. A finished line or polygon uses the desktop shape style: a white outline, a solid red fill, and a line width of 1.
