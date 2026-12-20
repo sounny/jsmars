@@ -222,6 +222,7 @@ import { PROFILE_TITLE, profileShortcut } from '../src/ui/profileShortcut.js';
 import { SHAPE_TITLE, shapeShortcut } from '../src/ui/shapeShortcut.js';
 import { AUTOCLOSE_LABEL, AUTOCLOSE_TITLE, readAutocloseAddLayer, writeAutocloseAddLayer } from '../src/ui/autocloseAddLayer.js';
 import { RESIZE_LABEL, UNDO_RESIZE_LABEL, dragIsLargeEnough } from '../src/ui/resizeMainView.js';
+import { WINDOW_BOUNDS_LABEL, formatWindowBound, formatWindowBounds } from '../src/ui/windowBounds.js';
 
 const expect = chai.expect;
 
@@ -20512,6 +20513,14 @@ describe('Resize Main View', () => {
         expect(dragIsLargeEnough(40, 2)).to.equal(false);
         expect(dragIsLargeEnough(8, 8)).to.equal(true);
         expect(dragIsLargeEnough(-30, 20)).to.equal(true);
+    });
+});
+
+describe('Copy Window Bounds', () => {
+    it('writes north south east west in the desktop order', () => {
+        expect(WINDOW_BOUNDS_LABEL).to.equal('Copy Window Bounds');
+        expect(formatWindowBound(-0)).to.equal('0');
+        expect(formatWindowBounds(10.5, -20, 30, -40.25)).to.equal('10.5 -20 30 -40.25');
     });
 });
 

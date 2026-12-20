@@ -166,6 +166,7 @@ The main map shows a circled **M** at the bottom left. The panner shows a circle
 - **Reset Projection to 0N, 0E:** The **0N, 0E** button at the top-right of the map recenters on the equator and prime meridian and keeps the current zoom.
 - **Coordinates:** View current Latitude/Longitude in the status bar. Click the format button to cycle between $E180$, $E360$, and $DMS$.
 - **Coordinates:** View current Latitude/Longitude in the status bar. Click the format button to cycle between $E180$, $E360$, and $DMS$. Moving the pointer over the map also prints the desktop cursor line, such as `OCENTRIC  0°N, 10°E `. Southern latitudes use S, and longitude is east-positive from 0° to 360°.
+- **Copy Window Bounds:** Click **Bounds** to copy the current view as `north south east west`, the same order as the desktop window-bounds line.
 - **Map Viewpoints:** Use the Map Options panel to jump between Global Equirectangular, North Polar (Planum Boreum), and South Polar (Planum Australe) views.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion. Under **Map Options → Display Overlays → Scale units**, switch **SI (km/m)** and **Imperial (mi/ft)**. The map bar and the status-bar scale use the same setting. Imperial lengths use the desktop factors `0.621371192` mi/km and `3280.83989376` ft/km.
 

@@ -42,6 +42,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **M & P view marks**: Circled M on the main map and P on the panner, with a remembered Hide M & P Icons option.
     - [x] **Selection tool**: `Ctrl+Shift+D` returns to the pointer and leaves Selection selected, matching the desktop Selection command.
     - [x] **Resize Main View**: Drag a box to fit the map to that extent, with Undo Entire Surface Resize restoring the previous center and zoom.
+    - [x] **Copy Window Bounds**: Copies the current view as north, south, east, west, matching the desktop clipboard line.
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
 - [x] **Scalebar**: Custom scale bar in **SI (km/m)** or **Imperial (mi/ft)** (Display Overlays → Scale units; desktop conversion factors).
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing, line width 1–10, and line color.
