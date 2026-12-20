@@ -81,6 +81,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 ### Planetary Lat/Lon Graticule Grid
 - Toggle the **Lat/Lon Grid** in the sidebar to overlay adaptive planetary coordinate graticule lines.
 - Customize line color, opacity, major/minor divisions, and coordinate notation formats ($0^\circ-360^\circ\text{ E}$, $\pm 180^\circ$, $0^\circ-360^\circ\text{ W}$).
+- **Minor Line Width:** Set the minor grid line width from 1 to 10. Minor lines start at width 1.
 
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.

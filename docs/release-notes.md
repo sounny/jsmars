@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Minor Grid Line Width
+
+- **Minor Line Width**: The Lat/Lon Grid can set the minor line width from 1 to 10. Minor lines start at width 1. Shell cache `jsmars-shell-v1.8.134`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
