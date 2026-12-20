@@ -352,6 +352,11 @@ import {
     readScaleRulerColor,
     writeScaleRulerColor
 } from '../src/ui/scaleRulerColor.js';
+import {
+    normalizeScaleLabelAlign,
+    readScaleLabelAlign,
+    writeScaleLabelAlign
+} from '../src/ui/scaleLabelAlign.js';
 
 const expect = chai.expect;
 
@@ -21493,6 +21498,20 @@ describe('Scale bar ruler color', () => {
         expect(normalizeScaleRulerColor('red')).to.equal(null);
         expect(writeScaleRulerColor(memory, '#FF8800')).to.equal('#ff8800');
         expect(readScaleRulerColor(memory)).to.equal('#ff8800');
+    });
+});
+
+describe('Scale label alignment', () => {
+    it('defaults above and centered and stores a later choice', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelAlign(memory)).to.deep.equal({ vertical: 'above', horizontal: 'center' });
+        expect(normalizeScaleLabelAlign({ vertical: 'middle', horizontal: 'justify' })).to.deep.equal({ vertical: 'above', horizontal: 'center' });
+        writeScaleLabelAlign(memory, { vertical: 'below', horizontal: 'left' });
+        expect(readScaleLabelAlign(memory)).to.deep.equal({ vertical: 'below', horizontal: 'left' });
     });
 });
 

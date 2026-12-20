@@ -227,6 +227,7 @@ Open **Mars Solar Time & Ephemeris** in the Tools list. The **Time** box accepts
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion.
 - **Confirm on exit:** The **Confirm on exit** control on the map is off by default. Turn it on to have the browser ask before leaving the page. The choice is remembered in this browser.
 - **Ruler Color:** Under **Map Options → Display Overlays**, set the map scale bar color. The bar keeps its starting look until a color is chosen.
+- **Label Alignment:** Under **Map Options → Display Overlays**, place the scale label above or below the bar, and align it left, center, or right. The label starts above the bar and centered.
 
 ## Troubleshooting
 - **"Loading map data..." stuck?** The map server might be slow or down. Try refreshing the page.
