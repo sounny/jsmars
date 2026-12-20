@@ -197,6 +197,7 @@ import { applyShapeSelection } from '../src/features/shapes/shapeSelection.js';
 import { applyDesktopPoint, desktopPointIcon, SHAPE_POINT_SIZE } from '../src/features/shapes/shapePoint.js';
 import { parseDesktopCoordinateQuery } from '../src/util/coordinateQuery.js';
 import { ZOOM_FACTORS, ZOOM_MAX_LOG2, nearestZoomFactor, pixelsPerDegree, zoomForPpd, zoomFactorsForMaxZoom } from '../src/ui/zoomPpd.js';
+import { MINIMAP_VIEW_COLOR, MINIMAP_VIEW_WEIGHT, minimapViewRectOptions } from '../src/ui/minimapOutline.js';
 
 const expect = chai.expect;
 
@@ -20068,6 +20069,19 @@ describe('Desktop PPD zoom', () => {
         expect(nearestZoomFactor(2)).to.equal(8);
         expect(zoomFactorsForMaxZoom(10)).to.include(1024);
         expect(zoomFactorsForMaxZoom(10)).to.not.include(2048);
+    });
+});
+
+describe('Desktop overview outline', () => {
+    it('draws the current view in red with a hairline stroke and no fill', () => {
+        const style = minimapViewRectOptions();
+        expect(MINIMAP_VIEW_COLOR).to.equal('#ff0000');
+        expect(MINIMAP_VIEW_WEIGHT).to.equal(1);
+        expect(style.color).to.equal('#ff0000');
+        expect(style.weight).to.equal(1);
+        expect(style.fill).to.equal(false);
+        expect(style.fillOpacity).to.equal(0);
+        expect(style.dashArray).to.equal(undefined);
     });
 });
 

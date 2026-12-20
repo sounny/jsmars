@@ -29,6 +29,8 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **DMS coordinates**: The location search accepts decimal degrees, degrees and decimal minutes, and degrees, minutes, and seconds.
 - [x] **Map Tools**:
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport. The view rectangle is a red hairline outline with no fill, matching the desktop panner.
+    - [x] **Panner View**: Overview map (MiniMap) linked to main viewport.
+    - [x] **Overview outline**: The overview draws the current view in red with a hairline stroke and no fill.
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
 - [x] **Scalebar**: Custom scale bar in **SI (km/m)** or **Imperial (mi/ft)** (Display Overlays → Scale units; desktop conversion factors).
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing, line width 1–10, and line color.

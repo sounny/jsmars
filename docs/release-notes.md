@@ -120,6 +120,10 @@
 
 - **Zoom** (`zoomPpd.js`): The map has the desktop zoom list, in pixels per degree: 1, 2, 4, and the rest of the powers of two through 2^20. Choosing a step sets that many screen pixels per degree. The menu shows the nearest step after a +/- or wheel zoom. Shell cache `jsmars-shell-v1.8.43`.
 
+## Unreleased — Overview map outline
+
+- **Overview map** (`minimapOutline.js`): The bottom-right overview draws the current view in red with a hairline stroke and no fill, matching the desktop panner. Shell cache `jsmars-shell-v1.8.44`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
