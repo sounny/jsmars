@@ -8,6 +8,7 @@
  * POINT, and INSERT of block definitions (translation, scale, rotation; nested).
  */
 import { scaleFactor } from './PolarGrid.js';
+import { applyStoredTheme, scheduleUiTheme } from '../../ui/uiTheme.js';
 
 /** DXF $INSUNITS code -> metres per unit. */
 export const DXF_UNITS = { 0: null, 1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1, 7: 1000, 14: 0.1 };
@@ -346,3 +347,8 @@ export function placeFeatures(features, p) {
     })
   }));
 }
+
+// This module loads during app startup, before init finishes. The theme is
+// painted immediately, and the Options control is added after the map exists.
+applyStoredTheme();
+scheduleUiTheme();
