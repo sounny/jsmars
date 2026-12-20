@@ -269,6 +269,7 @@ import { defaultHeap, heapChoices, parseHeapMegabytes, stackChoices, totalMemory
 import { canExport, captureScale, ensureJpegName, estimatePpd, exportZoomFactors, nearestZoomPpd, zoomFactorList } from '../src/ui/highResExport.js';
 import { ensureSessionName, replaceMessage, shouldConfirmReplace } from '../src/ui/saveSessionAs.js';
 import { canUndoSurface, captureSurfaceView, surfaceBounds } from '../src/ui/undoSurfaceResize.js';
+import { ABOUT_ACRONYM, ABOUT_VERSION, aboutVersionLine } from '../src/ui/aboutDialog.js';
 
 const expect = chai.expect;
 
@@ -21032,6 +21033,16 @@ describe('Undo Entire Surface Resize', () => {
         expect(captureSurfaceView(map)).to.deep.equal({ lat: 12.5, lng: -40, zoom: 4 });
         expect(canUndoSurface(captureSurfaceView(map))).to.equal(true);
         expect(captureSurfaceView(null)).to.equal(null);
+    });
+});
+
+describe('About dialog', () => {
+    it('names the browser client and its released version', () => {
+        expect(ABOUT_ACRONYM.map(([letter, rest]) => letter + rest).join(' ')).to.equal(
+            'JavaScript Mission-planning and Analysis for Remote Sensing'
+        );
+        expect(ABOUT_VERSION).to.equal('0.14.0');
+        expect(aboutVersionLine()).to.equal('Your version number is: 0.14.0');
     });
 });
 
