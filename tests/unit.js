@@ -268,6 +268,7 @@ import { confirmMessage, pendingNotice, themeToApply } from '../src/ui/uiTheme.j
 import { defaultHeap, heapChoices, parseHeapMegabytes, stackChoices, totalMemoryLine, usageLine, usagePercent } from '../src/ui/memorySettings.js';
 import { canExport, captureScale, ensureJpegName, estimatePpd, exportZoomFactors, nearestZoomPpd, zoomFactorList } from '../src/ui/highResExport.js';
 import { ensureSessionName, replaceMessage, shouldConfirmReplace } from '../src/ui/saveSessionAs.js';
+import { canUndoSurface, captureSurfaceView, surfaceBounds } from '../src/ui/undoSurfaceResize.js';
 
 const expect = chai.expect;
 
@@ -21016,6 +21017,21 @@ describe('Save Session As', () => {
         expect(shouldConfirmReplace('  ', ['gale.json'])).to.equal(false);
         expect(replaceMessage('gale')).to.contain('gale.json');
         expect(replaceMessage('gale')).to.contain('Replace it?');
+    });
+});
+
+describe('Undo Entire Surface Resize', () => {
+    it('remembers a real center and zoom and ignores an empty record', () => {
+        expect(surfaceBounds()).to.deep.equal([[-90, -180], [90, 180]]);
+        expect(canUndoSurface(null)).to.equal(false);
+        expect(canUndoSurface({ lat: 10, lng: 20, zoom: NaN })).to.equal(false);
+        const map = {
+            getCenter: () => ({ lat: 12.5, lng: -40 }),
+            getZoom: () => 4
+        };
+        expect(captureSurfaceView(map)).to.deep.equal({ lat: 12.5, lng: -40, zoom: 4 });
+        expect(canUndoSurface(captureSurfaceView(map))).to.equal(true);
+        expect(captureSurfaceView(null)).to.equal(null);
     });
 });
 
