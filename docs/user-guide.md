@@ -61,6 +61,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 3. Pick a location or specify coordinates, elevation, and local solar hour.
 4. Click **Calculate Profile** to generate vertical profiles up to 50 km altitude.
 5. Toggle between **Temp** $T(z)$, **Pressure** $P(z)$ (log scale), and **Wind** speed curves.
+6. A successful profile also drops a named point: an 8px circle with a white fill and a black outline, and a white 12px label. The first name is **MCD Point 1**. Label sizes run from 10 to 18. A blank or duplicate name is refused. The profile remains a climate model, not a spacecraft measurement.
 
 ### Elevation Profiles
 1. Open **Profiles** under Tools.

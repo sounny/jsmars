@@ -164,6 +164,13 @@ import {
     normalizeKrcLabelSize,
     uniqueKrcName
 } from '../src/features/krc/krcDisplay.js';
+import {
+    defaultMcdDisplay,
+    defaultMcdPointName,
+    normalizeMcdColor,
+    normalizeMcdLabelSize,
+    uniqueMcdName
+} from '../src/features/mcd/mcdDisplay.js';
 
 const expect = chai.expect;
 
@@ -19812,6 +19819,30 @@ describe('KRC point display', () => {
         expect(uniqueKrcName('  ', [])).to.deep.equal({ ok: false, reason: 'blank' });
         expect(uniqueKrcName('KRC Point 1', ['KRC Point 1'])).to.deep.equal({ ok: false, reason: 'duplicate' });
         const accepted = uniqueKrcName(' <b>xss</b> ', []);
+        expect(accepted.ok).to.equal(true);
+        expect(accepted.name).to.equal('<b>xss</b>');
+    });
+});
+
+describe('MCD point display', () => {
+    it('uses the desktop white point, black outline, and 12px label', () => {
+        const display = defaultMcdDisplay();
+        expect(display.showPoint).to.equal(true);
+        expect(display.showLabel).to.equal(true);
+        expect(display.fill).to.equal('#ffffff');
+        expect(display.outline).to.equal('#000000');
+        expect(display.labelColor).to.equal('#ffffff');
+        expect(display.labelSize).to.equal(12);
+        expect(defaultMcdPointName(0)).to.equal('MCD Point 1');
+        expect(defaultMcdPointName(1)).to.equal('MCD Point 2');
+        expect(normalizeMcdLabelSize(18, 12)).to.equal(18);
+        expect(normalizeMcdLabelSize(9, 12)).to.equal(12);
+        expect(normalizeMcdLabelSize(12.5, 12)).to.equal(12);
+        expect(normalizeMcdColor('#FFFFFF', '#000000')).to.equal('#ffffff');
+        expect(normalizeMcdColor('<svg>', '#000000')).to.equal('#000000');
+        expect(uniqueMcdName('  ', [])).to.deep.equal({ ok: false, reason: 'blank' });
+        expect(uniqueMcdName('MCD Point 1', ['MCD Point 1'])).to.deep.equal({ ok: false, reason: 'duplicate' });
+        const accepted = uniqueMcdName(' <b>xss</b> ', []);
         expect(accepted.ok).to.equal(true);
         expect(accepted.name).to.equal('<b>xss</b>');
     });

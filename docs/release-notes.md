@@ -68,6 +68,10 @@
 
 - **KRC data points** (`KRCPanel`): Running the thermal simulation drops a named point on the map. The first name is `KRC Point 1`. The marker is an 8px circle with a white fill and a black outline. The label is shown, white, and 12px. Label sizes are 10–18. Fill, outline, and label color can be changed, and the point or the label can be hidden. A blank name or a name already in use is refused, with the desktop message “Name must be unique.” Names are written with `textContent`. The temperatures remain a client-side simulation. Shell cache `jsmars-shell-v1.8.30`.
 
+## Unreleased — MCD point display
+
+- **MCD data points** (`MCDPanel`): Calculating an atmospheric profile drops a named point on the map. The first name is `MCD Point 1`. The marker is an 8px circle with a white fill and a black outline. The label is shown, white, and 12px. Label sizes are 10–18. Fill, outline, and label color can be changed, and the point or the label can be hidden. A blank name or a name already in use is refused, with the desktop message “Name must be unique.” Names are written with `textContent`. The profile remains a climate model. Shell cache `jsmars-shell-v1.8.31`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
