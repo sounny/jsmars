@@ -120,6 +120,7 @@ import {
 } from '../src/features/spacecamp/SpaceCampCopilot.js';
 import { CraterLayer } from '../src/features/crater-counting/CraterLayer.js';
 import { applyLeafletDrawPatch } from '../src/util/leaflet-draw-patch.js';
+import { formatGmlCoord, formatJmarsGml, parseJmarsGml } from '../src/features/shapes/GmlIO.js';
 
 const expect = chai.expect;
 
@@ -19229,6 +19230,98 @@ describe('Craterstats .diam export', () => {
         expect(file.startsWith('#<img src=x onerror=alert(1)>\n')).to.equal(true);
         expect(file).to.include('1.0 2.5 1.25\n');
         expect(file).to.not.include('<script');
+    });
+});
+
+describe('JMARS GML shape files', () => {
+    const oracle = [
+        '<JMARS srsName="EPSG:4326">',
+        '\t<gml:Point  gml:id="Jezero"  gml:description="floor &amp; rim" >',
+        '\t\t\t<gml:pos>77.580002,18.123455</gml:pos>',
+        '\t</gml:Point>',
+        '\t<gml:Polygon>',
+        '\t\t<gml:LinearRing  gml:id="A &lt;B&gt;" >',
+        '\t\t\t<gml:pos>0,0</gml:pos>',
+        '\t\t\t<gml:pos>1,0</gml:pos>',
+        '\t\t\t<gml:pos>1,1</gml:pos>',
+        '\t\t\t<gml:pos>0,0</gml:pos>',
+        '\t\t</gml:LinearRing>',
+        '\t\t<gml:LinearRing  gml:description="" >',
+        '\t\t\t<gml:pos>2,2</gml:pos>',
+        '\t\t\t<gml:pos>3,2</gml:pos>',
+        '\t\t\t<gml:pos>3,3</gml:pos>',
+        '\t\t\t<gml:pos>2,2</gml:pos>',
+        '\t\t</gml:LinearRing>',
+        '\t</gml:Polygon>',
+        '\t<gml:LineString  gml:id="track"  gml:description="&quot;quoted&quot;" >',
+        '\t\t\t<gml:pos>10,-5.5</gml:pos>',
+        '\t\t\t<gml:pos>-4.25,6</gml:pos>',
+        '\t</gml:LineString>',
+        '\t<gml:Polygon>',
+        '\t\t<gml:LinearRing  gml:id="C"  gml:description="after line" >',
+        '\t\t\t<gml:pos>4,4</gml:pos>',
+        '\t\t\t<gml:pos>5,4</gml:pos>',
+        '\t\t\t<gml:pos>5,5</gml:pos>',
+        '\t\t\t<gml:pos>4,4</gml:pos>',
+        '\t\t</gml:LinearRing>',
+        '\t</gml:Polygon>',
+        '</JMARS>',
+        ''
+    ].join('\n');
+
+    it('prints float coordinates like Java DecimalFormat("#.######")', () => {
+        expect(formatGmlCoord(77.58)).to.equal('77.580002');
+        expect(formatGmlCoord(18.123456)).to.equal('18.123455');
+        expect(formatGmlCoord(0)).to.equal('0');
+        expect(formatGmlCoord(-0)).to.equal('-0');
+        expect(formatGmlCoord(1.0000005)).to.equal('1');
+        expect(formatGmlCoord(1.0000006)).to.equal('1.000001');
+        expect(formatGmlCoord(5e-7)).to.equal('0');
+        expect(formatGmlCoord(-5e-7)).to.equal('-0');
+    });
+
+    it('writes the desktop file, including grouped polygons and escaped labels', () => {
+        const file = formatJmarsGml([
+            { type: 'point', id: 'Jezero', description: 'floor & rim', positions: [[77.58, 18.123456]] },
+            { type: 'polygon', id: 'A <B>', description: null, positions: [[0, 0], [1, 0], [1, 1]] },
+            { type: 'polygon', id: null, description: '', positions: [[2, 2], [3, 2], [3, 3]] },
+            { type: 'line', id: 'track', description: '"quoted"', positions: [[10, -5.5], [-4.25, 6]] },
+            { type: 'polygon', id: 'C', description: 'after line', positions: [[4, 4], [5, 4], [5, 5]] }
+        ]);
+        expect(file).to.equal(oracle);
+    });
+
+    it('reads that file back and keeps markup-like ids as text', () => {
+        const features = parseJmarsGml(oracle);
+        expect(features.map(f => f.type)).to.deep.equal(['point', 'polygon', 'polygon', 'line', 'polygon']);
+        expect(features[0].description).to.equal('floor & rim');
+        expect(features[1].id).to.equal('A <B>');
+        expect(features[1].description).to.equal(null);
+        expect(features[2].id).to.equal(null);
+        expect(features[2].description).to.equal('');
+        expect(formatJmarsGml(features)).to.equal(oracle);
+
+        const marked = formatJmarsGml([{
+            type: 'point',
+            id: '<img src=x onerror=alert(1)>',
+            description: null,
+            positions: [[1, 2]]
+        }]);
+        expect(marked).to.include('gml:id="&lt;img src=x onerror=alert(1)&gt;"');
+        expect(marked).to.not.include('<img');
+        expect(parseJmarsGml(marked)[0].id).to.equal('<img src=x onerror=alert(1)>');
+    });
+
+    it('reads posList and the deprecated coordinates form', () => {
+        const features = parseJmarsGml(`<JMARS>
+<gml:LineString gml:id="list"><gml:posList>10,20 30,40</gml:posList></gml:LineString>
+<gml:Point><gml:coordinates>1,2</gml:coordinates></gml:Point>
+<gml:Point><gml:pos>9,9</gml:pos><gml:pos>8,8</gml:pos></gml:Point>
+</JMARS>`);
+        expect(features).to.have.length(2);
+        expect(features[0].positions).to.deep.equal([[10, 20], [30, 40]]);
+        expect(features[1].type).to.equal('point');
+        expect(features[1].positions[0]).to.deep.equal([1, 2]);
     });
 });
 
