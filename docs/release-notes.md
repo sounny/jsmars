@@ -40,6 +40,10 @@
 
 - **Landing ellipse display** (`LandingSitesLayer`): Fill sites, fill alpha (0–255, default 150), outline thickness 1–5 (default 2), solid or dashed outline (dashed by default), and visible site axes. An axis label reads like `140km x 50km`. Names and descriptions are set with `textContent`. Shell cache `jsmars-shell-v1.8.23`.
 
+## Unreleased — Stamp outline display
+
+- **Stamp outlines and fill** (`StampLayer`, `StampQueryPanel`): Hide stamp outlines, and set outline color, fill color, and fill alpha (0–255). Defaults match the desktop color combo: outline and fill are `Color.blue.darker()` (`#0000b2`), and fill alpha starts at 0. Product ids are set with `textContent`. Shell cache `jsmars-shell-v1.8.24`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

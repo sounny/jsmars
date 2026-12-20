@@ -77,6 +77,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Stamp Layer**:
     - [x] Query footprint databases (THEMIS, CTX, HiRISE, MOC, CRISM).
     - [x] Render outlines on map.
+    - [x] **Display**: Hide stamp outlines, outline color, fill color, and fill alpha.
     - [x] Footprint metadata inspection and CSV export.
 - [x] **Ground Track**:
     - [x] Visualize spacecraft orbits (MRO, ODY, MAVEN, MEX, MGS).

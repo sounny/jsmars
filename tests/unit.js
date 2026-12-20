@@ -135,6 +135,10 @@ import {
     normalizeLandingAlpha,
     normalizeLandingThickness
 } from '../src/features/landing/landingDisplay.js';
+import {
+    normalizeStampAlpha,
+    normalizeStampColor
+} from '../src/features/stamp/stampDisplay.js';
 
 const expect = chai.expect;
 
@@ -19610,6 +19614,57 @@ describe('Landing site display settings', () => {
         expect(next.options.weight).to.equal(4);
         expect(next.options.dashArray).to.equal(null);
         expect(document.querySelector('.landing-axes')).to.equal(null);
+
+        map.remove();
+        host.remove();
+    });
+});
+
+describe('Stamp outline display settings', () => {
+    it('uses the desktop dark-blue default and clamps alpha', () => {
+        expect(normalizeStampColor('#00FF00', '#0000b2')).to.equal('#00ff00');
+        expect(normalizeStampColor('red', '#0000b2')).to.equal('#0000b2');
+        expect(normalizeStampAlpha(300)).to.equal(255);
+        expect(normalizeStampAlpha(-2)).to.equal(0);
+    });
+
+    it('draws outline and fill from settings and keeps product ids as text', () => {
+        const host = document.createElement('div');
+        host.style.cssText = 'width:400px;height:300px;position:absolute;left:-9999px;';
+        document.body.appendChild(host);
+        const map = L.map(host, { center: [0, 0], zoom: 2 });
+        const layer = new StampLayer(map);
+        layer.activate();
+        layer.results = [{
+            id: '1',
+            pdsId: '<b>ODE-1</b>',
+            centerLat: 0,
+            centerLon: 0,
+            footprint: [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+        }];
+        layer._renderFootprints();
+
+        const polygon = layer.footprintGroup.getLayers()[0];
+        expect(polygon.options.color).to.equal('#0000b2');
+        expect(polygon.options.fillColor).to.equal('#0000b2');
+        expect(polygon.options.fillOpacity).to.equal(0);
+        expect(polygon.options.weight).to.equal(1.5);
+        const tip = polygon.getTooltip().getContent();
+        expect(tip.textContent).to.equal('<b>ODE-1</b>');
+        expect(tip.querySelector('b')).to.equal(null);
+
+        layer.setDisplay({
+            hideOutlines: true,
+            fillAlpha: 255,
+            fillColor: '#00ff00',
+            outlineColor: '#ff0000'
+        });
+        const next = layer.footprintGroup.getLayers()[0];
+        expect(next.options.weight).to.equal(0);
+        expect(next.options.opacity).to.equal(0);
+        expect(next.options.fillOpacity).to.equal(1);
+        expect(next.options.fillColor).to.equal('#00ff00');
+        expect(next.options.color).to.equal('#ff0000');
 
         map.remove();
         host.remove();
