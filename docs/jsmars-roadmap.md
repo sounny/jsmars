@@ -170,6 +170,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Automated spatial safety categorization for lander/rover site certification.
 - [x] **GIS Georeferencing & World File Engine (`ExportTool.js`)**:
     - [x] 6-line affine transformation world file generator and parser (`.pgw` / `.jgw`) for QGIS, ArcGIS, and GDAL interoperability.
+    - [x] **Projection sidecar**: The world-file export also writes the desktop `.prj` sphere (mean radius in meters, inverse flattening 0).
 - [x] **GIS Vector Well-Known Text (WKT) Serialization (`ShapeIO.js`)**:
     - [x] WKT geometry serializer and parser for Points, Linestrings, Polygons, and MultiPolygons.
 - [x] **Planetary Spatial Proximity Search & Navigation (`geo.js`, `PlacesManager.js`)**:

@@ -198,6 +198,7 @@ import { applyDesktopPoint, desktopPointIcon, SHAPE_POINT_SIZE } from '../src/fe
 import { parseDesktopCoordinateQuery } from '../src/util/coordinateQuery.js';
 import { ZOOM_FACTORS, ZOOM_MAX_LOG2, nearestZoomFactor, pixelsPerDegree, zoomForPpd, zoomFactorsForMaxZoom } from '../src/ui/zoomPpd.js';
 import { MINIMAP_VIEW_COLOR, MINIMAP_VIEW_WEIGHT, minimapViewRectOptions } from '../src/ui/minimapOutline.js';
+import { geographicPrjWkt } from '../src/features/export/georeferencePrj.js';
 
 const expect = chai.expect;
 
@@ -20082,6 +20083,18 @@ describe('Desktop overview outline', () => {
         expect(style.fill).to.equal(false);
         expect(style.fillOpacity).to.equal(0);
         expect(style.dashArray).to.equal(undefined);
+    });
+});
+
+describe('Desktop georeference projection', () => {
+    it('writes a spherical GEOGCS using the body mean radius in meters', () => {
+        const mars = geographicPrjWkt('mars');
+        expect(mars).to.equal('GEOGCS["GCS_Mars",DATUM["D_Mars",SPHEROID["S_Mars",3389500.0,0.0]],PRIMEM["Reference_Meridian",0.0],UNIT["degree",0.0174532925199433]]');
+        const moon = geographicPrjWkt('Moon');
+        expect(moon).to.contain('GCS_Moon');
+        expect(moon).to.contain('1737400.0,0.0');
+        expect(geographicPrjWkt('not-a-body')).to.equal(mars);
+        expect(geographicPrjWkt('earth')).to.contain('6371000.0,0.0');
     });
 });
 
