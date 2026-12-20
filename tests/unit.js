@@ -218,6 +218,7 @@ import { CONFIRM_EXIT_LABEL, CONFIRM_EXIT_MESSAGE, CONFIRM_EXIT_TITLE, leaveIsCo
 import { MEASURE_TITLE, measureShortcut } from '../src/ui/measureShortcut.js';
 import { HIDE_MP_LABEL, HIDE_MP_TITLE, readHideMPIcons, writeHideMPIcons } from '../src/ui/mapPaneIcons.js';
 import { SELECTION_TITLE, selectionShortcut } from '../src/ui/selectionTool.js';
+import { PROFILE_TITLE, profileShortcut } from '../src/ui/profileShortcut.js';
 
 const expect = chai.expect;
 
@@ -20449,6 +20450,17 @@ describe('Selection tool', () => {
         expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: false })).to.equal(false);
         expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
         expect(selectionShortcut({ key: 'm', ctrlKey: true, shiftKey: true })).to.equal(false);
+    });
+});
+
+describe('Draw Profile shortcut', () => {
+    it('recognizes the desktop Draw Profile accelerator', () => {
+        expect(PROFILE_TITLE).to.equal('Draw Profile   Ctrl+\u21E7-Z');
+        expect(profileShortcut({ key: 'z', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(profileShortcut({ key: 'Z', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(profileShortcut({ key: 'z', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(profileShortcut({ key: 'z', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(profileShortcut({ key: 'y', ctrlKey: true, shiftKey: true })).to.equal(false);
     });
 });
 

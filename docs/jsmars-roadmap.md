@@ -58,6 +58,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Export**: CSV, GeoJSON, and Craterstats `.diam` (old format and 2014 `diameter lon lat`).
 
 ### 3.2 Radial Profile Viewer (Foundation Implemented)
+- [x] **Draw Profile shortcut**: `Ctrl+Shift+Z` selects the linear profile tool, matching the desktop Draw Profile command.
 - [x] **Algorithm**: Sample elevation along N radiating lines from a center point.
 - [x] **Mock Data**: Use noise function or base map pixel intensity.
 - [x] **UI**: Controls for Line Count, Angular Offset, Length.
