@@ -131,7 +131,7 @@ export class StatusBar {
     const zoom = Number.isFinite(explicitZoom) ? explicitZoom : this.map.getZoom();
     const metersPerPx = PlanetaryScaleBar.getMetersPerPixel(lat, zoom, body);
     if (!Number.isFinite(metersPerPx) || metersPerPx <= 0) return;
-    const friendly = PlanetaryScaleBar.getFriendlyDistance(metersPerPx * maxWidth);
+    const friendly = PlanetaryScaleBar.getFriendlyDistance(metersPerPx * maxWidth, PlanetaryScaleBar.currentUnits());
     const pixelWidth = Math.max(Math.round(friendly.meters / metersPerPx), 20);
     const bodyDisplay = BODIES[body]?.name || (body.charAt(0).toUpperCase() + body.slice(1));
     this.scaleLabelEl.textContent = `${friendly.text} (${bodyDisplay})`;
@@ -143,6 +143,8 @@ export class StatusBar {
    * @private
    */
   bindEvents() {
+    jmarsState.on(EVENTS.OVERLAYS_CHANGED, () => this.updateScale());
+
     // Throttle mousemove with requestAnimationFrame
     this.map.on('mousemove', (e) => {
       if (this.is3D || this._pendingFrame) return;

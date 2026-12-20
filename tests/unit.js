@@ -582,6 +582,20 @@ describe('Planetary Graphic Scale Bar', () => {
         const d3 = PlanetaryScaleBar.getFriendlyDistance(850000);
         expect(d3.text).to.equal('500 km');
     });
+
+    it('should select imperial steps with the desktop mile and foot factors', () => {
+        // 450 m ≈ 1476 ft → 1000 ft; 12500 m ≈ 7.77 mi → 5 mi; 850 km ≈ 528 mi → 500 mi
+        const d1 = PlanetaryScaleBar.getFriendlyDistance(450, 'imperial');
+        expect(d1.text).to.equal('1000 ft');
+        expect(d1.meters).to.be.closeTo(304.8, 0.01);
+
+        const d2 = PlanetaryScaleBar.getFriendlyDistance(12500, 'imperial');
+        expect(d2.text).to.equal('5 mi');
+        expect(d2.meters).to.be.closeTo(8046.72, 0.01);
+
+        const d3 = PlanetaryScaleBar.getFriendlyDistance(850000, 'imperial');
+        expect(d3.text).to.equal('500 mi');
+    });
 });
 
 describe('Mars Subsurface Radar Sounder (SHARAD/MARSIS)', () => {

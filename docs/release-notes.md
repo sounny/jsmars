@@ -12,6 +12,10 @@
 ### Highlights
 - **Crater counting** can write the two desktop JMARS Craterstats files (`FeatureProviderDIAM` and `FeatureProviderDIAM2014`): an older one-diameter-per-line `.diam`, and the 2014 `diameter lon lat` block. The header title and study area in km² are entered in the crater table, the same way the desktop asks for them before saving. Service worker shell cache is `jsmars-shell-v1.8.10`.
 
+## Unreleased — Scale bar SI / Imperial units
+
+- **Scale units** (`PlanetaryScaleBar`, `StatusBar`, Display Overlays): the map scale bar and the status-bar scale can switch between **SI (km/m)** and **Imperial (mi/ft)**, matching the desktop scale layer (`ScaleLView` factors `0.621371192` mi/km and `3280.83989376` ft/km). Default remains SI. Shell cache `jsmars-shell-v1.8.14`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
