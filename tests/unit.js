@@ -357,6 +357,12 @@ import {
     readScaleLabelAlign,
     writeScaleLabelAlign
 } from '../src/ui/scaleLabelAlign.js';
+import {
+    normalizeScaleTickCount,
+    readScaleTickCount,
+    scaleTicksVisible,
+    writeScaleTickCount
+} from '../src/ui/scaleTickCount.js';
 
 const expect = chai.expect;
 
@@ -21512,6 +21518,22 @@ describe('Scale label alignment', () => {
         expect(normalizeScaleLabelAlign({ vertical: 'middle', horizontal: 'justify' })).to.deep.equal({ vertical: 'above', horizontal: 'center' });
         writeScaleLabelAlign(memory, { vertical: 'below', horizontal: 'left' });
         expect(readScaleLabelAlign(memory)).to.deep.equal({ vertical: 'below', horizontal: 'left' });
+    });
+});
+
+describe('Scale bar tick count', () => {
+    it('starts at zero and draws ticks only from two upward', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleTickCount(memory)).to.equal(0);
+        expect(normalizeScaleTickCount(40)).to.equal(0);
+        expect(scaleTicksVisible(1)).to.equal(false);
+        expect(scaleTicksVisible(2)).to.equal(true);
+        writeScaleTickCount(memory, 5);
+        expect(readScaleTickCount(memory)).to.equal(5);
     });
 });
 

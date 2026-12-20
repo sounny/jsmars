@@ -432,6 +432,10 @@
 
 - **Label Alignment**: Map Options → Display Overlays can place the scale label above or below the bar and align it left, center, or right. The label starts above the bar and centered. Shell cache `jsmars-shell-v1.8.126`.
 
+## Unreleased — Scale Bar Tick Count
+
+- **Tick Count**: Map Options → Display Overlays can set the scale bar tick count from 0 to 25. Ticks appear when the count is at least 2. The count starts at 0. Shell cache `jsmars-shell-v1.8.127`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
