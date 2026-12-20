@@ -385,6 +385,11 @@ import {
     scaleLabelOutlineShadow,
     writeScaleLabelOutline
 } from '../src/ui/scaleLabelOutline.js';
+import {
+    gridMinorLabelsDesired,
+    readGridMinorLabels,
+    writeGridMinorLabels
+} from '../src/ui/gridMinorLabels.js';
 
 const expect = chai.expect;
 
@@ -21615,6 +21620,22 @@ describe('Scale label outline', () => {
         expect(writeScaleLabelOutline(memory, '#F8FAFC')).to.equal('#f8fafc');
         expect(readScaleLabelOutline(memory)).to.equal('#f8fafc');
         expect(scaleLabelOutlineShadow('#f8fafc')).to.include('#f8fafc');
+    });
+});
+
+describe('Minor grid labels', () => {
+    it('starts off and draws only when the grid and minor lines are shown', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorLabels(memory)).to.equal(false);
+        writeGridMinorLabels(memory, true);
+        expect(readGridMinorLabels(memory)).to.equal(true);
+        expect(gridMinorLabelsDesired({ enabled: true, gridActive: true, showMinor: true })).to.equal(true);
+        expect(gridMinorLabelsDesired({ enabled: true, gridActive: true, showMinor: false })).to.equal(false);
+        expect(gridMinorLabelsDesired({ enabled: false, gridActive: true, showMinor: true })).to.equal(false);
     });
 });
 

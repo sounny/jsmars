@@ -452,6 +452,10 @@
 
 - **Label Outline**: Map Options → Display Overlays can set the scale label outline color. The label starts with no outline. Shell cache `jsmars-shell-v1.8.131`.
 
+## Unreleased — Minor Grid Labels
+
+- **Show Minor Labels**: The Lat/Lon Grid can label minor lines. Minor labels start off. Shell cache `jsmars-shell-v1.8.132`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
