@@ -233,6 +233,7 @@ import {
     savedLayersFor
 } from '../src/ui/reloadSavedLayers.js';
 import { VIEW_LOG_CLOSE, VIEW_LOG_LABEL, appendLogLine, formatLogLine, logDialogTitle, trimLogLines } from '../src/ui/viewLog.js';
+import { CENTER_PROJECTION_LABEL, CENTER_PROJECTION_TITLE, formatCenterProjection, wrapCenterLongitude } from '../src/ui/centerProjection.js';
 
 const expect = chai.expect;
 
@@ -20587,6 +20588,18 @@ describe('View Log', () => {
         expect(trimmed[trimmed.length - 1]).to.equal('200');
         expect(appendLogLine(['keep'], 'next', 2, 4)).to.deep.equal(['keep', 'next']);
         expect(trimLogLines(null)).to.deep.equal([]);
+    });
+});
+
+describe('Center of projection', () => {
+    it('formats the map center with hemispheres', () => {
+        expect(CENTER_PROJECTION_LABEL).to.equal('Center of projection');
+        expect(CENTER_PROJECTION_TITLE).to.equal('Center of projection. The values change when using View->Recenter projection');
+        expect(formatCenterProjection(20, 40)).to.equal('20.000° N, 40.000° E');
+        expect(formatCenterProjection(-12.5, -30.25)).to.equal('12.500° S, 30.250° W');
+        expect(formatCenterProjection(100, 190)).to.equal('90.000° N, 170.000° W');
+        expect(wrapCenterLongitude(-180)).to.equal(180);
+        expect(formatCenterProjection('nope', 10)).to.equal('');
     });
 });
 

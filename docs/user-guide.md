@@ -49,6 +49,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Touch-Friendly Controls:** Popover buttons and mobile sheet controls feature expanded 44x44px minimum touch targets.
 - **Screen Reader Notifications:** Status updates, PWA toasts, and copy-link confirmations announce politely via ARIA live regions.
 - **View Log:** **View Log**, next to About, opens a read-only session log titled with the current time. **CLOSE** or Escape dismisses it. The log keeps warnings, errors, and body changes, and drops the oldest quarter of lines after 200.
+- **Center of projection:** The status bar shows **Center of projection** as degrees and a hemisphere for the current map center. It updates when you pan or zoom.
 
 ## Planetary Science Tools
 
