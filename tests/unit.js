@@ -204,6 +204,7 @@ import { DEFAULT_LAYER_ALPHA, colorForSamples, geotiffLayerOptions, parseIgnoreS
 import { TABLE_FONT_SIZE, TABLE_ROW_HEIGHT, measureRowBackground } from '../src/features/measure/measureTableStyle.js';
 import { formatDesktopTime, parseDesktopTime } from '../src/features/slider/timeField.js';
 import { formatLinkTable, javaDouble } from '../src/features/export/georefLinkTable.js';
+import { createPlaceHistory } from '../src/ui/viewHistory.js';
 
 const expect = chai.expect;
 
@@ -20205,6 +20206,33 @@ describe('Georeference link table', () => {
             '100.0\t0.0000\t10.0\t-5.0'
         ].join('\n'));
         expect(formatLinkTable({ west: 0, east: 1, south: 0, north: 1, width: 0, height: 10 })).to.equal(null);
+    });
+});
+
+describe('Recent places', () => {
+    const view = (lat, zoom = 2) => ({ lat, lng: 0, zoom });
+
+    it('keeps 20 views per body and drops the path ahead of a new motion', () => {
+        const history = createPlaceHistory();
+        history.record('mars', view(0), 0);
+        history.record('mars', view(1), 100);
+        expect(history.places('mars')).to.have.length(1);
+        expect(history.current('mars').lat).to.equal(1);
+        expect(history.canBack('mars')).to.equal(false);
+
+        history.record('mars', view(2), 700);
+        history.record('mars', view(3), 1400);
+        expect(history.back('mars').lat).to.equal(2);
+        expect(history.canForward('mars')).to.equal(true);
+        history.record('mars', view(9), 1500);
+        expect(history.places('mars').map(place => place.lat)).to.deep.equal([1, 2, 9]);
+        expect(history.canForward('mars')).to.equal(false);
+
+        for (let i = 0; i < 21; i += 1) history.record('moon', view(i), i * 600);
+        expect(history.places('moon')).to.have.length(20);
+        expect(history.places('moon')[0].lat).to.equal(1);
+        expect(history.current('moon').lat).to.equal(20);
+        expect(history.places('mars')).to.have.length(3);
     });
 });
 
