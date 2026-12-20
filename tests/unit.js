@@ -263,6 +263,7 @@ import {
 } from '../src/ui/layerFiles.js';
 import { linkOpensInThisTab, normalizeBrowserTarget } from '../src/ui/defaultBrowser.js';
 import { downloadNameWithLocation, fileLocationPrefix } from '../src/ui/fileLocation.js';
+import { clampFramePosition, shouldUndock } from '../src/ui/dockLayerManager.js';
 
 const expect = chai.expect;
 
@@ -20930,6 +20931,16 @@ describe('Set Default File Location', () => {
         expect(downloadNameWithLocation('Mars Maps', 'Mars Maps-notes.txt')).to.equal('Mars Maps-notes.txt');
         expect(downloadNameWithLocation('', 'notes.txt')).to.equal('notes.txt');
         expect(downloadNameWithLocation('maps', '')).to.equal('maps-download');
+    });
+});
+
+describe('Dock Layer Manager', () => {
+    it('undocks after a real drag and keeps the frame on screen', () => {
+        expect(shouldUndock({ x: 0, y: 0 }, { x: 4, y: 4 })).to.equal(false);
+        expect(shouldUndock({ x: 10, y: 10 }, { x: 30, y: 10 })).to.equal(true);
+        expect(shouldUndock(null, { x: 1, y: 1 })).to.equal(false);
+        expect(clampFramePosition(-40, 20, 360, 240, 1280, 900)).to.deep.equal({ x: 8, y: 20 });
+        expect(clampFramePosition(1200, 800, 360, 240, 1280, 900)).to.deep.equal({ x: 912, y: 652 });
     });
 });
 

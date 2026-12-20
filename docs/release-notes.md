@@ -312,6 +312,10 @@
 
 - **Options**: **Set Default File Location** remembers the last folder name. The browser still chooses the download folder. That name is added to the start of files saved from this page. **SELECT DIRECTORY** uses the browser folder picker when it is available. Shell cache `jsmars-shell-v1.8.94`.
 
+## Unreleased — Dock Layer Manager
+
+- **View**: Drag the Layer Manager header to float it. **Dock Layer Manager** returns it to the sidebar and opens that section. The choice is remembered. Shell cache `jsmars-shell-v1.8.95`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

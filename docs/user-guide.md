@@ -12,6 +12,7 @@ Welcome to JSMARS, a web-based planetary GIS viewer.
 - **Autoclose Add Layer:** Turn this on to close the available-layers list after a layer is added. The choice is remembered in this browser. It is off until you enable it.
 - **Reset Layers:** Click **Reset Layers** and confirm to replace the active stack with the current body's default layer. Cancel leaves the stack unchanged.
 - **Reload Saved Layers:** The first layer stack loaded for a body is kept in this browser. **Reload Saved Layers** restores that stack. Later additions stay in place until you reload.
+- **Dock Layer Manager:** Drag the Layer Manager header to float it. **Dock Layer Manager** puts it back in the sidebar. The choice is remembered.
 - **Find Layers Faster:** Use the **Filter available layers** search box to narrow long layer lists by name or ID.
 - **Opacity:** Use the slider below each active layer name to adjust transparency.
 - **Settings:** Double-click an active layer, press **Enter/Space** when the layer item is focused, or use the **⚙ settings button** to open its settings panel with metadata, attribution, and a quick opacity control.
