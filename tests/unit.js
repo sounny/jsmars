@@ -140,6 +140,10 @@ import {
     normalizeStampColor
 } from '../src/features/stamp/stampDisplay.js';
 import { contourBin, parseContourBase } from '../src/features/contour/contourBase.js';
+import {
+    normalizeHillshadeAzimuth,
+    normalizeHillshadeElevation
+} from '../src/features/hillshade/hillshadeSun.js';
 
 const expect = chai.expect;
 
@@ -19692,6 +19696,23 @@ describe('Contour base elevation', () => {
         expect(layer.baseElevation).to.equal(250);
         layer.setParams({ baseElevation: 'abc' });
         expect(layer.baseElevation).to.equal(250);
+    });
+});
+
+describe('Hillshade sun angles', () => {
+    it('uses the desktop azimuth and elevation defaults and clamps the range', () => {
+        const layer = new HillshadeLayer({});
+        expect(layer.azimuth).to.equal(45);
+        expect(layer.altitude).to.equal(25);
+        expect(normalizeHillshadeAzimuth(400, 45)).to.equal(360);
+        expect(normalizeHillshadeAzimuth(-10, 45)).to.equal(0);
+        expect(normalizeHillshadeElevation(120, 25)).to.equal(90);
+        expect(normalizeHillshadeElevation(0, 25)).to.equal(0);
+        expect(normalizeHillshadeAzimuth('', 45)).to.equal(45);
+        expect(normalizeHillshadeElevation('nope', 25)).to.equal(25);
+        layer.setParams({ azimuth: 90.5, altitude: 'abc' });
+        expect(layer.azimuth).to.equal(90.5);
+        expect(layer.altitude).to.equal(25);
     });
 });
 
