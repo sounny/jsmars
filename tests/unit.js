@@ -329,6 +329,7 @@ import { bookmarkNameHasSeparator, bookmarkSeparatorMessage } from '../src/ui/bo
 import { bookmarksForBody } from '../src/ui/bookmarkBody.js';
 import { bookmarkSortName, readableBookmarkName, sortBookmarksByName } from '../src/ui/bookmarkSort.js';
 import { defaultBookmarkName } from '../src/ui/bookmarkDefaultName.js';
+import { normalizeBookmarkProjection } from '../src/ui/bookmarkProjection.js';
 
 const expect = chai.expect;
 
@@ -21379,6 +21380,15 @@ describe('Default bookmark name', () => {
         expect(defaultBookmarkName(-9.8, 76.4)).to.equal('9.8°S, 76.4°E');
         expect(defaultBookmarkName(0, 360)).to.equal('0°N, 0°E');
         expect(defaultBookmarkName(Number.NaN, 10)).to.equal('0°N, 0°E');
+    });
+});
+
+describe('Bookmark projection', () => {
+    it('keeps known viewpoints and falls back to the global view', () => {
+        expect(normalizeBookmarkProjection('north_polar')).to.equal('north_polar');
+        expect(normalizeBookmarkProjection('south_polar')).to.equal('south_polar');
+        expect(normalizeBookmarkProjection('<b>north_polar</b>')).to.equal('cylindrical');
+        expect(normalizeBookmarkProjection('')).to.equal('cylindrical');
     });
 });
 
