@@ -194,6 +194,7 @@ import {
     SHAPE_LABEL_STYLE
 } from '../src/features/shapes/shapeLabel.js';
 import { applyShapeSelection } from '../src/features/shapes/shapeSelection.js';
+import { applyDesktopPoint, desktopPointIcon, SHAPE_POINT_SIZE } from '../src/features/shapes/shapePoint.js';
 
 const expect = chai.expect;
 
@@ -19995,6 +19996,28 @@ describe('Desktop shape selection', () => {
         applyShapeSelection(second);
         expect(first.applied).to.deep.equal({ color: '#4dabf7', weight: 2 });
         expect(second.applied).to.deep.equal({ color: '#ffff00', weight: 3 });
+    });
+});
+
+describe('Desktop shape points', () => {
+    it('uses a 3px red square with a white outline', () => {
+        const icon = desktopPointIcon(opts => opts);
+        expect(SHAPE_POINT_SIZE).to.equal(3);
+        expect(icon.iconSize).to.deep.equal([3, 3]);
+        expect(icon.iconAnchor).to.deep.equal([1.5, 1.5]);
+        expect(icon.html).to.include('#ff0000');
+        expect(icon.html).to.include('#ffffff');
+        expect(icon.html).to.include('width:3px');
+    });
+
+    it('restyles markers and skips path layers', () => {
+        const marker = { icon: null, setIcon(icon) { this.icon = icon; } };
+        const original = globalThis.L;
+        globalThis.L = { divIcon: opts => opts };
+        expect(applyDesktopPoint(marker)).to.equal(true);
+        expect(marker.icon.iconSize).to.deep.equal([3, 3]);
+        expect(applyDesktopPoint({ setIcon() {}, setStyle() {} })).to.equal(false);
+        globalThis.L = original;
     });
 });
 
