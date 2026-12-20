@@ -171,6 +171,11 @@ import {
     normalizeMcdLabelSize,
     uniqueMcdName
 } from '../src/features/mcd/mcdDisplay.js';
+import {
+    defaultHorizonStyle,
+    normalizeHorizonColor,
+    normalizeHorizonWidth
+} from '../src/features/radar/radarHorizon.js';
 
 const expect = chai.expect;
 
@@ -19845,6 +19850,20 @@ describe('MCD point display', () => {
         const accepted = uniqueMcdName(' <b>xss</b> ', []);
         expect(accepted.ok).to.equal(true);
         expect(accepted.name).to.equal('<b>xss</b>');
+    });
+});
+
+describe('Radar horizon style', () => {
+    it('uses the desktop red color and width 1', () => {
+        const style = defaultHorizonStyle();
+        expect(style.color).to.equal('#ff0000');
+        expect(style.width).to.equal(1);
+        expect(normalizeHorizonWidth(8, 1)).to.equal(8);
+        expect(normalizeHorizonWidth(0, 1)).to.equal(1);
+        expect(normalizeHorizonWidth(1.5, 1)).to.equal(1);
+        expect(normalizeHorizonWidth('3', 1)).to.equal(3);
+        expect(normalizeHorizonColor('#FF0000', '#000000')).to.equal('#ff0000');
+        expect(normalizeHorizonColor('<svg>', '#ff0000')).to.equal('#ff0000');
     });
 });
 
