@@ -100,6 +100,10 @@
 
 - **Shapes** (`shapeStyle.js`): A finished line, polygon, circle, or rectangle uses the desktop shape style. The outline is white, the fill is solid red, and the line width is 1. Measurement and sampling drawings are left unchanged. Shell cache `jsmars-shell-v1.8.38`.
 
+## Unreleased — Shape labels
+
+- **Shape labels** (`shapeLabel.js`): The shape name is drawn on the map in bold white at 16px with a black outline, matching the desktop label style. Renaming the shape updates the label. Names are assigned as text. Shell cache `jsmars-shell-v1.8.39`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

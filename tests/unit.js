@@ -185,6 +185,14 @@ import { defaultKrcChartStyle } from '../src/features/krc/krcChartStyle.js';
 import { defaultMcdChartStyle } from '../src/features/mcd/mcdChartStyle.js';
 import { defaultCsfdChartStyle } from '../src/features/crater-counting/csfdChartStyle.js';
 import { applyDesktopShapeStyle, defaultShapeStyle } from '../src/features/shapes/shapeStyle.js';
+import {
+    applyShapeLabel,
+    shapeLabelText,
+    SHAPE_LABEL_BORDER,
+    SHAPE_LABEL_COLOR,
+    SHAPE_LABEL_SIZE_PX,
+    SHAPE_LABEL_STYLE
+} from '../src/features/shapes/shapeLabel.js';
 
 const expect = chai.expect;
 
@@ -19942,6 +19950,34 @@ describe('Desktop shape style', () => {
         expect(applied.fillColor).to.equal('#ff0000');
         expect(applied.weight).to.equal(1);
         expect(applyDesktopShapeStyle({ icon: true })).to.equal(false);
+    });
+});
+
+describe('Desktop shape labels', () => {
+    it('uses bold white 16px text with a black outline', () => {
+        expect(SHAPE_LABEL_COLOR).to.equal('#ffffff');
+        expect(SHAPE_LABEL_BORDER).to.equal('#000000');
+        expect(SHAPE_LABEL_STYLE).to.equal('bold');
+        expect(SHAPE_LABEL_SIZE_PX).to.equal(16);
+    });
+
+    it('reads the trimmed name and keeps markup as text', () => {
+        expect(shapeLabelText({ attributes: { name: '  Crater  ' } })).to.equal('Crater');
+        expect(shapeLabelText({ attributes: { name: '<img src=x>' } })).to.equal('<img src=x>');
+        expect(shapeLabelText({ attributes: { name: '   ' } })).to.equal('');
+    });
+
+    it('assigns the label through textContent', () => {
+        let tip = null;
+        const layer = {
+            bindTooltip(el) { tip = el; },
+            unbindTooltip() {}
+        };
+        const el = applyShapeLabel(layer, '<b>xss</b>');
+        expect(el.textContent).to.equal('<b>xss</b>');
+        expect(el.querySelector('b')).to.equal(null);
+        expect(tip).to.equal(el);
+        expect(applyShapeLabel({ })).to.equal(null);
     });
 });
 
