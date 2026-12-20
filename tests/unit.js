@@ -569,6 +569,29 @@ describe('Planetary Graticule Grid Layer', () => {
         const zoom7 = grid.getAdaptiveSpacing();
         expect(zoom7.major).to.equal(1);
     });
+
+    it('should accept desktop line widths 1–10 and reject markup colors', () => {
+        expect(GridLayer.normalizeLineWidth(1)).to.equal(1);
+        expect(GridLayer.normalizeLineWidth(10)).to.equal(10);
+        expect(GridLayer.normalizeLineWidth(0)).to.equal(null);
+        expect(GridLayer.normalizeLineWidth(11)).to.equal(null);
+        expect(GridLayer.normalizeLineWidth(1.5)).to.equal(null);
+        expect(GridLayer.normalizeHexColor('#38bdf8')).to.equal('#38bdf8');
+        expect(GridLayer.normalizeHexColor('"><img src=x onerror=alert(1)>')).to.equal(null);
+
+        const dummyMap = { getZoom: () => 2, getBounds: () => ({}), on: () => {}, off: () => {} };
+        const grid = new GridLayer(dummyMap);
+        expect(grid.setLineWidth(6)).to.equal(true);
+        expect(grid.lineWidth).to.equal(6);
+        expect(grid.setLineWidth(99)).to.equal(false);
+        expect(grid.lineWidth).to.equal(6);
+        expect(grid.setMajorColor('#ff00aa')).to.equal(true);
+        expect(grid.majorColor).to.equal('#ff00aa');
+        const html = grid._labelHtml('45°N');
+        expect(html).to.match(/#ff00aa|rgb\(255,\s*0,\s*170\)/i);
+        expect(html).to.include('45°N');
+        expect(html).to.not.include('<img');
+    });
 });
 
 describe('Planetary Graphic Scale Bar', () => {
