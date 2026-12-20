@@ -212,6 +212,7 @@ import { navigationAction, panByHalfView } from '../src/ui/mapNavigation.js';
 import { centerWindowTarget } from '../src/ui/centerWindow.js';
 import { zoomClickShortcut, zoomClickTarget } from '../src/ui/zoomClick.js';
 import { formatDesktopCursor } from '../src/ui/cursorStatus.js';
+import { PAN_TITLE, middlePanBy, panShortcut } from '../src/ui/panTool.js';
 
 const expect = chai.expect;
 
@@ -20351,6 +20352,18 @@ describe('Desktop cursor status', () => {
         expect(formatDesktopCursor(0, 10.1245)).to.equal('OCENTRIC  0°N, 10.124°E ');
         expect(formatDesktopCursor(0, -180)).to.equal('OCENTRIC  0°N, 180°E ');
         expect(formatDesktopCursor(Number.NaN, 10)).to.equal('');
+    });
+});
+
+describe('Pan tool', () => {
+    it('uses the desktop pan shortcut and middle-mouse drag direction', () => {
+        expect(PAN_TITLE).to.equal('Pan   Ctrl+\u21E7-P');
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(panShortcut({ key: 'P', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(panShortcut({ key: 'p', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(middlePanBy(60, -10)).to.deep.equal([-60, 10]);
+        expect(middlePanBy(Number.NaN, 4)).to.deep.equal([0, 0]);
     });
 });
 

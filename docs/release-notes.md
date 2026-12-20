@@ -180,6 +180,10 @@
 
 - **Status bar**: Moving the pointer over the map shows the desktop cursor line, `OCENTRIC  <latitude>°N, <longitude>°E `. Latitude is planetocentric and rounded to a thousandth of a degree. Longitude is east-positive, wrapped to 0–360. Southern latitudes use S. Shell cache `jsmars-shell-v1.8.60`.
 
+## Unreleased — Pan tool
+
+- **Map**: A **Pan** button (`Pan   Ctrl+⇧-P`) selects the hand cursor. Dragging with the middle mouse button pans the map with the pointer and restores the previous tool on release. Shell cache `jsmars-shell-v1.8.62`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
