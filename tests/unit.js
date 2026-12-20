@@ -24,6 +24,11 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    normalizeScaleLabelAlign,
+    readScaleLabelAlign,
+    writeScaleLabelAlign
+} from '../src/ui/scaleLabelAlign.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19149,20 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Scale label alignment', () => {
+    it('defaults above and centered and stores a later choice', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelAlign(memory)).to.deep.equal({ vertical: 'above', horizontal: 'center' });
+        expect(normalizeScaleLabelAlign({ vertical: 'middle', horizontal: 'justify' })).to.deep.equal({ vertical: 'above', horizontal: 'center' });
+        writeScaleLabelAlign(memory, { vertical: 'below', horizontal: 'left' });
+        expect(readScaleLabelAlign(memory)).to.deep.equal({ vertical: 'below', horizontal: 'left' });
     });
 });
 

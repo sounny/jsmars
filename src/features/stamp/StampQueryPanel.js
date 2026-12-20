@@ -220,3 +220,9 @@ export class StampQueryPanel {
     return str.length > len ? str.substring(0, len) + '...' : str;
   }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/scaleLabelAlign.js').then((mod) => mod.scheduleScaleLabelAlign());
+}

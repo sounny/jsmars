@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Scale Label Alignment
+
+- **Label Alignment**: Map Options → Display Overlays can place the scale label above or below the bar and align it left, center, or right. The label starts above the bar and centered. Shell cache `jsmars-shell-v1.8.126`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
