@@ -112,6 +112,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Mars Time & Calendar ($L_s$)**:
     - [x] Conversion between Earth UTC, Mars Sol Date (MSD), Mars Year (MY), and Solar Longitude ($L_s$).
     - [x] Interactive scrubbing slider and playback engine.
+    - [x] **Desktop time field**: ET, UTC, SCLK, and orbit strings. UTC becomes an instant. SCLK and orbit wait for a clock kernel.
 - [x] **3D Terrain & Globe Viewer (WebGL)**:
     - [x] Sidebar three.js globe. Correction: the texture and heightfield were procedural, not a MOLA DEM. Removed in v0.10.0.
     - [x] Replaced by a full-view CesiumJS globe (see below).

@@ -202,6 +202,7 @@ import { geographicPrjWkt } from '../src/features/export/georeferencePrj.js';
 import { buildSamplePopup, displaySampleValue, formatDesktopNumeric } from '../src/features/sampling/sampleValue.js';
 import { DEFAULT_LAYER_ALPHA, colorForSamples, geotiffLayerOptions, parseIgnoreSpec } from '../src/features/custom-map/geotiffDisplay.js';
 import { TABLE_FONT_SIZE, TABLE_ROW_HEIGHT, measureRowBackground } from '../src/features/measure/measureTableStyle.js';
+import { formatDesktopTime, parseDesktopTime } from '../src/features/slider/timeField.js';
 
 const expect = chai.expect;
 
@@ -20160,6 +20161,31 @@ describe('Desktop measurement table style', () => {
         expect(measureRowBackground(0, false)).to.equal('rgb(38, 50, 56)');
         expect(measureRowBackground(1, false)).to.equal('rgb(120, 144, 156)');
         expect(measureRowBackground(1, true)).to.equal('rgb(126, 132, 153)');
+    });
+});
+
+describe('Desktop time field', () => {
+    it('reads ET, UTC, spacecraft clock, and orbit strings', () => {
+        expect(parseDesktopTime('12345.5').et).to.equal(12345.5);
+        expect(parseDesktopTime('et:10').kind).to.equal('et');
+        expect(parseDesktopTime('2020-001T12:00:00').utc).to.equal('2020-01-01T12:00:00.000Z');
+        expect(parseDesktopTime('2020-060T00:00:00').utc).to.equal('2020-02-29T00:00:00.000Z');
+        expect(parseDesktopTime('utc:2020/01/01-00:00:00').utc).to.equal('2020-01-01T00:00:00.000Z');
+        expect(parseDesktopTime('2020 JAN 01 12:00:00.5').utc).to.equal('2020-01-01T12:00:00.500Z');
+        expect(parseDesktopTime('2020-400T00:00:00').error).to.contain('utc');
+
+        const sclk = parseDesktopTime('ODY:1/12345.5');
+        expect(sclk.kind).to.equal('sclk');
+        expect(sclk.craft).to.equal('ODY');
+        expect(sclk.sclk).to.equal(12345.5);
+        expect(sclk.et).to.equal(undefined);
+
+        const orbit = parseDesktopTime('100+1:02:03');
+        expect(orbit.kind).to.equal('orbit');
+        expect(orbit.orbit).to.equal(100);
+        expect(orbit.offsetSeconds).to.equal(3723);
+        expect(formatDesktopTime(orbit)).to.contain('clock kernel');
+        expect(parseDesktopTime('')).to.equal(null);
     });
 });
 
