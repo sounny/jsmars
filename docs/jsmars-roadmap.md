@@ -18,6 +18,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] Drag-and-drop reordering (z-index).
     - [x] Double-click for "Settings/Options" panel.
     - [x] Added available-layer filtering to quickly find layers by name/ID.
+    - [x] **Autoclose Add Layer**: A remembered option that closes the available-layers list after a layer is added.
     - [x] **Fixed Overlays**: Toggles for Grid, Scalebar.
     - [x] **Show Layer Manager**: Opens the sidebar on the Layer Manager section (`Ctrl+H`).
 - [ ] **Navigation Bar**:

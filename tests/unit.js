@@ -220,6 +220,7 @@ import { HIDE_MP_LABEL, HIDE_MP_TITLE, readHideMPIcons, writeHideMPIcons } from 
 import { SELECTION_TITLE, selectionShortcut } from '../src/ui/selectionTool.js';
 import { PROFILE_TITLE, profileShortcut } from '../src/ui/profileShortcut.js';
 import { SHAPE_TITLE, shapeShortcut } from '../src/ui/shapeShortcut.js';
+import { AUTOCLOSE_LABEL, AUTOCLOSE_TITLE, readAutocloseAddLayer, writeAutocloseAddLayer } from '../src/ui/autocloseAddLayer.js';
 
 const expect = chai.expect;
 
@@ -20473,6 +20474,32 @@ describe('Draw Shape shortcut', () => {
         expect(shapeShortcut({ key: 'x', ctrlKey: true, shiftKey: false })).to.equal(false);
         expect(shapeShortcut({ key: 'x', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
         expect(shapeShortcut({ key: 'z', ctrlKey: true, shiftKey: true })).to.equal(false);
+    });
+});
+
+describe('Autoclose Add Layer', () => {
+    const key = 'jsmars.closeAddLayerOnSelection';
+    let previous;
+
+    beforeEach(() => {
+        previous = localStorage.getItem(key);
+        localStorage.removeItem(key);
+    });
+
+    afterEach(() => {
+        if (previous == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+    });
+
+    it('stays off until the desktop yes value is saved', () => {
+        expect(AUTOCLOSE_LABEL).to.equal('Autoclose Add Layer');
+        expect(AUTOCLOSE_TITLE).to.include('close the add layer dialog');
+        expect(readAutocloseAddLayer()).to.equal(false);
+        writeAutocloseAddLayer(true);
+        expect(localStorage.getItem(key)).to.equal('yes');
+        expect(readAutocloseAddLayer()).to.equal(true);
+        writeAutocloseAddLayer(false);
+        expect(readAutocloseAddLayer()).to.equal(false);
     });
 });
 

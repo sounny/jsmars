@@ -212,6 +212,10 @@
 
 - **Tools**: **Ctrl+Shift+X** starts a polygon, the same accelerator as the desktop Draw Shape command. If a shape is already being drawn, the shortcut leaves that draw selected. The polygon button tooltip reads `Draw Shape   Ctrl+⇧-X`. Shell cache `jsmars-shell-v1.8.69`.
 
+## Unreleased — Autoclose Add Layer
+
+- **Layers**: **Layer Manager → Autoclose Add Layer** closes the available-layers list after a layer is added, matching the desktop option. It stays off until enabled, and the choice is remembered in this browser. Shell cache `jsmars-shell-v1.8.70`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
