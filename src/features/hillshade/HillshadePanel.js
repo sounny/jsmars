@@ -117,3 +117,9 @@ export class HillshadePanel {
     });
   }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/scaleRulerColor.js').then((mod) => mod.scheduleScaleRulerColor());
+}

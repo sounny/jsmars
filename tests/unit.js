@@ -347,6 +347,11 @@ import {
     readGridLabelStyle,
     writeGridLabelStyle
 } from '../src/ui/gridLabelStyle.js';
+import {
+    normalizeScaleRulerColor,
+    readScaleRulerColor,
+    writeScaleRulerColor
+} from '../src/ui/scaleRulerColor.js';
 
 const expect = chai.expect;
 
@@ -21474,6 +21479,20 @@ describe('Grid label font and color', () => {
         expect(normalizeGridLabelStyle({ color: 'red', size: 99 })).to.deep.equal({ color: '#38bdf8', size: 10 });
         writeGridLabelStyle(memory, { color: '#FF00AA', size: 16 });
         expect(readGridLabelStyle(memory)).to.deep.equal({ color: '#ff00aa', size: 16 });
+    });
+});
+
+describe('Scale bar ruler color', () => {
+    it('leaves the bar unchanged until a valid color is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleRulerColor(memory)).to.equal(null);
+        expect(normalizeScaleRulerColor('red')).to.equal(null);
+        expect(writeScaleRulerColor(memory, '#FF8800')).to.equal('#ff8800');
+        expect(readScaleRulerColor(memory)).to.equal('#ff8800');
     });
 });
 

@@ -82,6 +82,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Grid Label Font and Color**: Coordinate labels can use a chosen color and size.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
 - [x] **Confirm on exit**: Optional browser leave confirmation, off by default and remembered locally.
+    - [x] **Ruler Color**: The map scale bar can use a chosen color.
     - [x] **North Arrow**: Simple directional indicator.
     - [x] **Ocentric / Ographic readout**: Status bar and coordinate card follow the desktop latitude conversion and E180 / E360 / W360.
 
