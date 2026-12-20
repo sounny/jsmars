@@ -1,3 +1,4 @@
+import { installZoomClick } from '../../ui/zoomClick.js';
 import { TrajectoryEngine } from './TrajectoryEngine.js';
 
 /**
@@ -20,6 +21,9 @@ export class TrajectoryPanel {
 
     if (this.container) {
       this.init();
+    }
+    if (typeof window !== 'undefined' && window.jmars?.map) {
+      installZoomClick(window.jmars.map);
     }
   }
 
