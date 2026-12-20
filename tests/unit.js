@@ -7,6 +7,14 @@ import { KRCEngine } from '../src/features/krc/KRCEngine.js';
 import { MCDEngine } from '../src/features/mcd/MCDEngine.js';
 import { CSFDEngine } from '../src/features/crater-counting/CSFDEngine.js';
 import { CraterTable } from '../src/features/crater-counting/CraterTable.js';
+import {
+    formatCraterstatsCoord,
+    formatDiam2014,
+    formatDiamOld,
+    formatStudyArea,
+    javaDoubleToString,
+    parseStudyArea
+} from '../src/features/crater-counting/DiamExport.js';
 import { StampLayer } from '../src/features/stamp/StampLayer.js';
 import { BandMathEngine } from '../src/features/bands/BandMathEngine.js';
 import { BandMathPanel } from '../src/features/bands/BandMathPanel.js';
@@ -19144,6 +19152,83 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Craterstats .diam export', () => {
+    const craters = [
+        { diameter: 5000, lat: 18.123456, lng: 77.58 },
+        { diameter: 0.5, lat: -0.000005, lng: 10.000006 }
+    ];
+
+    it('formats coordinates with Java DecimalFormat("#.#####")', () => {
+        expect(formatCraterstatsCoord(0)).to.equal('0');
+        expect(formatCraterstatsCoord(-0)).to.equal('-0');
+        expect(formatCraterstatsCoord(0.1)).to.equal('0.1');
+        expect(formatCraterstatsCoord(18.123456)).to.equal('18.12346');
+        expect(formatCraterstatsCoord(18.123455)).to.equal('18.12345');
+        expect(formatCraterstatsCoord(-18.123456)).to.equal('-18.12346');
+        expect(formatCraterstatsCoord(1.000005)).to.equal('1.00001');
+        expect(formatCraterstatsCoord(10.000005)).to.equal('10');
+        expect(formatCraterstatsCoord(10.000006)).to.equal('10.00001');
+        expect(formatCraterstatsCoord(5e-6)).to.equal('0');
+        expect(formatCraterstatsCoord(-5e-6)).to.equal('-0');
+        expect(formatCraterstatsCoord(6e-6)).to.equal('0.00001');
+        expect(formatCraterstatsCoord(99.999996)).to.equal('100');
+    });
+
+    it('formats diameters with Java Double.toString after dividing meters by 1000', () => {
+        expect(javaDoubleToString(5)).to.equal('5.0');
+        expect(javaDoubleToString(1.5)).to.equal('1.5');
+        expect(javaDoubleToString(0.001)).to.equal('0.001');
+        expect(javaDoubleToString(0.0005)).to.equal('5.0E-4');
+        expect(javaDoubleToString(333.333 / 1000)).to.equal('0.33333300000000005');
+        expect(javaDoubleToString(10000)).to.equal('10000.0');
+    });
+
+    it('formats the study area with Java %.3f', () => {
+        expect(formatStudyArea(1234.5)).to.equal('1234.500');
+        expect(formatStudyArea(0)).to.equal('0.000');
+        expect(formatStudyArea(0.0045)).to.equal('0.005');
+        expect(formatStudyArea(1.0005)).to.equal('1.001');
+        expect(formatStudyArea(-1.5)).to.equal('-1.500');
+        expect(() => parseStudyArea('12abc')).to.throw();
+        expect(parseStudyArea(' 1500.25 ')).to.equal(1500.25);
+    });
+
+    it('writes the old and 2014 Craterstats files', () => {
+        const oldFile = formatDiamOld({ title: 'Jezero\ncount', areaKm2: 1234.5, craters });
+        expect(oldFile).to.equal(
+            '#Jezero count\n' +
+            '#\n' +
+            'Area <km^2> = 1234.500\n' +
+            '#diameter, km\n' +
+            '5.0\n' +
+            '5.0E-4\n'
+        );
+
+        const file2014 = formatDiam2014({ title: 'Jezero count', areaKm2: 12, craters });
+        expect(file2014).to.equal(
+            '#Jezero count\n' +
+            '# area, km^2\n' +
+            'area = 12.000\n' +
+            '# crater = {diameter, lon, lat\n' +
+            'crater = {diameter, lon, lat\n' +
+            '5.0 77.58 18.12346\n' +
+            '5.0E-4 10.00001 -0\n' +
+            '}\n'
+        );
+    });
+
+    it('keeps a markup-like title inside the file comment and out of the markup', () => {
+        const file = formatDiam2014({
+            title: '<img src=x onerror=alert(1)>',
+            areaKm2: 10,
+            craters: [{ diameter: 1000, lat: 1.25, lng: 2.5 }]
+        });
+        expect(file.startsWith('#<img src=x onerror=alert(1)>\n')).to.equal(true);
+        expect(file).to.include('1.0 2.5 1.25\n');
+        expect(file).to.not.include('<script');
     });
 });
 
