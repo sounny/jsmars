@@ -28,6 +28,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Map Tools**:
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport.
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
+    - [x] **Grid Label Font and Color**: Coordinate labels can use a chosen color and size.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
     - [x] **North Arrow**: Simple directional indicator.
 

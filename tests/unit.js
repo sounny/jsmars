@@ -24,6 +24,11 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    normalizeGridLabelStyle,
+    readGridLabelStyle,
+    writeGridLabelStyle
+} from '../src/ui/gridLabelStyle.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19149,20 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Grid label font and color', () => {
+    it('defaults to the current label style and stores a later choice', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridLabelStyle(memory)).to.deep.equal({ color: '#38bdf8', size: 10 });
+        expect(normalizeGridLabelStyle({ color: 'red', size: 99 })).to.deep.equal({ color: '#38bdf8', size: 10 });
+        writeGridLabelStyle(memory, { color: '#FF00AA', size: 16 });
+        expect(readGridLabelStyle(memory)).to.deep.equal({ color: '#ff00aa', size: 16 });
     });
 });
 
