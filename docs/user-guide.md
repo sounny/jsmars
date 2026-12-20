@@ -67,6 +67,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Memory Meter:** In Map Options, **Memory Meter** shows a status-bar bar for the JavaScript heap, as a percent of the heap limit. It stays off until you turn it on. Clicking the bar runs garbage collection only when the browser exposes it.
 - **Network Settings:** In Map Options, **Network Settings** tests whether the browser can reach Google and `appserver.mars.asu.edu`. The browser uses the system proxy. JSMARS does not store a proxy host, username, or password.
 - **Set Default Web Browser:** In Map Options, choose **New tab** or **This tab**. A web page cannot start another program, so the desktop `%URL%` command is not used. **CLEAR** returns the choice to **New tab**. **OK** saves it.
+- **Set Default File Location:** In Map Options, enter a folder name. The browser still chooses the download folder. That name is added to the start of files saved from this page.
 
 ## Planetary Science Tools
 

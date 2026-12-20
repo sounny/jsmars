@@ -262,6 +262,7 @@ import {
     parseLayerDocument
 } from '../src/ui/layerFiles.js';
 import { linkOpensInThisTab, normalizeBrowserTarget } from '../src/ui/defaultBrowser.js';
+import { downloadNameWithLocation, fileLocationPrefix } from '../src/ui/fileLocation.js';
 
 const expect = chai.expect;
 
@@ -20916,6 +20917,19 @@ describe('Set Default Web Browser', () => {
         expect(linkOpensInThisTab('this-tab', 'javascript:alert(1)', page)).to.equal(false);
         expect(linkOpensInThisTab('this-tab', 'http://127.0.0.1/index.html', page)).to.equal(false);
         expect(linkOpensInThisTab('this-tab', 'mailto:help@jmars.asu.edu', page)).to.equal(false);
+    });
+});
+
+describe('Set Default File Location', () => {
+    it('keeps the last folder name and prefixes saved files', () => {
+        expect(fileLocationPrefix('C:\\\\Users\\\\me\\\\Mars Maps')).to.equal('Mars Maps');
+        expect(fileLocationPrefix('../maps')).to.equal('maps');
+        expect(fileLocationPrefix('  bad:*name  ')).to.equal('badname');
+        expect(fileLocationPrefix('')).to.equal('');
+        expect(downloadNameWithLocation('Mars Maps', 'notes.txt')).to.equal('Mars Maps-notes.txt');
+        expect(downloadNameWithLocation('Mars Maps', 'Mars Maps-notes.txt')).to.equal('Mars Maps-notes.txt');
+        expect(downloadNameWithLocation('', 'notes.txt')).to.equal('notes.txt');
+        expect(downloadNameWithLocation('maps', '')).to.equal('maps-download');
     });
 });
 
