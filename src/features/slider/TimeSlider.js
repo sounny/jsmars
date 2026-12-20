@@ -1,6 +1,7 @@
 import { MarsTime } from './MarsTime.js';
 import { EventBus } from '../../core/EventBus.js';
 import { EVENTS } from '../../constants.js';
+import { DEFAULT_TIME_DELAY_SECONDS, normalizeTimeDelay, timeDelayMs } from './timeDelay.js';
 
 /**
  * @module TimeSlider
@@ -20,6 +21,7 @@ export class TimeSlider {
     this.isPlaying = false;
     this.animationTimer = null;
     this.playSpeed = 1.0; // Ls degrees per second in playback
+    this.timeDelaySeconds = DEFAULT_TIME_DELAY_SECONDS;
 
     if (this.container) {
       this.init();
@@ -66,6 +68,10 @@ export class TimeSlider {
             <option value="5">5x</option>
             <option value="20">20x</option>
           </select>
+          <label for="ts-delay" style="display:flex; align-items:center; gap:4px; font-size:11px;">Time delay
+            <input id="ts-delay" type="number" min="0.5" max="5" step="0.5" value="1" aria-label="Time delay in seconds" style="width:72px; min-height:44px;">
+          </label>
+          <span style="font-size:11px;">seconds</span>
         </div>
       </div>
     `;
@@ -82,6 +88,9 @@ export class TimeSlider {
     this.nowBtn = this.container.querySelector('#ts-now-btn');
     this.playBtn = this.container.querySelector('#ts-play-btn');
     this.speedSelect = this.container.querySelector('#ts-speed-select');
+    this.delayInput = this.container.querySelector('#ts-delay');
+    this.delayInput.value = String(this.timeDelaySeconds);
+    this.container.dataset.timeDelaySeconds = String(this.timeDelaySeconds);
 
     this.bindEvents();
     this.broadcast();
@@ -106,6 +115,25 @@ export class TimeSlider {
     this.speedSelect.addEventListener('change', (e) => {
       this.playSpeed = parseFloat(e.target.value);
     });
+
+    this.delayInput.addEventListener('change', () => {
+      const playing = this.isPlaying;
+      this.setTimeDelay(this.delayInput.value);
+      if (playing) this.stopPlayback();
+    });
+  }
+
+  /**
+   * Set the desktop movie delay. Allowed values are 0.5–5 seconds
+   * in steps of 0.5. Anything else keeps the previous delay.
+   * @param {number|string} value
+   * @returns {number}
+   */
+  setTimeDelay(value) {
+    this.timeDelaySeconds = normalizeTimeDelay(value, this.timeDelaySeconds);
+    if (this.delayInput) this.delayInput.value = String(this.timeDelaySeconds);
+    if (this.container) this.container.dataset.timeDelaySeconds = String(this.timeDelaySeconds);
+    return this.timeDelaySeconds;
   }
 
   setLs(newLs) {
@@ -165,7 +193,8 @@ export class TimeSlider {
     this.playBtn.innerHTML = '⏸ Pause';
     this.playBtn.style.background = '#e11d48';
 
-    const interval = 50; // ms
+    const interval = timeDelayMs(this.timeDelaySeconds);
+    if (this.container) this.container.dataset.playbackIntervalMs = String(interval);
     this.animationTimer = setInterval(() => {
       const step = (this.playSpeed * (interval / 1000) * 10);
       const nextLs = (this.currentState.Ls + step) % 360;
@@ -179,6 +208,7 @@ export class TimeSlider {
       clearInterval(this.animationTimer);
       this.animationTimer = null;
     }
+    if (this.container) delete this.container.dataset.playbackIntervalMs;
     if (this.playBtn) {
       this.playBtn.innerHTML = '▶ Play';
       this.playBtn.style.background = '#0369a1';

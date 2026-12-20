@@ -6,6 +6,13 @@ import {
   PROVENANCE_KIND,
   provenanceBannerHTML
 } from '../../ui/ScienceProvenance.js';
+import {
+  defaultKrcDisplay,
+  defaultKrcPointName,
+  normalizeKrcColor,
+  normalizeKrcLabelSize,
+  uniqueKrcName
+} from './krcDisplay.js';
 
 /**
  * @module KRCPanel
@@ -24,6 +31,13 @@ export class KRCPanel {
     this.isPicking = false;
     this.lastResult = null;
     this.seasonalData = null;
+    this.points = [];
+    this.pickedLng = 0;
+    this.display = defaultKrcDisplay();
+    this.layerGroup = (typeof L !== 'undefined' && map && typeof map.addLayer === 'function')
+      ? L.layerGroup().addTo(map)
+      : null;
+    this._syncGroup();
 
     if (this.container) {
       this.init();
@@ -107,6 +121,7 @@ export class KRCPanel {
     this.summaryCard = this.container.querySelector('#krc-summary-card');
 
     this.chart = new KRCChart(this.container.querySelector('#krc-chart-container'));
+    this.mountPointControls();
 
     this.bindEvents();
 
@@ -126,7 +141,10 @@ export class KRCPanel {
       }
     };
 
-    EventBus.on(EVENTS.BODY_CHANGED, resetPick);
+    EventBus.on(EVENTS.BODY_CHANGED, () => {
+      resetPick();
+      this.clearPoints();
+    });
     EventBus.on(EVENTS.VIEW_MODE_CHANGED, resetPick);
   }
 
@@ -143,6 +161,7 @@ export class KRCPanel {
     this.map.on('click', (e) => {
       if (!this.isPicking) return;
       this.latInput.value = e.latlng.lat.toFixed(2);
+      this.pickedLng = e.latlng.lng;
       this.isPicking = false;
       this.pickBtn.style.background = '#334155';
       this.pickBtn.innerText = '📍 Pick Location';
@@ -192,8 +211,193 @@ export class KRCPanel {
     frostEl.style.display = result.summary.co2FrostOccurs ? 'block' : 'none';
 
     this.chart.setResult(result, seasonal);
+    this.addPoint(lat, this.pickedLng, this._nameValue());
 
     EventBus.emit(EVENTS.KRC_RESULT, result);
+  }
+
+  _nameValue() {
+    const input = this.container.querySelector('#krc-point-name');
+    return input ? input.value : defaultKrcPointName(this.points.length);
+  }
+
+  _setStatus(message) {
+    const status = this.container.querySelector('#krc-point-status');
+    if (status) status.textContent = message;
+  }
+
+  addPoint(lat, lng, name) {
+    const check = uniqueKrcName(name, this.points.map((point) => point.name));
+    if (!check.ok) {
+      this._setStatus('Name must be unique.');
+      return null;
+    }
+    const point = { name: check.name, lat, lng };
+    this.points.push(point);
+    this._drawPoint(point);
+    this._syncGroup();
+    const input = this.container.querySelector('#krc-point-name');
+    if (input) input.value = defaultKrcPointName(this.points.length);
+    this._setStatus('');
+    return point;
+  }
+
+  setDisplay(partial = {}) {
+    const next = { ...this.display };
+    if (partial.showPoint != null) next.showPoint = !!partial.showPoint;
+    if (partial.showLabel != null) next.showLabel = !!partial.showLabel;
+    if (partial.fill != null) next.fill = normalizeKrcColor(partial.fill, this.display.fill);
+    if (partial.outline != null) next.outline = normalizeKrcColor(partial.outline, this.display.outline);
+    if (partial.labelColor != null) next.labelColor = normalizeKrcColor(partial.labelColor, this.display.labelColor);
+    if (partial.labelSize != null) next.labelSize = normalizeKrcLabelSize(partial.labelSize, this.display.labelSize);
+    this.display = next;
+    this._redrawPoints();
+    this._syncGroup();
+  }
+
+  clearPoints() {
+    this.points = [];
+    this.pickedLng = 0;
+    if (this.layerGroup) this.layerGroup.clearLayers();
+    const input = this.container.querySelector('#krc-point-name');
+    if (input) input.value = defaultKrcPointName(0);
+    this._setStatus('');
+    this._syncGroup();
+  }
+
+  mountPointControls() {
+    if (this.container.querySelector('#krc-point-display')) return;
+    const root = document.createElement('div');
+    root.id = 'krc-point-display';
+    root.style.margin = '8px 0';
+
+    const nameLabel = document.createElement('label');
+    nameLabel.htmlFor = 'krc-point-name';
+    nameLabel.textContent = 'Point name';
+    const nameInput = document.createElement('input');
+    nameInput.id = 'krc-point-name';
+    nameInput.type = 'text';
+    nameInput.value = defaultKrcPointName(0);
+    nameInput.setAttribute('aria-label', 'Point name');
+    nameInput.style.cssText = 'width:100%; min-height:44px; box-sizing:border-box;';
+
+    const status = document.createElement('p');
+    status.id = 'krc-point-status';
+    status.setAttribute('role', 'status');
+    status.style.cssText = 'min-height:1.2em; margin:4px 0; font-size:12px;';
+
+    const showPoint = this._checkbox('krc-show-point', 'Show point', this.display.showPoint);
+    const fill = this._color('krc-fill', 'Fill', this.display.fill);
+    const outline = this._color('krc-outline', 'Outline', this.display.outline);
+    const showLabel = this._checkbox('krc-show-label', 'Show label', this.display.showLabel);
+    const size = this._select(
+      'krc-label-size',
+      'Label size',
+      [10, 11, 12, 13, 14, 15, 16, 17, 18].map((n) => [String(n), String(n)]),
+      String(this.display.labelSize)
+    );
+    const labelColor = this._color('krc-label-color', 'Label color', this.display.labelColor);
+
+    root.append(nameLabel, nameInput, status, showPoint, fill, outline, showLabel, size, labelColor);
+    const anchor = this.container.querySelector('#krc-run-btn');
+    if (anchor && anchor.parentElement) {
+      anchor.parentElement.insertAdjacentElement('afterend', root);
+    } else {
+      this.container.appendChild(root);
+    }
+
+    root.addEventListener('change', (event) => {
+      if (event.target === nameInput) return;
+      this.setDisplay({
+        showPoint: showPoint.querySelector('input').checked,
+        fill: fill.querySelector('input').value,
+        outline: outline.querySelector('input').value,
+        showLabel: showLabel.querySelector('input').checked,
+        labelSize: size.querySelector('select').value,
+        labelColor: labelColor.querySelector('input').value
+      });
+    });
+  }
+
+  _checkbox(id, labelText, checked) {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.id = id;
+    input.checked = checked;
+    input.style.cssText = 'width:20px; height:20px;';
+    const text = document.createElement('span');
+    text.textContent = labelText;
+    label.append(input, text);
+    return label;
+  }
+
+  _select(id, labelText, options, value) {
+    const wrap = document.createElement('div');
+    wrap.style.marginBottom = '6px';
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = labelText;
+    const select = document.createElement('select');
+    select.id = id;
+    select.setAttribute('aria-label', labelText);
+    select.style.cssText = 'width:100%; min-height:44px;';
+    for (const [optValue, optLabel] of options) {
+      const option = document.createElement('option');
+      option.value = optValue;
+      option.textContent = optLabel;
+      select.appendChild(option);
+    }
+    select.value = value;
+    wrap.append(label, select);
+    return wrap;
+  }
+
+  _color(id, labelText, value) {
+    const wrap = document.createElement('div');
+    wrap.style.marginBottom = '6px';
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = labelText;
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.id = id;
+    input.value = value;
+    input.setAttribute('aria-label', labelText);
+    input.style.cssText = 'width:100%; min-height:44px; padding:0;';
+    wrap.append(label, input);
+    return wrap;
+  }
+
+  _syncGroup() {
+    if (!this.layerGroup) return;
+    this.layerGroup.options.krcDisplay = { ...this.display };
+    this.layerGroup.options.krcPointCount = this.points.length;
+  }
+
+  _redrawPoints() {
+    if (!this.layerGroup) return;
+    this.layerGroup.clearLayers();
+    for (const point of this.points) this._drawPoint(point);
+  }
+
+  _drawPoint(point) {
+    if (!this.layerGroup || typeof L === 'undefined') return;
+    const marker = L.marker([point.lat, point.lng], {
+      icon: createKrcIcon(this.display, point.name),
+      keyboard: false,
+      interactive: false,
+      krcName: point.name,
+      krcFill: this.display.fill,
+      krcOutline: this.display.outline,
+      krcLabelColor: this.display.labelColor,
+      krcLabelSize: this.display.labelSize,
+      krcShowPoint: this.display.showPoint,
+      krcShowLabel: this.display.showLabel
+    });
+    point.marker = marker;
+    marker.addTo(this.layerGroup);
   }
 
   exportCSV() {
@@ -215,4 +419,49 @@ export class KRCPanel {
     a.click();
     URL.revokeObjectURL(url);
   }
+}
+
+function createKrcIcon(display, name) {
+  const Icon = L.DivIcon.extend({
+    options: {
+      className: 'krc-point',
+      iconSize: [180, 40],
+      iconAnchor: [4, 4]
+    },
+    createIcon() {
+      const div = document.createElement('div');
+      div.style.background = 'transparent';
+      div.style.border = 'none';
+      div.style.overflow = 'visible';
+      if (this.options.display.showPoint) {
+        const mark = document.createElement('div');
+        mark.style.width = '8px';
+        mark.style.height = '8px';
+        mark.style.boxSizing = 'border-box';
+        mark.style.borderRadius = '50%';
+        mark.style.background = this.options.display.fill;
+        mark.style.border = `1px solid ${this.options.display.outline}`;
+        div.appendChild(mark);
+      }
+      if (this.options.display.showLabel) {
+        const label = document.createElement('div');
+        label.className = 'krc-point-label';
+        label.textContent = this.options.spikeName;
+        label.style.position = 'absolute';
+        label.style.left = '6px';
+        label.style.top = '8px';
+        label.style.color = this.options.display.labelColor;
+        label.style.fontWeight = '700';
+        label.style.fontSize = `${this.options.display.labelSize}px`;
+        label.style.lineHeight = '1';
+        label.style.whiteSpace = 'nowrap';
+        label.style.pointerEvents = 'none';
+        label.style.textShadow = '0 0 2px #000';
+        div.appendChild(label);
+      }
+      this._setIconStyles(div, 'icon');
+      return div;
+    }
+  });
+  return new Icon({ display, spikeName: name });
 }

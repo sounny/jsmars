@@ -3,6 +3,8 @@
  * @description Coordinates mobile bottom-sheet behavior, touch gestures,
  * drag-to-expand/collapse, and full-height tool modal sheet display.
  */
+import { installCursorStatus } from './cursorStatus.js';
+
 export class MobileSheet {
   /**
    * @param {HTMLElement|string} controlsEl - The #controls sidebar/sheet element
@@ -19,6 +21,9 @@ export class MobileSheet {
 
     if (this.controlsEl) {
       this.init();
+      if (this.map && typeof this.map.on === 'function') {
+        installCursorStatus(this.map);
+      }
     }
   }
 
@@ -166,4 +171,10 @@ export class MobileSheet {
       this.controlsEl.style.transform = '';
     }
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkUnique.js').then((mod) => mod.scheduleBookmarkUnique());
 }

@@ -4,6 +4,12 @@
  * Badges use visible text, not color alone. Dynamic values are escaped.
  */
 
+import { scheduleSelectionTool } from './selectionTool.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and tool buttons exist.
+scheduleSelectionTool();
+
 export const PROVENANCE_KIND = {
   MODEL: 'model',
   LIVE: 'live',
@@ -123,4 +129,10 @@ export function applyProvenanceKind(root, kind, badgeLabel) {
     badge.className = `science-provenance__badge science-provenance__badge--${nextKind}`;
     badge.textContent = badgeLabel || PROVENANCE_LABELS[nextKind];
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./gridMinorColor.js').then((mod) => mod.scheduleGridMinorColor());
 }
