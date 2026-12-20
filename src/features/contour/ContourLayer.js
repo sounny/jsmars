@@ -1,4 +1,5 @@
 import { EVENTS } from '../../constants.js';
+import { DEFAULT_CONTOUR_BASE, contourBin, parseContourBase } from './contourBase.js';
 
 /**
  * ContourLayer generates contour lines from DEM tiles.
@@ -17,7 +18,7 @@ export class ContourLayer {
     this.canvasLayer = null;
 
     // Contour parameters
-    this.baseElevation = -8000; // meters (Mars deepest: Hellas ~-8200m)
+    this.baseElevation = DEFAULT_CONTOUR_BASE;
     this.step = 1000;           // contour interval in meters
     this.lineColor = '#4dabf7';
     this.lineWidth = 1;
@@ -49,6 +50,7 @@ export class ContourLayer {
     });
 
     this.canvasLayer.addTo(this.map);
+    this._syncCanvasOptions();
   }
 
   /**
@@ -81,15 +83,20 @@ export class ContourLayer {
    * @param {object} params
    */
   setParams(params) {
-    if (params.step != null) this.step = params.step;
-    if (params.baseElevation != null) this.baseElevation = params.baseElevation;
+    if (params.step != null && Number(params.step) > 0) this.step = Number(params.step);
+    if (params.baseElevation != null) this.baseElevation = parseContourBase(params.baseElevation, this.baseElevation);
     if (params.lineColor != null) this.lineColor = params.lineColor;
     if (params.lineWidth != null) this.lineWidth = params.lineWidth;
     if (params.opacity != null) {
       this.opacity = params.opacity;
       if (this.canvasLayer) this.canvasLayer.setOpacity(this.opacity);
     }
+    this._syncCanvasOptions();
     if (this.canvasLayer) this.canvasLayer.redraw();
+  }
+
+  _syncCanvasOptions() {
+    if (this.canvasLayer) this.canvasLayer.options.contourBase = this.baseElevation;
   }
 
   /**
@@ -147,7 +154,8 @@ export class ContourLayer {
     // Bin each pixel to its contour level
     const bins = new Int32Array(width * height);
     for (let i = 0; i < dem.length; i++) {
-      bins[i] = Math.floor((dem[i] - this.baseElevation) / this.step);
+      const bin = contourBin(dem[i], this.baseElevation, this.step);
+      bins[i] = bin == null ? 0 : bin;
     }
 
     // Detect edges: where adjacent bins differ

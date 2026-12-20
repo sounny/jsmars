@@ -1,4 +1,9 @@
 import { JMARS_CONFIG } from '../jmars-config.js';
+import { scheduleAutocloseAddLayer } from '../ui/autocloseAddLayer.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the layer list exist.
+scheduleAutocloseAddLayer();
 
 /**
  * @module URLStateEngine
