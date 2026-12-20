@@ -209,6 +209,7 @@ import { formatTabTable, readHtmlTable } from '../src/features/measure/tableExpo
 import { resetProjectionTarget } from '../src/ui/resetProjection.js';
 import { formatGraticuleLatitude, formatGraticuleLongitude } from '../src/layers/graticuleLabel.js';
 import { navigationAction, panByHalfView } from '../src/ui/mapNavigation.js';
+import { centerWindowTarget } from '../src/ui/centerWindow.js';
 
 const expect = chai.expect;
 
@@ -20312,6 +20313,15 @@ describe('Map navigation keys', () => {
         expect(panByHalfView({ lat: 85, lng: 170 }, view, 'up').lat).to.equal(90);
         expect(panByHalfView({ lat: 0, lng: 170 }, { west: 150, east: 190, south: -10, north: 10 }, 'right').lng).to.equal(-170);
         expect(panByHalfView({ lat: 0, lng: 0 }, null, 'right')).to.equal(null);
+    });
+});
+
+describe('Center Window', () => {
+    it('keeps the zoom and clamps the clicked point into the map', () => {
+        expect(centerWindowTarget({ lat: 20, lng: 40 }, 5)).to.deep.equal({ lat: 20, lng: 40, zoom: 5 });
+        expect(centerWindowTarget({ lat: 95, lng: -10 }, 3)).to.deep.equal({ lat: 90, lng: -10, zoom: 3 });
+        expect(centerWindowTarget({ lat: 0, lng: 12 }, Number.NaN)).to.deep.equal({ lat: 0, lng: 12, zoom: 0 });
+        expect(centerWindowTarget({ lat: 'x', lng: 1 }, 2)).to.equal(null);
     });
 });
 

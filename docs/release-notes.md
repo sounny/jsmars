@@ -168,6 +168,10 @@
 
 - **View → Navigation**: Arrow keys move the map center by half the current view. Page Down zooms in and Page Up zooms out. Typing, sidebar focus, and the Investigate tool leave the keys idle. Shell cache `jsmars-shell-v1.8.56`.
 
+## Unreleased — Center Window
+
+- **Map menu**: Right-click the map and choose **Center Window** to move that point to the middle of the view. The zoom stays the same. Shell cache `jsmars-shell-v1.8.57`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

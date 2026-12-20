@@ -24,6 +24,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - Unified Search/Landmark tool.
     - [x] **PPD zoom**: A map dropdown lists the desktop pixels-per-degree steps (1, 2, 4, …).
 - [x] **View navigation keys**: Arrow keys pan by half the view. Page Down zooms in and Page Up zooms out.
+- [x] **Center Window**: Right-click the map and center that point without changing zoom.
 - [x] **Quick Actions Palette (`Ctrl+K`)**:
     - [x] Accessible modal Command & Navigation Palette (`#quick-command-backdrop`) and top-HUD trigger (`#quick-cmd-trigger`).
     - [x] Unified fuzzy search across IAU landmarks, saved bookmarks, direct `lat, lon` coordinates, planetary body switches, 2D/3D view modes, science tools, and session actions.
