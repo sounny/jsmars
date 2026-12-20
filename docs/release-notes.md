@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Scale Bar Tick Count
+
+- **Tick Count**: Map Options → Display Overlays can set the scale bar tick count from 0 to 25. Ticks appear when the count is at least 2. The count starts at 0. Shell cache `jsmars-shell-v1.8.127`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
