@@ -217,6 +217,7 @@ import { SHOW_LAYER_MANAGER_LABEL, showLayerManagerShortcut } from '../src/ui/sh
 import { CONFIRM_EXIT_LABEL, CONFIRM_EXIT_MESSAGE, CONFIRM_EXIT_TITLE, leaveIsConfirmed, readConfirmExit, writeConfirmExit } from '../src/ui/confirmExit.js';
 import { MEASURE_TITLE, measureShortcut } from '../src/ui/measureShortcut.js';
 import { HIDE_MP_LABEL, HIDE_MP_TITLE, readHideMPIcons, writeHideMPIcons } from '../src/ui/mapPaneIcons.js';
+import { SELECTION_TITLE, selectionShortcut } from '../src/ui/selectionTool.js';
 
 const expect = chai.expect;
 
@@ -20437,6 +20438,17 @@ describe('Main and panner marks', () => {
         expect(readHideMPIcons()).to.equal(true);
         writeHideMPIcons(false);
         expect(readHideMPIcons()).to.equal(false);
+    });
+});
+
+describe('Selection tool', () => {
+    it('recognizes the desktop Selection accelerator', () => {
+        expect(SELECTION_TITLE).to.equal('Selection   Ctrl+\u21E7-D');
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: true })).to.equal(true);
+        expect(selectionShortcut({ key: 'D', metaKey: true, shiftKey: true })).to.equal(true);
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: false })).to.equal(false);
+        expect(selectionShortcut({ key: 'd', ctrlKey: true, shiftKey: true, altKey: true })).to.equal(false);
+        expect(selectionShortcut({ key: 'm', ctrlKey: true, shiftKey: true })).to.equal(false);
     });
 });
 

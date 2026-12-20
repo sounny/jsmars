@@ -200,6 +200,10 @@
 
 - **Map**: The main view shows a circled **M** at the bottom left, and the panner shows a circled **P** at its top left, matching the desktop view marks. **Map Options → Hide M & P Icons** hides both and remembers the choice. Shell cache `jsmars-shell-v1.8.66`.
 
+## Unreleased — Selection tool
+
+- **Tools**: **Ctrl+Shift+D** returns to the pointer, the same accelerator as the desktop Selection command. The map **Selection** button starts selected. Choosing Distance (or another draw tool) clears it, and the shortcut selects it again. Shell cache `jsmars-shell-v1.8.67`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
