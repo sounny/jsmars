@@ -182,6 +182,7 @@ import {
     normalizeProfileTickColor
 } from '../src/features/profile/profileTickColor.js';
 import { defaultKrcChartStyle } from '../src/features/krc/krcChartStyle.js';
+import { defaultMcdChartStyle } from '../src/features/mcd/mcdChartStyle.js';
 
 const expect = chai.expect;
 
@@ -19897,6 +19898,15 @@ describe('Profile chart tick colors', () => {
 describe('KRC chart style', () => {
     it('uses the desktop gold series and white 12px ticks', () => {
         const style = defaultKrcChartStyle();
+        expect(style.plot).to.equal('#f9c062');
+        expect(style.tick).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
+    });
+});
+
+describe('MCD chart style', () => {
+    it('uses the desktop gold series and white 12px ticks', () => {
+        const style = defaultMcdChartStyle();
         expect(style.plot).to.equal('#f9c062');
         expect(style.tick).to.equal('#ffffff');
         expect(style.fontPx).to.equal(12);

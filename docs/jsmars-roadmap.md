@@ -104,6 +104,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Mars Climate Database (MCD) Atmospheric Profiler**:
     - [x] Vertical profiles of temperature, pressure, density, dust, and wind up to 50 km.
     - [x] A profile drops a named 8px point with the desktop defaults — white fill, black outline, white 12px label — and refuses a blank or duplicate name.
+    - [x] Chart series uses the desktop gold plot color, and tick labels are white at 12px.
 - [x] **Crater Counting CSFD & Isochron Age Dating**:
     - [x] Cumulative log-log size-frequency distribution ($N(>D)/\text{km}^2$).
     - [x] Hartmann & Neukum isochron overlays (10 Ma to 4.3 Ga) and model age estimation.
