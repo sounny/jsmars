@@ -364,6 +364,10 @@
 
 - **Bookmarks**: **Labels** stores a comma-separated list and groups labeled saved views under those labels. Shell cache `jsmars-shell-v1.8.107`.
 
+## Unreleased — Layer rename
+
+- **Layer Manager**: **Rename** opens **Change Layer Name**. A blank name restores the default layer name. Shell cache `jsmars-shell-v1.8.108`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

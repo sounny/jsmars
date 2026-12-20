@@ -15,6 +15,7 @@ Welcome to JSMARS, a web-based planetary GIS viewer.
 - **Dock Layer Manager:** Drag the Layer Manager header to float it. **Dock Layer Manager** puts it back in the sidebar. The choice is remembered.
 - **Find Layers Faster:** Use the **Filter available layers** search box to narrow long layer lists by name or ID.
 - **Opacity:** Use the slider below each active layer name to adjust transparency.
+- **Rename:** On an active layer, **Rename** opens **Change Layer Name**. Enter a new name, or leave the name blank to return to the default layer name. The custom name is shown as text.
 - **Settings:** Double-click an active layer, press **Enter/Space** when the layer item is focused, or use the **⚙ settings button** to open its settings panel with metadata, attribution, and a quick opacity control.
 - **Save and Load Layers:** In Session, **Save Layers...** downloads a JSON layer list. **Load Layers...** reads that list back onto the current body. Desktop `.jlf` files are Java archives and are refused. A list saved for another body is not loaded.
 

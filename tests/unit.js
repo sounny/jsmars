@@ -310,6 +310,12 @@ import {
     formatBookmarkLabels,
     parseBookmarkLabels
 } from '../src/ui/bookmarkLabels.js';
+import {
+    normalizeLayerName,
+    readLayerNames,
+    resolveLayerName,
+    writeLayerName
+} from '../src/ui/layerRename.js';
 
 const expect = chai.expect;
 
@@ -21223,6 +21229,27 @@ describe('Bookmark labels', () => {
         expect(parseBookmarkLabels('')).to.deep.equal([]);
         expect(formatBookmarkLabels(['science', 'landing'])).to.equal('science, landing');
         expect(parseBookmarkLabels('<b>ridge</b>, site')).to.deep.equal(['<b>ridge</b>', 'site']);
+    });
+});
+
+describe('Layer rename', () => {
+    it('keeps a custom name and restores the default when the name is blank', () => {
+        expect(normalizeLayerName('  Ridge map  ')).to.equal('Ridge map');
+        expect(resolveLayerName('MOLA Color', 'Ridge map')).to.equal('Ridge map');
+        expect(resolveLayerName('MOLA Color', '   ')).to.equal('MOLA Color');
+        expect(resolveLayerName('MOLA Color', '<b>ridge</b>')).to.equal('<b>ridge</b>');
+    });
+
+    it('stores custom layer names and drops a blank name', () => {
+        const memory = new Map();
+        const storage = {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => { memory.set(key, String(value)); }
+        };
+        writeLayerName('mola', '  <b>ridge</b>  ', storage);
+        expect(readLayerNames(storage)).to.deep.equal({ mola: '<b>ridge</b>' });
+        writeLayerName('mola', '   ', storage);
+        expect(readLayerNames(storage)).to.deep.equal({});
     });
 });
 
