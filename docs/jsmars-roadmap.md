@@ -141,6 +141,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Bookmark order**: Saved views are listed by name, ignoring case.
     - [x] **Default bookmark name**: A new bookmark starts with the current coordinates.
     - [x] **Restore Projection on Selection**: Selecting a bookmark can restore its saved viewpoint.
+    - [x] **Recent**: The last 20 map views for the current body can be restored.
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.

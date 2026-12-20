@@ -330,6 +330,7 @@ import { bookmarksForBody } from '../src/ui/bookmarkBody.js';
 import { bookmarkSortName, readableBookmarkName, sortBookmarksByName } from '../src/ui/bookmarkSort.js';
 import { defaultBookmarkName } from '../src/ui/bookmarkDefaultName.js';
 import { normalizeBookmarkProjection } from '../src/ui/bookmarkProjection.js';
+import { createRecentPlaces, recentPlaceLabel } from '../src/ui/bookmarkRecent.js';
 
 const expect = chai.expect;
 
@@ -21389,6 +21390,22 @@ describe('Bookmark projection', () => {
         expect(normalizeBookmarkProjection('south_polar')).to.equal('south_polar');
         expect(normalizeBookmarkProjection('<b>north_polar</b>')).to.equal('cylindrical');
         expect(normalizeBookmarkProjection('')).to.equal('cylindrical');
+    });
+});
+
+describe('Recent map views', () => {
+    it('keeps newest views first and coalesces a quick move', () => {
+        const recent = createRecentPlaces();
+        recent.record('mars', { lat: 0, lng: 0, zoom: 2 }, 1000);
+        recent.record('mars', { lat: 10, lng: 20, zoom: 4 }, 1200);
+        recent.record('mars', { lat: 18.65, lng: -133.8, zoom: 6 }, 2000);
+        const list = recent.list('mars');
+        expect(list).to.have.length(2);
+        expect(list[0].lat).to.equal(18.65);
+        expect(list[1].lat).to.equal(10);
+        expect(recent.list('moon')).to.have.length(0);
+        expect(recentPlaceLabel(list[0])).to.equal('18.65°, -133.80° · zoom 6');
+        expect(recent.select('mars', list[1].index).lat).to.equal(10);
     });
 });
 
