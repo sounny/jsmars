@@ -129,6 +129,12 @@ import {
     formatNomenclatureTip,
     normalizeNomenclatureColor
 } from '../src/features/nomenclature/nomenclatureDisplay.js';
+import {
+    formatLandingAxes,
+    formatLandingNumber,
+    normalizeLandingAlpha,
+    normalizeLandingThickness
+} from '../src/features/landing/landingDisplay.js';
 
 const expect = chai.expect;
 
@@ -19534,6 +19540,79 @@ describe('Nomenclature display settings', () => {
             map.remove();
             mapDiv.remove();
         }
+    });
+});
+
+describe('Landing site display settings', () => {
+    it('formats desktop axis labels and clamps outline settings', () => {
+        expect(formatLandingNumber(1.225)).to.equal('1.22');
+        expect(formatLandingNumber(1.235)).to.equal('1.24');
+        expect(formatLandingNumber(140)).to.equal('140');
+        expect(formatLandingAxes(140, 50)).to.equal('140km x 50km');
+        expect(formatLandingAxes(0.4, 0.2)).to.equal('400m x 200m');
+        expect(normalizeLandingThickness(2.2)).to.equal(2);
+        expect(normalizeLandingThickness(9)).to.equal(5);
+        expect(normalizeLandingAlpha(300)).to.equal(255);
+        expect(normalizeLandingAlpha(-4)).to.equal(0);
+    });
+
+    it('draws filled dashed ellipses and keeps markup-like names as text', () => {
+        const host = document.createElement('div');
+        host.style.cssText = 'width:400px;height:300px;position:absolute;left:-9999px;';
+        document.body.appendChild(host);
+        const map = L.map(host, { center: [22.48, -49.97], zoom: 3 });
+        const layer = new LandingSitesLayer(map);
+        layer.currentBody = 'mars';
+        layer.sites = [{
+            name: '<b>Viking</b>',
+            lat: 22.48,
+            lon: -49.97,
+            body: 'mars',
+            year: 1976,
+            agency: 'NASA',
+            description: '<i>origin</i>',
+            ellipse: { aKm: 140, bKm: 50, azimuthDeg: 65 }
+        }];
+        layer.activate();
+        layer._render();
+
+        const label = document.querySelector('.landing-marker-label');
+        expect(label.textContent).to.equal('<b>Viking</b>');
+        expect(label.querySelector('b')).to.equal(null);
+        const axes = document.querySelector('.landing-axes');
+        expect(axes.textContent).to.equal('140km x 50km');
+
+        const polygon = layer.markerGroup.getLayers().find(item => item instanceof L.Polygon);
+        expect(polygon.options.weight).to.equal(2);
+        expect(polygon.options.dashArray).to.equal('5,5');
+        expect(polygon.options.fillOpacity).to.be.closeTo(150 / 255, 0.001);
+        const tip = polygon.getTooltip().getContent();
+        expect(tip.textContent).to.include('<b>Viking</b>');
+        expect(tip.querySelector('b')).to.equal(null);
+
+        const marker = layer.markerGroup.getLayers().find(item => item instanceof L.Marker);
+        const popup = marker.getPopup().getContent();
+        expect(popup.textContent).to.include('<b>Viking</b>');
+        expect(popup.textContent).to.include('<i>origin</i>');
+        expect(popup.querySelector('b')).to.equal(null);
+        expect(popup.querySelector('i')).to.equal(null);
+
+        layer.setDisplay({
+            fillSites: false,
+            fillAlpha: 255,
+            outlineThickness: 4,
+            outlineStyle: 'solid',
+            showAxes: false
+        });
+        const next = layer.markerGroup.getLayers().find(item => item instanceof L.Polygon);
+        expect(next.options.fillOpacity).to.equal(0);
+        expect(next.options.opacity).to.equal(1);
+        expect(next.options.weight).to.equal(4);
+        expect(next.options.dashArray).to.equal(null);
+        expect(document.querySelector('.landing-axes')).to.equal(null);
+
+        map.remove();
+        host.remove();
     });
 });
 
