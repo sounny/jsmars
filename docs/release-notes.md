@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Scale Bar Ruler Color
+
+- **Ruler Color**: Map Options → Display Overlays can set the map scale bar color. The bar keeps its starting look until a color is chosen. Shell cache `jsmars-shell-v1.8.125`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
