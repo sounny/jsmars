@@ -152,6 +152,7 @@ import {
     normalizeSpikeShape,
     uniqueSpikeName
 } from '../src/features/investigate/investigateDisplay.js';
+import { normalizeTimeDelay, timeDelayMs } from '../src/features/slider/timeDelay.js';
 
 const expect = chai.expect;
 
@@ -19748,6 +19749,21 @@ describe('Investigate spike display', () => {
         const accepted = uniqueSpikeName(' <b>xss</b> ', []);
         expect(accepted.ok).to.equal(true);
         expect(accepted.name).to.equal('<b>xss</b>');
+    });
+});
+
+describe('Mars time slider delay', () => {
+    it('uses the desktop 1 second default and the 0.5 second steps', () => {
+        expect(normalizeTimeDelay(undefined, 1)).to.equal(1);
+        expect(timeDelayMs(1)).to.equal(1000);
+        expect(normalizeTimeDelay(0.5, 1)).to.equal(0.5);
+        expect(normalizeTimeDelay(5, 1)).to.equal(5);
+        expect(normalizeTimeDelay(2.5, 1)).to.equal(2.5);
+        expect(normalizeTimeDelay(0.7, 1)).to.equal(1);
+        expect(normalizeTimeDelay(9, 2)).to.equal(2);
+        expect(normalizeTimeDelay('', 1.5)).to.equal(1.5);
+        expect(normalizeTimeDelay('nope', 1)).to.equal(1);
+        expect(timeDelayMs(0.5)).to.equal(500);
     });
 });
 
