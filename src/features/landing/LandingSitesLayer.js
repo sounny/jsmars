@@ -1,6 +1,17 @@
 import { EVENTS } from '../../constants.js';
 import { computeEllipsePolygon, getPlanetaryRadius } from '../../util/geo.js';
 import { jmarsState } from '../../jmars-state.js';
+import {
+  DEFAULT_LANDING_ALPHA,
+  DEFAULT_LANDING_FILL,
+  DEFAULT_LANDING_SHOW_AXES,
+  DEFAULT_LANDING_STYLE,
+  DEFAULT_LANDING_THICKNESS,
+  formatLandingAxes,
+  normalizeLandingAlpha,
+  normalizeLandingStyle,
+  normalizeLandingThickness
+} from './landingDisplay.js';
 
 /**
  * LandingSitesLayer displays markers and landing dispersion ellipses for
@@ -13,10 +24,29 @@ export class LandingSitesLayer {
     this.isActive = false;
     this.currentBody = (jmarsState.get('body') || 'mars').toLowerCase();
     this.showEllipses = true;
+    this.fillSites = DEFAULT_LANDING_FILL;
+    this.fillAlpha = DEFAULT_LANDING_ALPHA;
+    this.outlineThickness = DEFAULT_LANDING_THICKNESS;
+    this.outlineStyle = DEFAULT_LANDING_STYLE;
+    this.showAxes = DEFAULT_LANDING_SHOW_AXES;
     this.sites = [];
     this._onBodyChanged = this._onBodyChanged.bind(this);
     document.addEventListener(EVENTS.BODY_CHANGED, this._onBodyChanged);
     this._loadData();
+    this.mountDisplayControls();
+  }
+
+  /**
+   * Apply the desktop fill, alpha, outline, and axis-label settings.
+   * @param {{ fillSites?: boolean, fillAlpha?: number, outlineThickness?: number, outlineStyle?: string, showAxes?: boolean }} settings
+   */
+  setDisplay(settings = {}) {
+    if (typeof settings.fillSites === 'boolean') this.fillSites = settings.fillSites;
+    if (settings.fillAlpha != null) this.fillAlpha = normalizeLandingAlpha(settings.fillAlpha);
+    if (settings.outlineThickness != null) this.outlineThickness = normalizeLandingThickness(settings.outlineThickness);
+    if (settings.outlineStyle != null) this.outlineStyle = normalizeLandingStyle(settings.outlineStyle);
+    if (typeof settings.showAxes === 'boolean') this.showAxes = settings.showAxes;
+    if (this.isActive) this._render();
   }
 
   /**
@@ -117,54 +147,222 @@ export class LandingSitesLayer {
           site.body || this.currentBody
         );
 
+        const alpha = this.fillAlpha / 255;
         const ellipsePolygon = L.polygon(coords, {
           color: color,
-          weight: 1.5,
-          opacity: 0.8,
+          weight: this.outlineThickness,
+          opacity: alpha,
           fillColor: color,
-          fillOpacity: 0.15,
-          dashArray: '4,4',
+          fillOpacity: this.fillSites ? alpha : 0,
+          dashArray: this.outlineStyle === 'dashed' ? '5,5' : null,
           className: 'landing-ellipse'
         });
 
-        ellipsePolygon.bindTooltip(`${site.name} Landing Ellipse (${site.ellipse.aKm * 2} × ${site.ellipse.bKm * 2} km)`, {
-          sticky: true
-        });
+        const tip = document.createElement('span');
+        tip.textContent = `${site.name || ''} Landing Ellipse (${formatLandingAxes(site.ellipse.aKm, site.ellipse.bKm)})`;
+        ellipsePolygon.bindTooltip(tip, { sticky: true });
 
         this.markerGroup.addLayer(ellipsePolygon);
       }
 
-      // 2. Landing Site Marker
       const icon = L.divIcon({
         className: 'landing-site-marker',
-        html: `<div class="landing-marker-dot" style="background:${color}; box-shadow: 0 0 6px ${color}80"></div>
-               <div class="landing-marker-label">${site.name}</div>`,
-        iconSize: [120, 30],
+        html: this.buildMarkerContents(site, color),
+        iconSize: [140, 36],
         iconAnchor: [8, 8]
       });
 
       const marker = L.marker([site.lat, site.lon], { icon });
-      const ellipseInfo = site.ellipse ? `<div style="font-size:11px; color:#38bdf8; margin-top:4px;"><b>Landing Ellipse:</b> ${site.ellipse.aKm * 2} × ${site.ellipse.bKm * 2} km (${site.ellipse.azimuthDeg || 0}° az)</div>` : '';
-
-      marker.bindPopup(`
-        <div class="landing-popup">
-          <h3 style="margin:0 0 6px; color:${color}">${site.name}</h3>
-          <div style="font-size:12px; color:#ccc; margin-bottom:6px">
-            <strong>${site.agency}</strong> | ${site.year}
-          </div>
-          <p style="margin:0; font-size:12px; color:#bbb; line-height:1.4">${site.description}</p>
-          ${ellipseInfo}
-          <div style="margin-top:8px; font-size:11px; color:#888">
-            ${site.lat.toFixed(3)}\u00b0, ${site.lon.toFixed(3)}\u00b0
-          </div>
-        </div>
-      `, {
+      marker.bindPopup(this.buildPopup(site, color), {
         className: 'landing-popup-container',
         maxWidth: 280
       });
 
       this.markerGroup.addLayer(marker);
     });
+  }
+
+  /**
+   * Marker dot, name, and optional axis label. Names stay text.
+   * @param {object} site
+   * @param {string} color
+   * @returns {HTMLElement}
+   */
+  buildMarkerContents(site, color) {
+    const wrap = document.createElement('div');
+    const dot = document.createElement('div');
+    dot.className = 'landing-marker-dot';
+    dot.style.background = color;
+    dot.style.boxShadow = `0 0 6px ${color}`;
+    const name = document.createElement('div');
+    name.className = 'landing-marker-label';
+    name.textContent = site.name || '';
+    wrap.append(dot, name);
+    if (this.showAxes && site.ellipse) {
+      const axes = document.createElement('div');
+      axes.className = 'landing-axes';
+      axes.textContent = formatLandingAxes(site.ellipse.aKm, site.ellipse.bKm);
+      axes.style.cssText = 'position:absolute; left:20px; top:14px; white-space:nowrap; font-size:10px; color:#e2e8f0; text-shadow:0 1px 2px #000;';
+      wrap.appendChild(axes);
+    }
+    return wrap;
+  }
+
+  /**
+   * Click popup built without interpolating names into HTML.
+   * @param {object} site
+   * @param {string} color
+   * @returns {HTMLElement}
+   */
+  buildPopup(site, color) {
+    const root = document.createElement('div');
+    root.className = 'landing-popup';
+    const title = document.createElement('h3');
+    title.style.cssText = `margin:0 0 6px; color:${color}`;
+    title.textContent = site.name || '';
+    const meta = document.createElement('div');
+    meta.style.cssText = 'font-size:12px; color:#ccc; margin-bottom:6px;';
+    meta.textContent = `${site.agency || ''} | ${site.year != null ? site.year : ''}`;
+    const description = document.createElement('p');
+    description.style.cssText = 'margin:0; font-size:12px; color:#bbb; line-height:1.4;';
+    description.textContent = site.description || '';
+    root.append(title, meta, description);
+    if (site.ellipse) {
+      const ellipse = document.createElement('div');
+      ellipse.style.cssText = 'font-size:11px; color:#38bdf8; margin-top:4px;';
+      ellipse.textContent = `Landing Ellipse: ${formatLandingAxes(site.ellipse.aKm, site.ellipse.bKm)} (${site.ellipse.azimuthDeg || 0}° az)`;
+      root.appendChild(ellipse);
+    }
+    const coords = document.createElement('div');
+    coords.style.cssText = 'margin-top:8px; font-size:11px; color:#888;';
+    coords.textContent = `${Number(site.lat).toFixed(3)}°, ${Number(site.lon).toFixed(3)}°`;
+    root.appendChild(coords);
+    return root;
+  }
+
+  /**
+   * Add the display controls under the existing landing-sites button.
+   */
+  mountDisplayControls() {
+    const button = document.getElementById('landing-sites-btn');
+    if (!button || !button.parentElement || document.getElementById('landing-fill-sites')) return;
+    button.parentElement.appendChild(this.buildDisplayControls());
+  }
+
+  /**
+   * @returns {HTMLElement}
+   */
+  buildDisplayControls() {
+    const panel = document.createElement('div');
+    panel.className = 'landing-display-settings';
+    panel.style.cssText = 'display:flex; flex-direction:column; gap:6px; margin-top:8px; font-size:12px; color:#cbd5e1;';
+
+    panel.append(
+      this.labeledCheck('landing-fill-sites', 'Fill sites', this.fillSites, (checked) => {
+        this.setDisplay({ fillSites: checked });
+      }),
+      this.alphaRow(),
+      this.thicknessRow(),
+      this.styleRow(),
+      this.labeledCheck('landing-show-axes', 'Visible site axes values', this.showAxes, (checked) => {
+        this.setDisplay({ showAxes: checked });
+      })
+    );
+    return panel;
+  }
+
+  /**
+   * @param {string} id
+   * @param {string} text
+   * @param {boolean} checked
+   * @param {(checked: boolean) => void} onChange
+   * @returns {HTMLLabelElement}
+   */
+  labeledCheck(id, text, checked, onChange) {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.id = id;
+    box.checked = checked;
+    box.setAttribute('aria-label', text);
+    box.addEventListener('change', () => onChange(box.checked));
+    label.append(box, document.createTextNode(text));
+    return label;
+  }
+
+  alphaRow() {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+    label.htmlFor = 'landing-fill-alpha';
+    const caption = document.createElement('span');
+    caption.textContent = 'Fill alpha';
+    caption.style.flex = '1';
+    const value = document.createElement('span');
+    value.id = 'landing-fill-alpha-val';
+    value.textContent = String(this.fillAlpha);
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.id = 'landing-fill-alpha';
+    input.min = '0';
+    input.max = '255';
+    input.step = '1';
+    input.value = String(this.fillAlpha);
+    input.setAttribute('aria-label', 'Fill alpha');
+    input.addEventListener('input', () => {
+      value.textContent = input.value;
+      this.setDisplay({ fillAlpha: Number(input.value) });
+    });
+    label.append(caption, value, input);
+    return label;
+  }
+
+  thicknessRow() {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+    label.htmlFor = 'landing-outline-thickness';
+    const caption = document.createElement('span');
+    caption.textContent = 'Site outline thickness';
+    caption.style.flex = '1';
+    const select = document.createElement('select');
+    select.id = 'landing-outline-thickness';
+    select.setAttribute('aria-label', 'Site outline thickness');
+    [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].forEach((size) => {
+      const option = document.createElement('option');
+      option.value = String(size);
+      option.textContent = String(size);
+      if (size === this.outlineThickness) option.selected = true;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', () => {
+      this.setDisplay({ outlineThickness: Number(select.value) });
+    });
+    label.append(caption, select);
+    return label;
+  }
+
+  styleRow() {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+    label.htmlFor = 'landing-outline-style';
+    const caption = document.createElement('span');
+    caption.textContent = 'Site outline style';
+    caption.style.flex = '1';
+    const select = document.createElement('select');
+    select.id = 'landing-outline-style';
+    select.setAttribute('aria-label', 'Site outline style');
+    [['solid', 'Solid'], ['dashed', 'Dashed']].forEach(([value, text]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = text;
+      if (value === this.outlineStyle) option.selected = true;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', () => {
+      this.setDisplay({ outlineStyle: select.value });
+    });
+    label.append(caption, select);
+    return label;
   }
 
   // --- Planetary Entry, Descent & Landing (EDL) Solvers ---
