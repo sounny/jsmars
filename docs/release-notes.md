@@ -344,6 +344,10 @@
 
 - **Session**: Every 5 minutes, and when the page closes, JSMARS keeps a backup of the body, layers, and map view. **Restore Autosave** puts that backup back. After 3 failed backups, autosave stops. Shell cache `jsmars-shell-v1.8.102`.
 
+## Unreleased — Restore Zoom on Selection
+
+- **Bookmarks**: **Restore Zoom on Selection** is off by default, matching desktop JMARS. A bookmark pans to its place and keeps the current zoom unless the option is on. Shell cache `jsmars-shell-v1.8.103`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

@@ -283,6 +283,13 @@ import {
     shouldStopAutosave,
     writeAutosave
 } from '../src/ui/sessionAutosave.js';
+import {
+    RESTORE_ZOOM_KEY,
+    RESTORE_ZOOM_LABEL,
+    readRestoreZoom,
+    writeRestoreZoom,
+    zoomForBookmark
+} from '../src/ui/bookmarkZoomRestore.js';
 
 const expect = chai.expect;
 
@@ -21127,6 +21134,24 @@ describe('Session autosave', () => {
         handle.detach();
         section.remove();
         expect(document.getElementById('restore-autosave')).to.equal(null);
+    });
+});
+
+describe('Restore Zoom on Selection', () => {
+    it('defaults to keeping the current zoom, matching desktop Places', () => {
+        expect(RESTORE_ZOOM_LABEL).to.equal('Restore Zoom on Selection');
+        const memory = new Map();
+        const storage = {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => { memory.set(key, String(value)); }
+        };
+        expect(readRestoreZoom(storage)).to.equal(false);
+        expect(zoomForBookmark({ zoom: 6 }, 3, false)).to.equal(3);
+        writeRestoreZoom(true, storage);
+        expect(storage.getItem(RESTORE_ZOOM_KEY)).to.equal('1');
+        expect(readRestoreZoom(storage)).to.equal(true);
+        expect(zoomForBookmark({ zoom: 6 }, 3, true)).to.equal(6);
+        expect(zoomForBookmark({ zoom: 'nope' }, 4, true)).to.equal(4);
     });
 });
 
