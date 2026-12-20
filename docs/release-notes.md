@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Minor Grid Spacing
+
+- **Minor Spacing**: When adaptive zoom spacing is off, the Lat/Lon Grid can set the minor spacing to a value that divides evenly into 90. Minor lines keep the current spacing until a spacing is chosen. Shell cache `jsmars-shell-v1.8.136`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

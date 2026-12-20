@@ -24,6 +24,11 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    normalizeGridMinorSpacing,
+    readGridMinorSpacing,
+    writeGridMinorSpacing
+} from '../src/ui/gridMinorSpacing.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19149,23 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Minor grid spacing', () => {
+    it('accepts desktop spacings that divide 90 and leaves spacing unset until a choice is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorSpacing(memory)).to.equal(null);
+        expect(normalizeGridMinorSpacing(2)).to.equal(2);
+        expect(normalizeGridMinorSpacing(5)).to.equal(5);
+        expect(normalizeGridMinorSpacing(4)).to.equal(null);
+        expect(normalizeGridMinorSpacing(7)).to.equal(null);
+        expect(writeGridMinorSpacing(memory, 5)).to.equal(5);
+        expect(readGridMinorSpacing(memory)).to.equal(5);
     });
 });
 
