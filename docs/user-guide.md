@@ -62,6 +62,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **Startup Layers:** **Select Startup Layers...** in the Layer Manager saves the checked layers for this body. They are restored the next time that body is shown.
 - **Default time format:** Map Options → **Default time format** shows the current time as **ET** (`et:` seconds past J2000) or **UTC** (`utc:`). **Orbit+Offset** and **Sclk** stay labeled as needing a spacecraft clock. The choice is remembered in this browser.
 - **Check for Updates:** **Check for Updates**, next to About, warns to save a session or layer file first. **CONTINUE** reloads the page. **CANCEL** leaves it open.
+- **Check for Updates Schedule:** In Map Options, choose **Daily**, **Monthly** (30 days), **Never**, **On every start**, or **Weekly**. Opening the page records a check when one is due. **Never** leaves the last check time unchanged.
 
 ## Planetary Science Tools
 

@@ -288,6 +288,10 @@
 
 - **Help**: **Check for Updates** warns to save a session or layer file. **CONTINUE** reloads the page so the latest JSMARS shell can load. **CANCEL** closes the dialog. Shell cache `jsmars-shell-v1.8.88`.
 
+## Unreleased — Check for Updates Schedule
+
+- **Map Options**: **Check for Updates Schedule** stores Daily, Monthly (30 days), Never, On every start, or Weekly. Opening the page records a check when the saved interval has elapsed. Never leaves the last check time unchanged. Shell cache `jsmars-shell-v1.8.89`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

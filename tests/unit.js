@@ -246,6 +246,12 @@ import { ALL_TUTORIALS_LABEL, HELP_TUTORIAL_LIST, JMARS_HOME_LABEL, parseTutoria
 import { STARTUP_EMPTY, STARTUP_LAYERS_TITLE, selectedStartupLayers, startupLayerName, startupLayersForBody } from '../src/ui/startupLayers.js';
 import { J2000_MS, ORBIT_UNAVAILABLE, SCLK_UNAVAILABLE, formatDefaultTime, normalizeTimeFormat } from '../src/ui/timeFormat.js';
 import { CHECK_CANCEL, CHECK_CONTINUE, CHECK_UPDATES_LINES } from '../src/ui/checkUpdates.js';
+import {
+    DEFAULT_UPDATE_SCHEDULE,
+    UPDATE_SCHEDULES,
+    isUpdateCheckDue,
+    normalizeSchedule
+} from '../src/ui/updateSchedule.js';
 
 const expect = chai.expect;
 
@@ -20785,6 +20791,33 @@ describe('Check for Updates', () => {
         expect(CHECK_UPDATES_LINES[2]).to.equal('make sure to save your work before reloading.');
         expect(CHECK_CONTINUE).to.equal('CONTINUE');
         expect(CHECK_CANCEL).to.equal('CANCEL');
+    });
+});
+
+describe('Check for Updates Schedule', () => {
+    const day = 24 * 60 * 60 * 1000;
+
+    it('lists the desktop schedule choices in dialog order', () => {
+        expect(UPDATE_SCHEDULES.map((item) => item.label)).to.deep.equal([
+            'Daily', 'Monthly', 'Never', 'On every start', 'Weekly'
+        ]);
+        expect(DEFAULT_UPDATE_SCHEDULE).to.equal('daily');
+        expect(normalizeSchedule('nope')).to.equal('daily');
+        expect(normalizeSchedule('weekly')).to.equal('weekly');
+    });
+
+    it('decides when a check is due', () => {
+        const now = 100 * day;
+        expect(isUpdateCheckDue('never', 0, now)).to.equal(false);
+        expect(isUpdateCheckDue('every-start', now, now)).to.equal(true);
+        expect(isUpdateCheckDue('daily', now - day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('daily', now - day, now)).to.equal(true);
+        expect(isUpdateCheckDue('weekly', now - 7 * day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('weekly', now - 7 * day, now)).to.equal(true);
+        expect(isUpdateCheckDue('monthly', now - 30 * day + 1, now)).to.equal(false);
+        expect(isUpdateCheckDue('monthly', now - 30 * day, now)).to.equal(true);
+        expect(isUpdateCheckDue('daily', null, now)).to.equal(true);
+        expect(isUpdateCheckDue('unknown', null, now)).to.equal(true);
     });
 });
 
