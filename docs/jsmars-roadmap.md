@@ -47,6 +47,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **UI**: Controls for Line Count, Angular Offset, Length.
 - [x] **Line width**: Map profile strokes from 1 to 10 pixels, default 2.
 - [x] **Visualization**: Multi-line chart.
+- [x] **Visualization**: Multi-line chart. Distance and elevation tick labels start white at 12px, and each axis color can be changed.
 
 ### 3.3 Custom Shapes & Geologic Patterns (Completed, v0.12.0)
 - [x] **Pattern Library**: Planetary SVG `<pattern>` library for Ejecta Blanket, Crater Material, Volcanic Plains, Fracture Zone, Layered Deposits, and Chaos/Breccia (`StyleEditor.js`).

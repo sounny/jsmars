@@ -177,6 +177,10 @@ import {
     normalizeHorizonWidth
 } from '../src/features/radar/radarHorizon.js';
 import { pannerRectStyle } from '../src/ui/pannerDisplay.js';
+import {
+    defaultProfileTickStyle,
+    normalizeProfileTickColor
+} from '../src/features/profile/profileTickColor.js';
 
 const expect = chai.expect;
 
@@ -19875,6 +19879,17 @@ describe('Panner view outline', () => {
         expect(style.weight).to.equal(1);
         expect(style.fill).to.equal(false);
         expect(style.fillOpacity).to.equal(0);
+    });
+});
+
+describe('Profile chart tick colors', () => {
+    it('uses the desktop white 12px tick labels', () => {
+        const style = defaultProfileTickStyle();
+        expect(style.domain).to.equal('#ffffff');
+        expect(style.range).to.equal('#ffffff');
+        expect(style.fontPx).to.equal(12);
+        expect(normalizeProfileTickColor('#00FF00', '#ffffff')).to.equal('#00ff00');
+        expect(normalizeProfileTickColor('<svg>', '#ffffff')).to.equal('#ffffff');
     });
 });
 

@@ -56,6 +56,10 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 4. Switch back to **2D** to restore the place you were looking at in 3D.
 5. Drawing, measuring, crater counting, profiles, and the other map tools stay in 2D. They are greyed out while 3D is open.
 
+### Elevation profiles
+1. Open **Profiles** under Tools and draw a line. The chart’s distance and elevation tick labels start white at 12px, matching the desktop chart.
+2. **Distance ticks** and **Elevation ticks** recolor those labels. The elevations themselves are sampled from the selected height source.
+
 ### Mars Climate Database (MCD) Profiler
 1. Open the **MCD Atmospheric Profiler** section under Tools.
 2. Choose **1D Analytical Physics Model** (offline) or **LMD MCD v6.1 Live GCM**. Live fetch is a climate model, not a spacecraft profile; failures are labeled **Offline Fallback**.
