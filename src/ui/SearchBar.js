@@ -468,3 +468,9 @@ export class SearchBar {
         if (this.input) this.input.value = landmark.isCoordinate ? `${landmark.lat}, ${landmark.lon}` : landmark.name;
     }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit in the middle of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkEmptyName.js').then((mod) => mod.scheduleBookmarkEmptyName());
+}

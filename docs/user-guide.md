@@ -214,6 +214,7 @@ Open **Mars Solar Time & Ephemeris** in the Tools list. The **Time** box accepts
 - **Confirm Bookmark Deletion:** Deleting a saved view asks for confirmation and names that bookmark. Cancel leaves the bookmark in the list.
 - **Bookmark tooltip:** Hover a saved view to see its location, zoom, body, and name. Click the saved view to go to that place.
 - **Bookmark Current Place (`Ctrl+P` / `⌘+P`):** Press **Ctrl+P** to save the current map view as a bookmark. The shortcut asks for a name, the same way **Save** does.
+- **Bookmark name:** Saving a bookmark with a blank name shows **Bookmark name cannot be empty** and does not save the bookmark.
 - **North Arrow & Planetary Scale Bar:** View real-time physical scale bars calibrated to true planetary radii ($R_{\text{Mars}} = 3389.5\text{ km}$, $R_{\text{Moon}} = 1737.4\text{ km}$, $R_{\text{Europa}} = 1560.8\text{ km}$) with cosine latitude distortion.
 - **Confirm on exit:** The **Confirm on exit** control on the map is off by default. Turn it on to have the browser ask before leaving the page. The choice is remembered in this browser.
 

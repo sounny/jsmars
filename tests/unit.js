@@ -324,6 +324,7 @@ import {
 import { bookmarkDeleteMessage } from '../src/ui/bookmarkDelete.js';
 import { formatBookmarkTooltip } from '../src/ui/bookmarkTooltip.js';
 import { isBookmarkShortcut } from '../src/ui/bookmarkShortcut.js';
+import { isBlankBookmarkName } from '../src/ui/bookmarkEmptyName.js';
 
 const expect = chai.expect;
 
@@ -21315,6 +21316,16 @@ describe('Bookmark Current Place shortcut', () => {
         expect(isBookmarkShortcut({ ctrlKey: true, shiftKey: true, key: 'p' })).to.equal(false);
         expect(isBookmarkShortcut({ ctrlKey: true, key: 'p', target: { tagName: 'INPUT' } })).to.equal(false);
         expect(isBookmarkShortcut({ key: 'p' })).to.equal(false);
+    });
+});
+
+describe('Empty bookmark names', () => {
+    it('treats blank and whitespace names as empty', () => {
+        expect(isBlankBookmarkName('')).to.equal(true);
+        expect(isBlankBookmarkName('   ')).to.equal(true);
+        expect(isBlankBookmarkName(null)).to.equal(true);
+        expect(isBlankBookmarkName('Ridge')).to.equal(false);
+        expect(isBlankBookmarkName('<b>ridge</b>')).to.equal(false);
     });
 });
 

@@ -135,6 +135,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Confirm Bookmark Deletion**: Deleting a saved view names the bookmark and asks first.
     - [x] **Bookmark tooltip**: Show location, zoom, body, and name on a saved view.
     - [x] **Bookmark Current Place**: Ctrl+P saves the current map view.
+    - [x] **Bookmark name**: A blank name is rejected and is not saved.
 - [x] **Nomenclature Tool**:
     - [x] Toggleable layer of major landmarks (Craters, Mons, Valles).
     - [x] Filter by type.
