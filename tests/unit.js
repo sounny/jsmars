@@ -184,6 +184,7 @@ import {
 import { defaultKrcChartStyle } from '../src/features/krc/krcChartStyle.js';
 import { defaultMcdChartStyle } from '../src/features/mcd/mcdChartStyle.js';
 import { defaultCsfdChartStyle } from '../src/features/crater-counting/csfdChartStyle.js';
+import { applyDesktopShapeStyle, defaultShapeStyle } from '../src/features/shapes/shapeStyle.js';
 
 const expect = chai.expect;
 
@@ -19920,6 +19921,27 @@ describe('CSFD chart style', () => {
         expect(style.plot).to.equal('#f9c062');
         expect(style.tick).to.equal('#ffffff');
         expect(style.fontPx).to.equal(12);
+    });
+});
+
+describe('Desktop shape style', () => {
+    it('uses a white outline, solid red fill, and width 1', () => {
+        const style = defaultShapeStyle();
+        expect(style.color).to.equal('#ffffff');
+        expect(style.fillColor).to.equal('#ff0000');
+        expect(style.weight).to.equal(1);
+        expect(style.fillOpacity).to.equal(1);
+        expect(style.pointSize).to.equal(3);
+    });
+
+    it('applies that style to a drawable layer and skips markers', () => {
+        const applied = {};
+        const layer = { setStyle(next) { Object.assign(applied, next); } };
+        expect(applyDesktopShapeStyle(layer)).to.equal(true);
+        expect(applied.color).to.equal('#ffffff');
+        expect(applied.fillColor).to.equal('#ff0000');
+        expect(applied.weight).to.equal(1);
+        expect(applyDesktopShapeStyle({ icon: true })).to.equal(false);
     });
 });
 
