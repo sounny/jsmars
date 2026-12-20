@@ -272,6 +272,10 @@
 
 - **Options**: Map Options → **Latitude System** offers **Ocentric** and **Ographic**. Ographic converts the map-center latitude with the body ellipsoid. The choice is saved in this browser. Shell cache `jsmars-shell-v1.8.84`.
 
+## Unreleased — JMARS Help links
+
+- **Help**: **JMARS HomePage**, **JMARS News**, and **Video Tutorials** sit next to About. Tutorials open the published JMARS pages, including **All Video Tutorials**. Shell cache `jsmars-shell-v1.8.85`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
