@@ -32,6 +32,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **DMS coordinates**: The location search accepts decimal degrees, degrees and decimal minutes, and degrees, minutes, and seconds.
 - [x] **Map Tools**:
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport. The view rectangle is a red hairline outline with no fill, matching the desktop panner.
+    - [x] **Cursor status line**: Planetocentric latitude and east longitude while the pointer is over the map (`OCENTRIC  0°N, 10°E `).
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport.
     - [x] **Overview outline**: The overview draws the current view in red with a hairline stroke and no fill.
     - [x] **Recent places**: Previous Place and Next Place keep 20 center-and-zoom views per body. Motions within 500 ms share one view.

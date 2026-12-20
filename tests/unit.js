@@ -211,6 +211,7 @@ import { formatGraticuleLatitude, formatGraticuleLongitude } from '../src/layers
 import { navigationAction, panByHalfView } from '../src/ui/mapNavigation.js';
 import { centerWindowTarget } from '../src/ui/centerWindow.js';
 import { zoomClickShortcut, zoomClickTarget } from '../src/ui/zoomClick.js';
+import { formatDesktopCursor } from '../src/ui/cursorStatus.js';
 
 const expect = chai.expect;
 
@@ -20339,6 +20340,17 @@ describe('Zoom click tools', () => {
         expect(zoomClickShortcut({ key: 'i', ctrlKey: true, shiftKey: true, altKey: false })).to.equal('in');
         expect(zoomClickShortcut({ key: 'o', metaKey: true, shiftKey: true, altKey: false })).to.equal('out');
         expect(zoomClickShortcut({ key: 'i', ctrlKey: true, shiftKey: false, altKey: false })).to.equal(null);
+    });
+});
+
+describe('Desktop cursor status', () => {
+    it('formats the planetocentric east-longitude cursor line', () => {
+        expect(formatDesktopCursor(0, 10)).to.equal('OCENTRIC  0°N, 10°E ');
+        expect(formatDesktopCursor(-30.5, -10)).to.equal('OCENTRIC  30.5°S, 350°E ');
+        expect(formatDesktopCursor(10.1235, 10.1235)).to.equal('OCENTRIC  10.124°N, 10.124°E ');
+        expect(formatDesktopCursor(0, 10.1245)).to.equal('OCENTRIC  0°N, 10.124°E ');
+        expect(formatDesktopCursor(0, -180)).to.equal('OCENTRIC  0°N, 180°E ');
+        expect(formatDesktopCursor(Number.NaN, 10)).to.equal('');
     });
 });
 

@@ -176,6 +176,10 @@
 
 - **Toolbar**: Zoom In and Zoom Out sit at the top right of the map. A click recenters on that point and steps the zoom by one doubling of pixels per degree. At the zoom limit the view still recenters. Shell cache `jsmars-shell-v1.8.58`.
 
+## Unreleased — Cursor status line
+
+- **Status bar**: Moving the pointer over the map shows the desktop cursor line, `OCENTRIC  <latitude>°N, <longitude>°E `. Latitude is planetocentric and rounded to a thousandth of a degree. Longitude is east-positive, wrapped to 0–360. Southern latitudes use S. Shell cache `jsmars-shell-v1.8.60`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
