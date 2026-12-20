@@ -5,7 +5,9 @@
  * and planetary geologic mapping fill patterns (FGDC/USGS-inspired SVG patterns).
  */
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { defaultShapeStyle } from './shapeStyle.js';
+
+const SVG_NS = 'http://www.w3.org/2003/svg';
 
 /**
  * Authentic planetary geologic mapping fill patterns rendered via SVG <pattern>.
@@ -150,7 +152,7 @@ export function applyGeologicPatternToLayer(layer, patternId = '', fillColorOver
       if (layer.options.pattern) {
         renderPatternOnPath(layer);
       } else if (Object.prototype.hasOwnProperty.call(style, 'pattern') && layer._path) {
-        const solid = layer.options.fillColor || layer.options.color || '#4dabf7';
+        const solid = layer.options.fillColor || layer.options.color || defaultShapeStyle().fillColor;
         layer._path.setAttribute('fill', solid);
       }
       return res;
@@ -169,7 +171,7 @@ export function applyGeologicPatternToLayer(layer, patternId = '', fillColorOver
   if (normalizedPattern) {
     renderPatternOnPath(layer);
   } else if (layer._path) {
-    const solid = layer.options.fillColor || layer.options.color || '#4dabf7';
+    const solid = layer.options.fillColor || layer.options.color || defaultShapeStyle().fillColor;
     layer._path.setAttribute('fill', solid);
   }
 }
@@ -187,7 +189,7 @@ function renderPatternOnPath(layer) {
   const patternId = layer.options?.pattern;
   if (!patternId || !GEOLOGIC_PATTERNS[patternId]) return;
 
-  const color = layer.options.fillColor || layer.options.color || '#4dabf7';
+  const color = layer.options.fillColor || layer.options.color || defaultShapeStyle().fillColor;
   const safeHex = String(color).replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || '4dabf7';
   const domPatternId = `jsmars-geopat-${patternId}-${safeHex}`;
 
@@ -273,8 +275,8 @@ export class StyleEditor {
         </select>
       </div>
       <div class="style-field">
-        <label for="style-weight">Stroke Width: <span id="style-weight-val">2</span></label>
-        <input type="range" id="style-weight" min="1" max="10" step="1">
+        <label for="style-weight">Stroke Width: <span id="style-weight-val">${defaultShapeStyle().weight}</span></label>
+        <input type="range" id="style-weight" min="1" max="10" step="1" value="${defaultShapeStyle().weight}">
       </div>
       <div class="style-field">
         <label for="style-stroke-opacity">Stroke Opacity: <span id="style-stroke-opacity-val">0.9</span></label>
@@ -363,15 +365,16 @@ export class StyleEditor {
     this.currentLayer = layer;
 
     const options = layer.options || {};
-    this.container.querySelector('#style-stroke-color').value = this._toHex(options.color || '#4dabf7');
-    this.container.querySelector('#style-fill-color').value = this._toHex(options.fillColor || options.color || '#4dabf7');
+    const defaults = defaultShapeStyle();
+    this.container.querySelector('#style-stroke-color').value = this._toHex(options.color || defaults.color);
+    this.container.querySelector('#style-fill-color').value = this._toHex(options.fillColor || options.color || defaults.fillColor);
     this.container.querySelector('#style-fill-pattern').value = options.pattern || '';
-    this.container.querySelector('#style-weight').value = options.weight || 2;
-    this.container.querySelector('#style-weight-val').textContent = options.weight || 2;
-    this.container.querySelector('#style-stroke-opacity').value = options.opacity !== undefined ? options.opacity : 0.9;
-    this.container.querySelector('#style-stroke-opacity-val').textContent = options.opacity !== undefined ? options.opacity : 0.9;
-    this.container.querySelector('#style-fill-opacity').value = options.fillOpacity !== undefined ? options.fillOpacity : 0.2;
-    this.container.querySelector('#style-fill-opacity-val').textContent = options.fillOpacity !== undefined ? options.fillOpacity : 0.2;
+    this.container.querySelector('#style-weight').value = options.weight || defaults.weight;
+    this.container.querySelector('#style-weight-val').textContent = options.weight || defaults.weight;
+    this.container.querySelector('#style-stroke-opacity').value = options.opacity !== undefined ? options.opacity : defaults.opacity;
+    this.container.querySelector('#style-stroke-opacity-val').textContent = options.opacity !== undefined ? options.opacity : defaults.opacity;
+    this.container.querySelector('#style-fill-opacity').value = options.fillOpacity !== undefined ? options.fillOpacity : defaults.fillOpacity;
+    this.container.querySelector('#style-fill-opacity-val').textContent = options.fillOpacity !== undefined ? options.fillOpacity : defaults.fillOpacity;
 
     const dashSelect = this.container.querySelector('#style-dash-pattern');
     dashSelect.value = options.dashArray || '';
@@ -427,7 +430,7 @@ export class StyleEditor {
    * @returns {string}
    */
   _toHex(color) {
-    if (typeof color !== 'string') return '#4dabf7';
+    if (typeof color !== 'string') return defaultShapeStyle().color;
     if (color.startsWith('#')) {
       if (color.length === 4) {
         return '#' + color[1] + color[1] + color[2] + color[2] + color[3] + color[3];
@@ -443,11 +446,11 @@ export class StyleEditor {
    * @returns {string}
    */
   _rgbToHex(rgb) {
-    if (typeof rgb !== 'string') return '#4dabf7';
+    if (typeof rgb !== 'string') return defaultShapeStyle().color;
     if (rgb.startsWith('#')) return this._toHex(rgb);
 
     const match = rgb.match(/(\d+)/g);
-    if (!match || match.length < 3) return '#4dabf7';
+    if (!match || match.length < 3) return defaultShapeStyle().color;
 
     const r = parseInt(match[0], 10).toString(16).padStart(2, '0');
     const g = parseInt(match[1], 10).toString(16).padStart(2, '0');
