@@ -152,6 +152,10 @@
 
 - **Map** (`viewHistory.js`): Previous Place and Next Place sit at the top-right of the map. Each body keeps the last 20 center-and-zoom views. Pans and zooms within 500 ms share one view. Alt+Left and Alt+Right step through them. Shell cache `jsmars-shell-v1.8.51`.
 
+## Unreleased — Measurement table export
+
+- **Measurement** (`tableExport.js`): **Export Table (.tab)** writes the visible measurement columns as tab-separated text with a header row. The delete column is omitted. Shell cache `jsmars-shell-v1.8.52`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

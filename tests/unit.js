@@ -205,6 +205,7 @@ import { TABLE_FONT_SIZE, TABLE_ROW_HEIGHT, measureRowBackground } from '../src/
 import { formatDesktopTime, parseDesktopTime } from '../src/features/slider/timeField.js';
 import { formatLinkTable, javaDouble } from '../src/features/export/georefLinkTable.js';
 import { createPlaceHistory } from '../src/ui/viewHistory.js';
+import { formatTabTable, readHtmlTable } from '../src/features/measure/tableExport.js';
 
 const expect = chai.expect;
 
@@ -20233,6 +20234,44 @@ describe('Recent places', () => {
         expect(history.places('moon')[0].lat).to.equal(1);
         expect(history.current('moon').lat).to.equal(20);
         expect(history.places('mars')).to.have.length(3);
+    });
+});
+
+describe('Measurement table export', () => {
+    it('writes a tab-separated table and skips a blank action column', () => {
+        const table = document.createElement('table');
+        const head = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        ['Name', 'Type', 'Value', ''].forEach((label) => {
+            const th = document.createElement('th');
+            th.textContent = label;
+            headRow.appendChild(th);
+        });
+        head.appendChild(headRow);
+        const body = document.createElement('tbody');
+        const row = document.createElement('tr');
+        const name = document.createElement('td');
+        const input = document.createElement('input');
+        input.value = 'Traverse\tA <b>';
+        name.appendChild(input);
+        const type = document.createElement('td');
+        type.textContent = 'Line (2)';
+        const value = document.createElement('td');
+        value.textContent = '12.5 km';
+        const action = document.createElement('td');
+        const del = document.createElement('button');
+        del.textContent = '×';
+        action.appendChild(del);
+        row.append(name, type, value, action);
+        body.appendChild(row);
+        table.append(head, body);
+
+        const parsed = readHtmlTable(table);
+        expect(parsed.headers).to.deep.equal(['Name', 'Type', 'Value']);
+        expect(formatTabTable(parsed.headers, parsed.rows)).to.equal(
+            'Name\tType\tValue\nTraverse A <b>\tLine (2)\t12.5 km\n'
+        );
+        expect(formatTabTable(['Name'], [])).to.equal('Name\n');
     });
 });
 
