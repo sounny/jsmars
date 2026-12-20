@@ -24,6 +24,11 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
+import {
+    normalizeScaleLabelFontSize,
+    readScaleLabelFontSize,
+    writeScaleLabelFontSize
+} from '../src/ui/scaleLabelFont.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
     CESIUM_VERSION,
@@ -19144,6 +19149,20 @@ describe('Telemetry Hardening (v1.8.9): CraterLayer Scaling & readableArea km²'
         expect(mockL.GeometryUtil.readableArea(2500000, true)).to.include('2.50').and.to.include('km²');
         expect(mockL.GeometryUtil.readableArea(125000, true)).to.include('km²');
         expect(mockL.GeometryUtil.readableArea(50000, true)).to.include('m²').and.to.not.include('km²');
+    });
+});
+
+describe('Scale label font', () => {
+    it('starts at 10px and stores a later size', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readScaleLabelFontSize(memory)).to.equal(10);
+        expect(normalizeScaleLabelFontSize(22)).to.equal(10);
+        writeScaleLabelFontSize(memory, 16);
+        expect(readScaleLabelFontSize(memory)).to.equal(16);
     });
 });
 

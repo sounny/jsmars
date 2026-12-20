@@ -1,6 +1,10 @@
 # JSMARS Release Notes
 
 
+## Unreleased — Scale Label Font
+
+- **Label Font**: Map Options → Display Overlays can set the scale label size. The label starts at 10px. Shell cache `jsmars-shell-v1.8.128`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

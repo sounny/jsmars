@@ -271,3 +271,9 @@ export class CraterTable {
         document.body.removeChild(link);
     }
 }
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/scaleLabelFont.js').then((mod) => mod.scheduleScaleLabelFont());
+}
