@@ -252,6 +252,10 @@
 
 - **Craters**: **Center on crater** pans to the latest crater. **Remove last crater** deletes it. Both stay disabled until a crater exists. Shell cache `jsmars-shell-v1.8.79`.
 
+## Unreleased — Location field
+
+- **Map**: The location field recenters on `lat, lon`. Invalid text and a latitude past +/-90 use the desktop input-error strings. Shell cache `jsmars-shell-v1.8.80`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

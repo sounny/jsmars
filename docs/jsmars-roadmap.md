@@ -42,6 +42,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Center of projection**: Status readout of the map center in degrees and a hemisphere.
     - [x] **Zoom & Center**: Right-click a point and choose a pixels-per-degree step to center and zoom.
     - [x] **View Entire Surface**: Fits the full latitude range, centered on the 0° or 180° meridian.
+    - [x] **Location field**: Enter coordinates to recenter, with the desktop invalid-input and latitude errors.
     - [x] **Panner View**: Overview map (MiniMap) linked to main viewport.
     - [x] **Overview outline**: The overview draws the current view in red with a hairline stroke and no fill.
     - [x] **Recent places**: Previous Place and Next Place keep 20 center-and-zoom views per body. Motions within 500 ms share one view.
