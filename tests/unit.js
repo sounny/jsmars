@@ -208,6 +208,7 @@ import { createPlaceHistory } from '../src/ui/viewHistory.js';
 import { formatTabTable, readHtmlTable } from '../src/features/measure/tableExport.js';
 import { resetProjectionTarget } from '../src/ui/resetProjection.js';
 import { formatGraticuleLatitude, formatGraticuleLongitude } from '../src/layers/graticuleLabel.js';
+import { navigationAction, panByHalfView } from '../src/ui/mapNavigation.js';
 
 const expect = chai.expect;
 
@@ -20294,6 +20295,23 @@ describe('Graticule labels', () => {
         expect(formatGraticuleLongitude(-10)).to.equal('350°E');
         expect(formatGraticuleLongitude(-180)).to.equal('180°E');
         expect(formatGraticuleLatitude(10.5)).to.equal('10.5°N');
+    });
+});
+
+describe('Map navigation keys', () => {
+    const view = { west: -20, east: 20, south: -10, north: 10 };
+
+    it('pans by half the view and zooms with the desktop page keys', () => {
+        expect(navigationAction('ArrowRight')).to.deep.equal({ type: 'pan', direction: 'right' });
+        expect(navigationAction('PageDown')).to.deep.equal({ type: 'zoom', delta: 1 });
+        expect(navigationAction('PageUp')).to.deep.equal({ type: 'zoom', delta: -1 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'right')).to.deep.equal({ lat: 0, lng: 20 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'left')).to.deep.equal({ lat: 0, lng: -20 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'up')).to.deep.equal({ lat: 10, lng: 0 });
+        expect(panByHalfView({ lat: 0, lng: 0 }, view, 'down')).to.deep.equal({ lat: -10, lng: 0 });
+        expect(panByHalfView({ lat: 85, lng: 170 }, view, 'up').lat).to.equal(90);
+        expect(panByHalfView({ lat: 0, lng: 170 }, { west: 150, east: 190, south: -10, north: 10 }, 'right').lng).to.equal(-170);
+        expect(panByHalfView({ lat: 0, lng: 0 }, null, 'right')).to.equal(null);
     });
 });
 

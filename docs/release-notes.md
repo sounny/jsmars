@@ -164,6 +164,10 @@
 
 - **Lat/Lon Grid** (`GraticuleLayer.js`): The overlay lines are solid. Each 10° line is labeled at the edge of the view. Latitude uses N and S. Longitude is east 0–360. Shell cache `jsmars-shell-v1.8.55`.
 
+## Unreleased — Map navigation keys
+
+- **View → Navigation**: Arrow keys move the map center by half the current view. Page Down zooms in and Page Up zooms out. Typing, sidebar focus, and the Investigate tool leave the keys idle. Shell cache `jsmars-shell-v1.8.56`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

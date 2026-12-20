@@ -1,4 +1,5 @@
 import { EVENTS } from '../constants.js';
+import { installMapNavigation } from './mapNavigation.js';
 
 /**
  * @module InfoPanel
@@ -17,6 +18,9 @@ export class InfoPanel {
     /** @type {HTMLDivElement|null} */
     this.container = null;
     this._createModal();
+    if (typeof window !== 'undefined' && window.jmars?.map) {
+      installMapNavigation(window.jmars.map);
+    }
   }
 
   /**
