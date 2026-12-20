@@ -321,6 +321,7 @@ import {
     collapseDuplicateBookmarks,
     upsertBookmarkByName
 } from '../src/ui/bookmarkUnique.js';
+import { bookmarkDeleteMessage } from '../src/ui/bookmarkDelete.js';
 
 const expect = chai.expect;
 
@@ -21281,6 +21282,14 @@ describe('Unique bookmark names', () => {
             { id: 'c', name: '<b>ridge</b>' }
         ]);
         expect(collapsed.map((bookmark) => bookmark.id)).to.deep.equal(['b', 'c']);
+    });
+});
+
+describe('Confirm bookmark deletion', () => {
+    it('names the bookmark in the desktop confirmation message', () => {
+        expect(bookmarkDeleteMessage('Olympus Mons')).to.equal('Are you sure you want to delete bookmarked Place named Olympus Mons');
+        expect(bookmarkDeleteMessage('<b>ridge</b>')).to.equal('Are you sure you want to delete bookmarked Place named <b>ridge</b>');
+        expect(bookmarkDeleteMessage('   ')).to.equal('Are you sure you want to delete bookmarked Place named Unnamed Bookmark');
     });
 });
 
