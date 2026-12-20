@@ -1,6 +1,7 @@
 import { jmarsState } from '../jmars-state.js';
 import { normalizeBodyKey, switchActiveBody } from '../util/body.js';
 import { to180 } from '../util/geo.js';
+import { parseDesktopCoordinateQuery } from '../util/coordinateQuery.js';
 
 /**
  * @module SearchBar
@@ -52,27 +53,18 @@ export class SearchBar {
     }
 
     /**
-     * Parse a direct coordinate query such as "18.65, 226.2" or "-89.54 197.2" or "18.65N, 133.8W".
+     * Parse a location-bar query: decimal degrees, degrees and decimal minutes,
+     * or degrees, minutes, and seconds, with optional N/S/E/W.
      * @param {string} query
      * @returns {{name: string, lat: number, lon: number, isCoordinate: boolean}|null}
      */
     static parseCoordinateQuery(query) {
-        if (!query || typeof query !== 'string') return null;
-        const m = query.trim().match(/^(-?\d+(?:\.\d+)?)\s*°?\s*([NS])?[\s,;]+(-?\d+(?:\.\d+)?)\s*°?\s*([EW])?$/i);
-        if (!m) return null;
-        let lat = parseFloat(m[1]);
-        let lon = parseFloat(m[3]);
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-        if (m[2] && m[2].toUpperCase() === 'S') lat = -Math.abs(lat);
-        if (m[2] && m[2].toUpperCase() === 'N') lat = Math.abs(lat);
-        if (m[4] && m[4].toUpperCase() === 'W') lon = -Math.abs(lon);
-        if (m[4] && m[4].toUpperCase() === 'E') lon = Math.abs(lon);
-        if (lat < -90 || lat > 90 || lon < -180 || lon > 360) return null;
-        if (lon > 180) lon -= 360;
+        const hit = parseDesktopCoordinateQuery(query);
+        if (!hit) return null;
         return {
-            name: `Go to ${lat.toFixed(4)}°, ${lon.toFixed(4)}°`,
-            lat,
-            lon,
+            name: `Go to ${hit.lat.toFixed(4)}°, ${hit.lon.toFixed(4)}°`,
+            lat: hit.lat,
+            lon: hit.lon,
             isCoordinate: true
         };
     }
@@ -232,7 +224,7 @@ export class SearchBar {
         input.type = 'text';
         input.className = 'modern-search-input';
         const capInitial = this.currentBody.charAt(0).toUpperCase() + this.currentBody.slice(1);
-        input.placeholder = `Search ${capInitial} landmarks or lat, lon...`;
+        input.placeholder = `Search ${capInitial} landmarks, lat lon, or DMS...`;
         input.setAttribute('aria-label', 'Search planetary landmarks or coordinates');
         input.setAttribute('role', 'combobox');
         input.setAttribute('aria-autocomplete', 'list');
@@ -318,7 +310,7 @@ export class SearchBar {
             const body = normalizeBodyKey(e?.detail?.body || 'mars');
             this.currentBody = body;
             const capBody = body.charAt(0).toUpperCase() + body.slice(1);
-            input.placeholder = `Search ${capBody} landmarks or lat, lon...`;
+            input.placeholder = `Search ${capBody} landmarks, lat lon, or DMS...`;
         });
     }
 
@@ -475,4 +467,10 @@ export class SearchBar {
         this.activeIndex = -1;
         if (this.input) this.input.value = landmark.isCoordinate ? `${landmark.lat}, ${landmark.lon}` : landmark.name;
     }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit in the middle of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkEmptyName.js').then((mod) => mod.scheduleBookmarkEmptyName());
 }

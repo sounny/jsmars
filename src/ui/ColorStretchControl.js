@@ -6,6 +6,8 @@
  * For WMS, we use SLD_BODY or STYLES parameters to request different renderings.
  * For local tile layers, we apply CSS filters (brightness, contrast, hue-rotate).
  */
+import { installResetProjection } from './resetProjection.js';
+
 export class ColorStretchControl {
   /**
    * @param {L.Map} map
@@ -15,6 +17,7 @@ export class ColorStretchControl {
     this.currentLayer = null;
     this.container = null;
     this._build();
+    installResetProjection(map);
   }
 
   _build() {
@@ -260,4 +263,10 @@ export class ColorStretchControl {
   _parseFilter(filterStr) {
     return ColorStretchControl.parseFilterString(filterStr);
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./highResExport.js').then((mod) => mod.scheduleHighResExport());
 }
