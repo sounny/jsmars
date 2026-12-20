@@ -1,9 +1,472 @@
 # JSMARS Release Notes
 
+## JMARS GML shape import and export
+**Date:** 2026-12-14
+
+### Highlights
+- **Shapes** can read and write the desktop JMARS GML dialect from `edu.asu.jmars.util.GML`: points, lines, and polygon rings, with the `gml:id` and `gml:description` attributes and float coordinates printed like `DecimalFormat("#.######")`. Consecutive polygons stay inside one `gml:Polygon`, matching `GML.File.write`. Service worker shell cache is `jsmars-shell-v1.8.11`.
+
+## Craterstats .diam export
+**Date:** 2026-12-14
+
+### Highlights
+- **Crater counting** can write the two desktop JMARS Craterstats files (`FeatureProviderDIAM` and `FeatureProviderDIAM2014`): an older one-diameter-per-line `.diam`, and the 2014 `diameter lon lat` block. The header title and study area in km² are entered in the crater table, the same way the desktop asks for them before saving. Service worker shell cache is `jsmars-shell-v1.8.10`.
+
+## Unreleased — Scale bar SI / Imperial units
+
+- **Scale units** (`PlanetaryScaleBar`, `StatusBar`, Display Overlays): the map scale bar and the status-bar scale can switch between **SI (km/m)** and **Imperial (mi/ft)**, matching the desktop scale layer (`ScaleLView` factors `0.621371192` mi/km and `3280.83989376` ft/km). Default remains SI. Shell cache `jsmars-shell-v1.8.14`.
+
+## Unreleased — Planetographic latitude readout
+
+- **Ocentric / Ographic** (`ProjectionManager`, `StatusBar`): Map Options can show planetographic latitude on the coordinate card and the status bar. The conversion is the desktop one, `atan(tan(lat) / (polar/equatorial)²)`, using the body's radii. Longitude **W360** is on the status-bar cycle and follows the same panel. Map positions stay planetocentric. Shell cache `jsmars-shell-v1.8.16`.
+
+## Unreleased — Graticule line width and color
+
+- **Lat/Lon Grid** (`GridLayer`, `GridPanel`): major graticule lines use a desktop line width of 1–10 and a chosen `#rrggbb` color. The equator and prime meridian are one pixel thicker, capped at 10. Labels are built with `textContent`. Shell cache `jsmars-shell-v1.8.17`.
+
+## Unreleased — Crater display settings
+
+- **Crater outline, fill, and diameter label** (`CraterLayer`, `craterDisplay.js`): Crater Counting matches the desktop outline width (1 to 5, step 0.5, default 2), the fill checkbox, and the preview diameter string (`100 km` above 500 m, otherwise metres, half-even to two places). Shell cache `jsmars-shell-v1.8.19`.
+
+## Unreleased — Profile line width
+
+- **Profile line width** (`RadialProfileTool`, `EnhancedProfileTool`, `profileLineWidth.js`): Profiles has the desktop **Select width** control, integers 1 through 10. The default stays 2. It restyles radial lines, the radius preview, the linear draw stroke, and lines already on the map. Shell cache `jsmars-shell-v1.8.20`.
+
+## Unreleased — Nomenclature display
+
+- **Nomenclature points, labels, and tips** (`NomenclatureLayer`, `NomenclatureTool`): The layer can hide points, hide labels, recolor them, and turn hover tips on or off. Defaults match the desktop: red points, white labels, both shown, tips on. A tip reads like `Olympus Mons  (18.65°, 226.2°,  624 km) ` plus the origin. Names are set with `textContent`. Map Options Feature Labels and the nomenclature tool draw one shared set of markers. Shell cache `jsmars-shell-v1.8.22`.
+
+## Unreleased — Landing site display
+
+- **Landing ellipse display** (`LandingSitesLayer`): Fill sites, fill alpha (0–255, default 150), outline thickness 1–5 (default 2), solid or dashed outline (dashed by default), and visible site axes. An axis label reads like `140km x 50km`. Names and descriptions are set with `textContent`. Shell cache `jsmars-shell-v1.8.23`.
+
+## Unreleased — Stamp outline display
+
+- **Stamp outlines and fill** (`StampLayer`, `StampQueryPanel`): Hide stamp outlines, and set outline color, fill color, and fill alpha (0–255). Defaults match the desktop color combo: outline and fill are `Color.blue.darker()` (`#0000b2`), and fill alpha starts at 0. Product ids are set with `textContent`. Shell cache `jsmars-shell-v1.8.24`.
+
+## Unreleased — Contour base elevation
+
+- **Contour base** (`ContourLayer`, `ContourPanel`): A Base field sets the elevation datum in meters. Contours fall on that base and every interval after it. The default base is 0, matching the desktop contour stage. Shell cache `jsmars-shell-v1.8.25`.
+
+## Unreleased — Hillshade sun angles
+
+- **Hillshade azimuth and elevation** (`HillshadeLayer`, `HillshadePanel`): The sun starts at azimuth 45° and elevation 25°, matching the desktop shade stage. Each angle can be typed or dragged. Azimuth is clamped to 0–360 and elevation to 0–90. A blank or non-numeric entry keeps the previous angle. Shell cache `jsmars-shell-v1.8.26`.
+
+## Unreleased — Investigate spike markers
+
+- **Investigate spikes** (`InvestigateTool`): A click while Investigate is active drops a named marker as well as the probe popup. The default name is `Spike 0`, then `Spike 1`, and so on. The marker is an 8px circle with a green fill (`#00ff00`) and a black outline. The label is shown, white, and 15px. Style can be Circle or Square. Fill, outline, and label color can be changed, the label size is 10–20, and the marker or label can be hidden. A blank name or a name already in use is refused and no marker is added. Spike names are written with `textContent`. Shell cache `jsmars-shell-v1.8.27`.
+
+## Unreleased — Time slider delay
+
+- **Mars time slider delay** (`TimeSlider`): Play waits a **Time delay** between frames, matching the desktop map-slider movie control. The delay starts at 1 second and accepts 0.5 through 5 seconds in steps of 0.5. A blank or other value keeps the previous delay. Changing the delay while playback is running pauses it. Shell cache `jsmars-shell-v1.8.28`.
+
+## Unreleased — Ground track colors
+
+- **Ground track start and end color** (`GroundTrackLayer`, `GroundTrackPanel`): The centerline is 3 pixels wide, matching the desktop ground-track stroke. It runs from a start color to an end color. Both begin as yellow (`#ffff00`). The blend uses the desktop shortest-path HSB mix. A non-hex entry keeps the previous color. Track names in the popup are set with `textContent`. The tracks remain an approximate Keplerian model, not a live ephemeris. Shell cache `jsmars-shell-v1.8.29`.
+
+## Unreleased — KRC point display
+
+- **KRC data points** (`KRCPanel`): Running the thermal simulation drops a named point on the map. The first name is `KRC Point 1`. The marker is an 8px circle with a white fill and a black outline. The label is shown, white, and 12px. Label sizes are 10–18. Fill, outline, and label color can be changed, and the point or the label can be hidden. A blank name or a name already in use is refused, with the desktop message “Name must be unique.” Names are written with `textContent`. The temperatures remain a client-side simulation. Shell cache `jsmars-shell-v1.8.30`.
+
+## Unreleased — MCD point display
+
+- **MCD data points** (`MCDPanel`): Calculating an atmospheric profile drops a named point on the map. The first name is `MCD Point 1`. The marker is an 8px circle with a white fill and a black outline. The label is shown, white, and 12px. Label sizes are 10–18. Fill, outline, and label color can be changed, and the point or the label can be hidden. A blank name or a name already in use is refused, with the desktop message “Name must be unique.” Names are written with `textContent`. The profile remains a climate model. Shell cache `jsmars-shell-v1.8.31`.
+
+## Unreleased — Radar horizon style
+
+- **Radar horizons** (`RadarChart`): Synthetic horizon lines use the desktop stamp-horizon defaults. The color starts red (`#ff0000`). The width starts at 1 and can be 1–8. Changing either redraws the model radargram. The plot remains a simulation, not an observed SHARAD, MARSIS, or REASON product. Shell cache `jsmars-shell-v1.8.32`.
+
+## Unreleased — Panner view outline
+
+- **Panner** (`Panner`): The overview rectangle matches the desktop panner. It is a red (`#ff0000`) hairline outline with no fill. Clicking the overview still recenters the main map. Shell cache `jsmars-shell-v1.8.33`.
+
+## Unreleased — Profile chart tick colors
+
+- **Profile chart** (`ProfileChart`): Distance and elevation tick labels use the desktop chart color, white (`#ffffff`), at 12px. **Distance ticks** and **Elevation ticks** recolor the domain and range labels. A non-hex color is ignored. Shell cache `jsmars-shell-v1.8.34`.
+
+## Unreleased — KRC chart style
+
+- **KRC chart** (`KRCChart`): The primary temperature curve uses the desktop plot color, gold (`#f9c062`). Axis tick labels are white at 12px. The subsurface 10 cm curve stays a separate color so the two temperatures can be told apart. Results remain a client-side simulation. Shell cache `jsmars-shell-v1.8.35`.
+
+## Unreleased — MCD chart style
+
+- **MCD chart** (`MCDChart`): Temperature, pressure, and wind profiles use the desktop plot color, gold (`#f9c062`). Axis tick labels are white at 12px. The profile remains a model, not a spacecraft measurement. Shell cache `jsmars-shell-v1.8.36`.
+
+## Unreleased — CSFD chart style
+
+- **CSFD chart** (`CSFDChart`): The measured crater series uses the desktop plot color, gold (`#f9c062`). Axis tick labels are white at 12px. Isochron overlays keep their own colors. Shell cache `jsmars-shell-v1.8.37`.
+
+## Unreleased — Desktop shape style
+
+- **Shapes** (`shapeStyle.js`): A finished line, polygon, circle, or rectangle uses the desktop shape style. The outline is white, the fill is solid red, and the line width is 1. Measurement and sampling drawings are left unchanged. Shell cache `jsmars-shell-v1.8.38`.
+
+## Unreleased — Shape labels
+
+- **Shape labels** (`shapeLabel.js`): The shape name is drawn on the map in bold white at 16px with a black outline, matching the desktop label style. Renaming the shape updates the label. Names are assigned as text. Shell cache `jsmars-shell-v1.8.39`.
+
+## Unreleased — Selected shape outline
+
+- **Shape selection** (`shapeSelection.js`): A selected shape uses the desktop outline, yellow (`#ffff00`) at line width 3. Choosing another shape restores the previous outline. Shell cache `jsmars-shell-v1.8.40`.
+
+## Unreleased — Shape point size
+
+- **Shape points** (`shapePoint.js`): The Point tool draws a 3px square with a red fill and a white outline, matching the desktop point size. Lines and polygons are left unchanged. Shell cache `jsmars-shell-v1.8.41`.
+
+## Unreleased — DMS coordinate search
+
+- **Location search** (`coordinateQuery.js`): The search box, command palette, and places parser accept the desktop location-bar formats: decimal degrees, degrees and decimal minutes, and degrees, minutes, and seconds, with N/S/E/W. A pair that cannot be read as latitude first is tried as longitude first. Shell cache `jsmars-shell-v1.8.42`.
+
+## Unreleased — PPD zoom
+
+- **Zoom** (`zoomPpd.js`): The map has the desktop zoom list, in pixels per degree: 1, 2, 4, and the rest of the powers of two through 2^20. Choosing a step sets that many screen pixels per degree. The menu shows the nearest step after a +/- or wheel zoom. Shell cache `jsmars-shell-v1.8.43`.
+
+## Unreleased — Overview map outline
+
+- **Overview map** (`minimapOutline.js`): The bottom-right overview draws the current view in red with a hairline stroke and no fill, matching the desktop panner. Shell cache `jsmars-shell-v1.8.44`.
+
+## Unreleased — Georeference projection file
+
+- **Map export** (`georeferencePrj.js`): Export World File also downloads a `.prj` geographic coordinate system. The body is a sphere of mean radius in meters with inverse flattening 0, matching the desktop georeference export. Shell cache `jsmars-shell-v1.8.45`.
+
+## Unreleased — Sample value readout
+
+- **Point sampling** (`sampleValue.js`): Numeric layer values in the sample popup and table use the desktop five-decimal readout (`0.00000`, half-even). Layer names and returned values are inserted as text. Shell cache `jsmars-shell-v1.8.46`.
+
+## Unreleased — GeoTIFF opacity and ignore value
+
+- **Custom GeoTIFF** (`geotiffDisplay.js`): Uploaded layers open at full opacity. The Ignore value field accepts a blank, a single number, or a per-band list (`255,255,0`, `0,-,-`) and draws matches transparent, matching the desktop upload dialog. Shell cache `jsmars-shell-v1.8.47`.
+
+## Unreleased — Measurement table style
+
+- **Measurement table** (`measureTableStyle.js`): Rows are 28px tall in 13px type, with the desktop alternating row colors. The selected row uses selection gray `rgb(126, 132, 153)`. Shell cache `jsmars-shell-v1.8.48`.
+
+## Unreleased — Desktop time field
+
+- **Mars time** (`timeField.js`): The solar-time panel accepts desktop ET, UTC, spacecraft-clock, and orbit strings. UTC is shown as an instant. SCLK and orbit are recognized and labeled, because ephemeris conversion needs a clock kernel. Shell cache `jsmars-shell-v1.8.49`.
+
+## Unreleased — Georeference link table
+
+- **Export Map** (`georefLinkTable.js`): **Export Link Table (.txt)** writes the desktop four-corner table for the current view. Pixel y grows upward, and the corners match the world-file bounds. Shell cache `jsmars-shell-v1.8.50`.
+
+## Unreleased — Recent places
+
+- **Map** (`viewHistory.js`): Previous Place and Next Place sit at the top-right of the map. Each body keeps the last 20 center-and-zoom views. Pans and zooms within 500 ms share one view. Alt+Left and Alt+Right step through them. Shell cache `jsmars-shell-v1.8.51`.
+
+## Unreleased — Measurement table export
+
+- **Measurement** (`tableExport.js`): **Export Table (.tab)** writes the visible measurement columns as tab-separated text with a header row. The delete column is omitted. Shell cache `jsmars-shell-v1.8.52`.
+
+## Unreleased — Reset projection
+
+- **Map** (`resetProjection.js`): **0N, 0E** recenters the map on the equator and prime meridian and keeps the current zoom. Shell cache `jsmars-shell-v1.8.53`.
+
+## Unreleased — Graticule labels
+
+- **Lat/Lon Grid** (`GraticuleLayer.js`): The overlay lines are solid. Each 10° line is labeled at the edge of the view. Latitude uses N and S. Longitude is east 0–360. Shell cache `jsmars-shell-v1.8.55`.
+
+## Unreleased — Map navigation keys
+
+- **View → Navigation**: Arrow keys move the map center by half the current view. Page Down zooms in and Page Up zooms out. Typing, sidebar focus, and the Investigate tool leave the keys idle. Shell cache `jsmars-shell-v1.8.56`.
+
+## Unreleased — Center Window
+
+- **Map menu**: Right-click the map and choose **Center Window** to move that point to the middle of the view. The zoom stays the same. Shell cache `jsmars-shell-v1.8.57`.
+
+## Unreleased — Zoom In and Zoom Out click tools
+
+- **Toolbar**: Zoom In and Zoom Out sit at the top right of the map. A click recenters on that point and steps the zoom by one doubling of pixels per degree. At the zoom limit the view still recenters. Shell cache `jsmars-shell-v1.8.58`.
+
+## Unreleased — Cursor status line
+
+- **Status bar**: Moving the pointer over the map shows the desktop cursor line, `OCENTRIC  <latitude>°N, <longitude>°E `. Latitude is planetocentric and rounded to a thousandth of a degree. Longitude is east-positive, wrapped to 0–360. Southern latitudes use S. Shell cache `jsmars-shell-v1.8.60`.
+
+## Unreleased — Pan tool
+
+- **Map**: A **Pan** button (`Pan   Ctrl+⇧-P`) selects the hand cursor. Dragging with the middle mouse button pans the map with the pointer and restores the previous tool on release. Shell cache `jsmars-shell-v1.8.62`.
+
+## Unreleased — Show Layer Manager
+
+- **View**: **Show Layer Manager** opens the sidebar and expands the Layer Manager section. **Ctrl+H** is the desktop accelerator. Shell cache `jsmars-shell-v1.8.63`.
+
+## Unreleased — Confirm on exit
+
+- **Options**: **Confirm on exit** is off by default. Turning it on asks the browser to confirm before the page is left. The legacy prompt text is `Exit JSMARS ?`. The choice is stored in this browser. Shell cache `jsmars-shell-v1.8.64`.
+
+## Unreleased — Measure shortcut
+
+- **Tools**: **Ctrl+Shift+M** selects the distance tool, the same accelerator as the desktop Measure command. Pressing it again leaves the tool selected. The Distance button tooltip reads `Measure   Ctrl+⇧-M`. Shell cache `jsmars-shell-v1.8.65`.
+
+## Unreleased — Main and panner marks
+
+- **Map**: The main view shows a circled **M** at the bottom left, and the panner shows a circled **P** at its top left, matching the desktop view marks. **Map Options → Hide M & P Icons** hides both and remembers the choice. Shell cache `jsmars-shell-v1.8.66`.
+
+## Unreleased — Selection tool
+
+- **Tools**: **Ctrl+Shift+D** returns to the pointer, the same accelerator as the desktop Selection command. The map **Selection** button starts selected. Choosing Distance (or another draw tool) clears it, and the shortcut selects it again. Shell cache `jsmars-shell-v1.8.67`.
+
+## Unreleased — Draw Profile shortcut
+
+- **Tools**: **Ctrl+Shift+Z** selects the linear profile tool, the same accelerator as the desktop Draw Profile command. Pressing it again leaves the tool selected. The Linear Profile button tooltip reads `Draw Profile   Ctrl+⇧-Z`. Shell cache `jsmars-shell-v1.8.68`.
+
+## Unreleased — Draw Shape shortcut
+
+- **Tools**: **Ctrl+Shift+X** starts a polygon, the same accelerator as the desktop Draw Shape command. If a shape is already being drawn, the shortcut leaves that draw selected. The polygon button tooltip reads `Draw Shape   Ctrl+⇧-X`. Shell cache `jsmars-shell-v1.8.69`.
+
+## Unreleased — Autoclose Add Layer
+
+- **Layers**: **Layer Manager → Autoclose Add Layer** closes the available-layers list after a layer is added, matching the desktop option. It stays off until enabled, and the choice is remembered in this browser. Shell cache `jsmars-shell-v1.8.70`.
+
+## Unreleased — Resize Main View
+
+- **Map**: **Resize** arms a drag box. Releasing a box fits the map to that extent, matching the desktop Resize View tool. **Undo** restores the previous center and zoom. Escape or a second click cancels before the drag. Shell cache `jsmars-shell-v1.8.71`.
+
+## Unreleased — Copy Window Bounds
+
+- **Map**: **Bounds** copies the current view as `north south east west`, the same order as the desktop Copy Window Bounds command. A status line confirms the copy. Shell cache `jsmars-shell-v1.8.72`.
+
+## Unreleased — Reset Layers
+
+- **Layers**: **Reset Layers** asks “Are you sure you want to reset the layers?” and then restores the current body's default layer. Cancel leaves the stack unchanged. Shell cache `jsmars-shell-v1.8.73`.
+
+## Unreleased — Reload Saved Layers
+
+- **Layers**: **Reload Saved Layers** restores the first layer stack saved for the current body. Later additions stay in place until that reload. Shell cache `jsmars-shell-v1.8.74`.
+
+## Unreleased — View Log
+
+- **Help**: **View Log** opens a read-only dialog titled “Log content as of” the current time. Warnings, errors, and body changes are kept, and the oldest quarter of the log is dropped after 200 lines. Shell cache `jsmars-shell-v1.8.75`.
+
+## Unreleased — Center of projection
+
+- **Status**: **Center of projection** shows the map center as degrees and a hemisphere, and it follows pan and zoom. Shell cache `jsmars-shell-v1.8.76`.
+
+## Unreleased — Zoom & Center
+
+- **Map**: Right-click **Zoom & Center** lists **Pix/Deg** steps. Choosing one recenters on that point and sets the zoom. Shell cache `jsmars-shell-v1.8.77`.
+
+## Unreleased — View Entire Surface
+
+- **Map**: **View Entire Surface** fits the full latitude range. **Meridian centered (-180 to 180)** centers on 0°, and **Meridian on left (0 to 360)** centers on 180°. Shell cache `jsmars-shell-v1.8.78`.
+
+## Unreleased — Center on crater
+
+- **Craters**: **Center on crater** pans to the latest crater. **Remove last crater** deletes it. Both stay disabled until a crater exists. Shell cache `jsmars-shell-v1.8.79`.
+
+## Unreleased — Location field
+
+- **Map**: The location field recenters on `lat, lon`. Invalid text and a latitude past +/-90 use the desktop input-error strings. Shell cache `jsmars-shell-v1.8.80`.
+
+## Unreleased — Report a Problem
+
+- **Help**: **Report a Problem** requires an email and a description. **SEND** copies the report and a local debug summary to the clipboard. No IP address is collected. Shell cache `jsmars-shell-v1.8.81`.
+
+## Unreleased — File Cache Manager
+
+- **Options**: **Manage File Cache** reports the browser cache size in megabytes. **CLEAN** deletes Cache Storage files and leaves local settings in place. Shell cache `jsmars-shell-v1.8.82`.
+
+## Unreleased — Longitude System
+
+- **Options**: Map Options → **Longitude System** offers Positive East 0 to 360, Positive East -180 to 180, Positive West 0 to 360, and Positive West -180 to 180. The readout follows the map center, and the choice is saved in this browser. Shell cache `jsmars-shell-v1.8.83`.
+
+## Unreleased — Latitude System
+
+- **Options**: Map Options → **Latitude System** offers **Ocentric** and **Ographic**. Ographic converts the map-center latitude with the body ellipsoid. The choice is saved in this browser. Shell cache `jsmars-shell-v1.8.84`.
+
+## Unreleased — JMARS Help links
+
+- **Help**: **JMARS HomePage**, **JMARS News**, and **Video Tutorials** sit next to About. Tutorials open the published JMARS pages, including **All Video Tutorials**. Shell cache `jsmars-shell-v1.8.85`.
+
+## Unreleased — Select Startup Layers
+
+- **File**: **Select Startup Layers...** opens **Save Layers...**. Checked layers are stored for the current body and restored the next time that body is shown. Shell cache `jsmars-shell-v1.8.86`.
+
+## Unreleased — Default time format
+
+- **View**: Map Options → **Default time format** offers **ET**, **UTC**, **Orbit+Offset**, and **Sclk**. ET is seconds past J2000. UTC is `utc:` plus the clock time. Orbit+Offset and Sclk say they need a spacecraft clock. The choice is saved in this browser. Shell cache `jsmars-shell-v1.8.87`.
+
+## Unreleased — Check for Updates
+
+- **Help**: **Check for Updates** warns to save a session or layer file. **CONTINUE** reloads the page so the latest JSMARS shell can load. **CANCEL** closes the dialog. Shell cache `jsmars-shell-v1.8.88`.
+
+## Unreleased — Check for Updates Schedule
+
+- **Map Options**: **Check for Updates Schedule** stores Daily, Monthly (30 days), Never, On every start, or Weekly. Opening the page records a check when the saved interval has elapsed. Never leaves the last check time unchanged. Shell cache `jsmars-shell-v1.8.89`.
+
+## Unreleased — Memory Meter
+
+- **View**: **Memory Meter** in Map Options shows used JavaScript heap as a percent of the heap limit on the status bar. It stays hidden until turned on, and the choice is remembered. Clicking the bar runs garbage collection only when the browser exposes `gc()`. Shell cache `jsmars-shell-v1.8.90`.
+
+## Unreleased — Network Settings
+
+- **Options**: **Network Settings** in Map Options runs **TEST CONNECTION** against Google and `appserver.mars.asu.edu`. The dialog states that the browser uses the system proxy and does not store a proxy host, username, or password. **PROCEED** closes it. Shell cache `jsmars-shell-v1.8.91`.
+
+## Unreleased — Save and Load Layers
+
+- **File**: **Save Layers...** downloads the checked layers as a JSON list for the current body. **Load Layers...** reads that list back. Desktop `.jlf` files are Java archives and are refused. A list for another body is not loaded. Shell cache `jsmars-shell-v1.8.92`.
+
+## Unreleased — Set Default Web Browser
+
+- **Options**: **Set Default Web Browser** chooses **New tab** or **This tab** for links. A web page cannot start another program, so the desktop `%URL%` command is not used. **CLEAR** returns the choice to **New tab**. Shell cache `jsmars-shell-v1.8.93`.
+
+## Unreleased — Set Default File Location
+
+- **Options**: **Set Default File Location** remembers the last folder name. The browser still chooses the download folder. That name is added to the start of files saved from this page. **SELECT DIRECTORY** uses the browser folder picker when it is available. Shell cache `jsmars-shell-v1.8.94`.
+
+## Unreleased — Dock Layer Manager
+
+- **View**: Drag the Layer Manager header to float it. **Dock Layer Manager** returns it to the sidebar and opens that section. The choice is remembered. Shell cache `jsmars-shell-v1.8.95`.
+
+## Unreleased — UI Theme
+
+- **Options**: **UI Theme** offers Dark mode and Light mode. Confirming a change saves it for the next reload, then the sidebar, status bar, and tool chrome use that theme. Map imagery is unchanged. Shell cache `jsmars-shell-v1.8.96`.
+
+## Unreleased — Memory Settings
+
+- **Options**: **Memory Settings** shows the browser's total memory and the page heap, then saves a desktop-style `-Xmx` and `-Xss` choice in this profile. The dialog states that a browser does not apply those flags. Shell cache `jsmars-shell-v1.8.97`.
+
+## Unreleased — Export at higher resolution
+
+- **File**: **Export at higher resolution...** writes a JPEG at the next pixels-per-degree steps, 2×, 4×, or 8× the current step. Checked, shapes and labels grow with the image. Unchecked, the JPEG stays at the current view size. The long edge stays within 4096 pixels. Shell cache `jsmars-shell-v1.8.98`.
+
+## Unreleased — Save Session As
+
+- **File**: **Save Session As...** downloads the current session JSON under a chosen name. A name already used in this browser asks before it is replaced. Shell cache `jsmars-shell-v1.8.99`.
+
+## Unreleased — Undo Entire Surface Resize
+
+- **View**: **Resize to View Entire Surface** fits the whole body and remembers the center and zoom. **Undo Entire Surface Resize** restores that view once. Shell cache `jsmars-shell-v1.8.100`.
+
+## Unreleased — About
+
+- **Help**: **About** opens on the map with the JSMARS name, version 0.14.0, and a link to the About page. Shell cache `jsmars-shell-v1.8.101`.
+
+## Unreleased — Autosave
+
+- **Session**: Every 5 minutes, and when the page closes, JSMARS keeps a backup of the body, layers, and map view. **Restore Autosave** puts that backup back. After 3 failed backups, autosave stops. Shell cache `jsmars-shell-v1.8.102`.
+
+## Unreleased — Restore Zoom on Selection
+
+- **Bookmarks**: **Restore Zoom on Selection** is off by default, matching desktop JMARS. A bookmark pans to its place and keeps the current zoom unless the option is on. Shell cache `jsmars-shell-v1.8.103`.
 
 ## Unreleased — Bookmark CSV export
 
 - **Bookmarks**: **Export to CSV** downloads saved views with east longitude, latitude, name, zoom, and body. Shell cache `jsmars-shell-v1.8.104`.
+
+## Unreleased — Edit Bookmark
+
+- **Bookmarks**: **Edit** renames a saved view. The dialog shows the place, and an empty name is rejected. Shell cache `jsmars-shell-v1.8.105`.
+
+## Unreleased — Search Bookmarked Places
+
+- **Bookmarks**: **Search Bookmarked Places** filters the saved-views list by name, body, or coordinates. Shell cache `jsmars-shell-v1.8.106`.
+
+## Unreleased — Bookmark labels
+
+- **Bookmarks**: **Labels** stores a comma-separated list and groups labeled saved views under those labels. Shell cache `jsmars-shell-v1.8.107`.
+
+## Unreleased — Layer rename
+
+- **Layer Manager**: **Rename** opens **Change Layer Name**. A blank name restores the default layer name. Shell cache `jsmars-shell-v1.8.108`.
+
+## Unreleased — Unique bookmark names
+
+- **Bookmarks**: Saving a bookmark whose name matches an existing bookmark, ignoring case, replaces that bookmark with the current view. Shell cache `jsmars-shell-v1.8.109`.
+
+## Unreleased — Confirm bookmark deletion
+
+- **Bookmarks**: Deleting a saved view opens **Confirm Bookmark Deletion** and names that bookmark. Shell cache `jsmars-shell-v1.8.110`.
+
+## Unreleased — Bookmark tooltips
+
+- **Bookmarks**: Hovering a saved view shows its location, zoom, body, and name. Shell cache `jsmars-shell-v1.8.111`.
+
+## Unreleased — Bookmark Current Place shortcut
+
+- **Bookmarks**: **Ctrl+P** saves the current map view, matching the desktop Places shortcut. Shell cache `jsmars-shell-v1.8.112`.
+
+## Unreleased — Empty bookmark names
+
+- **Bookmarks**: A blank bookmark name shows **Bookmark name cannot be empty** and is not saved. Shell cache `jsmars-shell-v1.8.113`.
+
+## Unreleased — Bookmark path separators
+
+- **Bookmarks**: A bookmark name cannot contain `/` or `\`. Shell cache `jsmars-shell-v1.8.114`.
+
+## Unreleased — Bookmarks by body
+
+- **Bookmarks**: The saved-views list and JSON export show the current body's bookmarks. Shell cache `jsmars-shell-v1.8.115`.
+
+## Unreleased — Bookmark name order
+
+- **Bookmarks**: Saved views and JSON export are ordered by name, ignoring case. Shell cache `jsmars-shell-v1.8.116`.
+
+## Unreleased — Default bookmark name
+
+- **Bookmarks**: Saving a view starts with the current latitude and longitude. Shell cache `jsmars-shell-v1.8.117`.
+
+## Unreleased — Restore bookmark projection
+
+- **Bookmarks**: New bookmarks store the current viewpoint, and **Restore Projection on Selection** restores it. Shell cache `jsmars-shell-v1.8.118`.
+
+## Unreleased — Recent map views
+
+- **Recent**: Saved Views lists the last 20 map views for the current body, newest first. Shell cache `jsmars-shell-v1.8.119`.
+
+## Unreleased — Grid on Panner
+
+- **Grid on Panner**: The Lat/Lon Grid draws its major lines on the Panner View. Visible on Panner starts on. Shell cache `jsmars-shell-v1.8.122`.
+
+## Unreleased — Grid on 3D
+
+- **Grid on 3D**: Showing the Lat/Lon Grid and switching to the 3D globe turns on the globe grid. Visible on 3D starts on. Shell cache `jsmars-shell-v1.8.123`.
+
+## Unreleased — Grid Label Font and Color
+
+- **Grid Label Font and Color**: Lat/Lon Grid coordinate labels can use a chosen color and size. Labels start at 10px in the grid color. Shell cache `jsmars-shell-v1.8.124`.
+
+## Unreleased — Scale Bar Ruler Color
+
+- **Ruler Color**: Map Options → Display Overlays can set the map scale bar color. The bar keeps its starting look until a color is chosen. Shell cache `jsmars-shell-v1.8.125`.
+
+## Unreleased — Scale Label Alignment
+
+- **Label Alignment**: Map Options → Display Overlays can place the scale label above or below the bar and align it left, center, or right. The label starts above the bar and centered. Shell cache `jsmars-shell-v1.8.126`.
+
+## Unreleased — Scale Bar Tick Count
+
+- **Tick Count**: Map Options → Display Overlays can set the scale bar tick count from 0 to 25. Ticks appear when the count is at least 2. The count starts at 0. Shell cache `jsmars-shell-v1.8.127`.
+
+## Unreleased — Scale Label Font
+
+- **Label Font**: Map Options → Display Overlays can set the scale label size. The label starts at 10px. Shell cache `jsmars-shell-v1.8.128`.
+
+## Unreleased — Scale Bar Ruler Length
+
+- **Ruler Length %**: Map Options → Display Overlays can set the map scale bar length from 0 to 100 percent of the map width. The ruler starts at 20%. Shell cache `jsmars-shell-v1.8.129`.
+
+## Unreleased — Scale Label Color
+
+- **Label Color**: Map Options → Display Overlays can set the scale label color. The label keeps its starting color until a color is chosen. Shell cache `jsmars-shell-v1.8.130`.
+
+## Unreleased — Scale Label Outline
+
+- **Label Outline**: Map Options → Display Overlays can set the scale label outline color. The label starts with no outline. Shell cache `jsmars-shell-v1.8.131`.
+
+## Unreleased — Minor Grid Labels
+
+- **Show Minor Labels**: The Lat/Lon Grid can label minor lines. Minor labels start off. Shell cache `jsmars-shell-v1.8.132`.
+
+## Unreleased — Minor Grid Line Color
+
+- **Minor Line Color**: The Lat/Lon Grid can set the minor line color. Minor lines keep their starting color until a color is chosen. Shell cache `jsmars-shell-v1.8.133`.
+
+## Unreleased — Minor Grid Line Width
+
+- **Minor Line Width**: The Lat/Lon Grid can set the minor line width from 1 to 10. Minor lines start at width 1. Shell cache `jsmars-shell-v1.8.134`.
+
+## Unreleased — Grid Label Outline
+
+- **Grid Label Outline**: Lat/Lon Grid coordinate labels can use a chosen outline color. Labels start with no outline. Shell cache `jsmars-shell-v1.8.135`.
 
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12

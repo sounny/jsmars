@@ -2,7 +2,10 @@
  * @module KRCChart
  * @description Multi-mode 2D Canvas chart renderer for KRC Mars thermal model results.
  * Supports Diurnal curve (0-24h LTST), subsurface depth profile, and Seasonal curve (Ls 0-360°).
+ * The primary series and tick labels follow the desktop chart theme.
  */
+
+import { defaultKrcChartStyle } from './krcChartStyle.js';
 export class KRCChart {
   /**
    * @param {HTMLElement|string} container - Container element or DOM ID.
@@ -14,6 +17,7 @@ export class KRCChart {
     this.mode = 'diurnal'; // 'diurnal', 'depth', 'seasonal'
     this.lastResult = null;
     this.seasonalData = null;
+    this.chartStyle = defaultKrcChartStyle();
 
     if (this.container) {
       this.init();
@@ -84,6 +88,11 @@ export class KRCChart {
   }
 
   draw() {
+    if (this.canvas) {
+      this.canvas.dataset.plotColor = this.chartStyle.plot;
+      this.canvas.dataset.tickColor = this.chartStyle.tick;
+      this.canvas.dataset.tickFont = String(this.chartStyle.fontPx);
+    }
     if (!this.lastResult) {
       this.drawEmpty();
       return;
@@ -98,7 +107,7 @@ export class KRCChart {
     const ctx = this.ctx;
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const pad = 24;
+    const pad = 36;
     const padR = 10;
     const padT = 16;
     const padB = 22;
@@ -127,8 +136,8 @@ export class KRCChart {
       ctx.moveTo(x, padT);
       ctx.lineTo(x, h - padB);
       ctx.stroke();
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '9px sans-serif';
+      ctx.fillStyle = this.chartStyle.tick;
+      ctx.font = `${this.chartStyle.fontPx}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText(`${hr}h`, x, h - 8);
     }
@@ -169,8 +178,8 @@ export class KRCChart {
     });
     ctx.stroke();
 
-    // Surface Temp (Orange/Red)
-    ctx.strokeStyle = '#f97316';
+    // Surface temperature uses the desktop plot color.
+    ctx.strokeStyle = this.chartStyle.plot;
     ctx.lineWidth = 2.0;
     ctx.beginPath();
     curve.forEach((d, i) => {
@@ -182,15 +191,15 @@ export class KRCChart {
     ctx.stroke();
 
     // Labels & Legend
-    ctx.fillStyle = '#e5e7eb';
-    ctx.font = '9px sans-serif';
+    ctx.fillStyle = this.chartStyle.tick;
+    ctx.font = `${this.chartStyle.fontPx}px sans-serif`;
     ctx.textAlign = 'right';
     ctx.fillText(`${maxT}K`, pad - 2, padT + 8);
     ctx.fillText(`${minT}K`, pad - 2, h - padB);
 
     // Legend
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#f97316';
+    ctx.fillStyle = this.chartStyle.plot;
     ctx.fillText('— T_surf', pad + 4, padT - 4);
     ctx.fillStyle = '#38bdf8';
     ctx.fillText('— T_10cm', pad + 60, padT - 4);
@@ -200,7 +209,7 @@ export class KRCChart {
     const ctx = this.ctx;
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const pad = 28;
+    const pad = 36;
     const padR = 10;
     const padT = 16;
     const padB = 22;
@@ -229,8 +238,7 @@ export class KRCChart {
     ctx.lineTo(w - padR, h - padB);
     ctx.stroke();
 
-    // Depth curve (Purple)
-    ctx.strokeStyle = '#a855f7';
+    ctx.strokeStyle = this.chartStyle.plot;
     ctx.lineWidth = 2;
     ctx.beginPath();
     profile.forEach((p, i) => {
@@ -242,7 +250,7 @@ export class KRCChart {
     ctx.stroke();
 
     // Points
-    ctx.fillStyle = '#c084fc';
+    ctx.fillStyle = this.chartStyle.plot;
     profile.forEach(p => {
       const x = scaleX(p.temp);
       const y = scaleY(p.depthCm);
@@ -252,8 +260,8 @@ export class KRCChart {
     });
 
     // Labels
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '9px sans-serif';
+    ctx.fillStyle = this.chartStyle.tick;
+    ctx.font = `${this.chartStyle.fontPx}px sans-serif`;
     ctx.textAlign = 'right';
     ctx.fillText('0cm', pad - 2, padT + 8);
     ctx.fillText(`${Math.round(maxDepth)}cm`, pad - 2, h - padB);
@@ -266,7 +274,7 @@ export class KRCChart {
     const depthLabel = maxDepthCm >= 100
       ? `0-${(maxDepthCm / 100).toFixed(1)}m`
       : `0-${Math.round(maxDepthCm)}cm`;
-    ctx.fillStyle = '#a855f7';
+    ctx.fillStyle = this.chartStyle.plot;
     ctx.textAlign = 'left';
     ctx.fillText(`Subsurface Depth Profile (${depthLabel})`, pad + 4, padT - 4);
   }
@@ -275,7 +283,7 @@ export class KRCChart {
     const ctx = this.ctx;
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const pad = 24;
+    const pad = 36;
     const padR = 10;
     const padT = 16;
     const padB = 22;
@@ -318,8 +326,8 @@ export class KRCChart {
     });
     ctx.stroke();
 
-    // Mean curve (Yellow)
-    ctx.strokeStyle = '#eab308';
+    // Mean curve uses the desktop plot color.
+    ctx.strokeStyle = this.chartStyle.plot;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     data.forEach((d, i) => {
@@ -343,8 +351,8 @@ export class KRCChart {
     ctx.stroke();
 
     // Labels
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '9px sans-serif';
+    ctx.fillStyle = this.chartStyle.tick;
+    ctx.font = `${this.chartStyle.fontPx}px sans-serif`;
     ctx.textAlign = 'right';
     ctx.fillText(`${maxT}K`, pad - 2, padT + 8);
     ctx.fillText(`${minT}K`, pad - 2, h - padB);
@@ -357,7 +365,7 @@ export class KRCChart {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ef4444';
     ctx.fillText('— Max', pad + 4, padT - 4);
-    ctx.fillStyle = '#eab308';
+    ctx.fillStyle = this.chartStyle.plot;
     ctx.fillText('— Mean', pad + 45, padT - 4);
     ctx.fillStyle = '#3b82f6';
     ctx.fillText('— Min', pad + 90, padT - 4);

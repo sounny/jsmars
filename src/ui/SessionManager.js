@@ -1,6 +1,7 @@
 import { jmarsState } from '../jmars-state.js';
 import { EVENTS } from '../constants.js';
 import { normalizeBodyKey, switchActiveBody } from '../util/body.js';
+import { installDesktopTimeField } from '../features/slider/timeField.js';
 
 /**
  * @module SessionManager
@@ -24,6 +25,7 @@ export class SessionManager {
         this.measureTool = measureTool;
         this.bookmarksTool = bookmarksTool;
         this.shapeLayer = shapeLayer;
+        installDesktopTimeField();
     }
 
     /**

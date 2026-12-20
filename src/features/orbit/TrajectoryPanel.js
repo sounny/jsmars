@@ -1,3 +1,4 @@
+import { installZoomClick } from '../../ui/zoomClick.js';
 import { TrajectoryEngine } from './TrajectoryEngine.js';
 
 /**
@@ -20,6 +21,9 @@ export class TrajectoryPanel {
 
     if (this.container) {
       this.init();
+    }
+    if (typeof window !== 'undefined' && window.jmars?.map) {
+      installZoomClick(window.jmars.map);
     }
   }
 
@@ -150,4 +154,10 @@ export class TrajectoryPanel {
     a.click();
     URL.revokeObjectURL(url);
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/gridPanner.js').then((mod) => mod.scheduleGridPanner());
 }
