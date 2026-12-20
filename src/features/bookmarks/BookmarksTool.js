@@ -1,6 +1,7 @@
 import { jmarsState } from '../../jmars-state.js';
 import { EVENTS } from '../../constants.js';
 import { normalizeBodyKey, switchActiveBody } from '../../util/body.js';
+import { installShapeSelection } from '../shapes/shapeSelection.js';
 
 /**
  * @module BookmarksTool
@@ -37,6 +38,7 @@ export class BookmarksTool {
       : containerOrId;
     this.bookmarks = [];
     this.currentBody = normalizeBodyKey(jmarsState.get('body'));
+    installShapeSelection();
 
     if (this.container) {
       this.init();
@@ -364,4 +366,10 @@ export class BookmarksTool {
       centerLng: (minLng + maxLng) / 2.0
     };
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/sessionAutosave.js').then((mod) => mod.scheduleSessionAutosave());
 }

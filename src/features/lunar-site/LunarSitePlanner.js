@@ -9,6 +9,7 @@ import { hillshade, roughness, distanceTransform } from './TerrainAnalysis.js';
 import { renderGrey, renderSlopeClasses, renderFraction, renderPSR, renderScalar, VIRIDIS_CSS, SLOPE_COLORS } from './PlannerRenderers.js';
 import { attachTools } from './PlannerTools.js';
 import { EVENTS } from '../../constants.js';
+import { installMeasureShortcut } from '../../ui/measureShortcut.js';
 
 const BASE = new URL('../../../assets/lunar-south-pole/', import.meta.url).href;
 export const toLL = (x, y) => L.latLng(y / 1000, x / 1000);
@@ -43,6 +44,9 @@ export class LunarSitePlanner {
     this.mode = 'inspect';
     this.thresholds = { t1: 10, t2: 20 };
     this.thematic = 'slope';
+    if (typeof window !== 'undefined' && window.jmars?.map) {
+      installMeasureShortcut(window.jmars.map);
+    }
     this._renderPanel();
   }
 
@@ -403,3 +407,9 @@ export class LunarSitePlanner {
 }
 
 export { latLonToXY };
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/scaleRulerLength.js').then((mod) => mod.scheduleScaleRulerLength());
+}

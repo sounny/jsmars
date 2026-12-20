@@ -1,5 +1,6 @@
 import { JMARS_CONFIG } from '../jmars-config.js';
 import { EVENTS } from '../constants.js';
+import { pannerRectStyle } from './pannerDisplay.js';
 
 /**
  * @module Panner
@@ -68,7 +69,7 @@ export class Panner {
     this.setBaseLayer(this.currentBody);
 
     // Add View Rect
-    this.rect = L.rectangle(this.mainMap.getBounds(), { color: "#d6336c", weight: 1, fillOpacity: 0.2 }).addTo(this.miniMap);
+    this.rect = L.rectangle(this.mainMap.getBounds(), pannerRectStyle()).addTo(this.miniMap);
 
     // Sync on moveend (not 'move') to avoid continuous redraws while dragging
     this.mainMap.on('moveend', () => this.update());
