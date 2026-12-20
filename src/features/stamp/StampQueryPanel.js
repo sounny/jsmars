@@ -66,6 +66,8 @@ export class StampQueryPanel {
     this.limitSelect = this.container.querySelector('#stamp-limit-select');
     this.resultsContainer = this.container.querySelector('#stamp-results-container');
 
+    this._buildDisplayControls();
+
     this.stampLayer.getInstruments().forEach((instrument) => {
       const option = document.createElement('option');
       option.value = instrument.id;
@@ -73,6 +75,91 @@ export class StampQueryPanel {
       option.selected = instrument.id === 'THEMIS';
       this.instrumentSelect.appendChild(option);
     });
+  }
+
+  /**
+   * Desktop outline color, fill color, fill alpha, and hide-outlines.
+   */
+  _buildDisplayControls() {
+    const controls = this.container.querySelector('.stamp-controls');
+    if (!controls || controls.querySelector('#stamp-hide-outlines')) return;
+    const panel = document.createElement('div');
+    panel.className = 'stamp-display-settings';
+    panel.style.cssText = 'display:flex; flex-direction:column; gap:6px; margin-top:8px; font-size:12px; color:#cbd5e1;';
+
+    const hide = document.createElement('label');
+    hide.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+    const hideBox = document.createElement('input');
+    hideBox.type = 'checkbox';
+    hideBox.id = 'stamp-hide-outlines';
+    hideBox.checked = !!this.stampLayer.hideOutlines;
+    hideBox.setAttribute('aria-label', 'Hide stamp outlines');
+    hideBox.addEventListener('change', () => {
+      this.stampLayer.setDisplay?.({ hideOutlines: hideBox.checked });
+    });
+    hide.append(hideBox, document.createTextNode('Hide stamp outlines'));
+
+    panel.append(
+      hide,
+      this._colorRow('stamp-outline-color', 'Outline color', this.stampLayer.outlineColor || '#0000b2', (value) => {
+        this.stampLayer.setDisplay?.({ outlineColor: value });
+      }),
+      this._colorRow('stamp-fill-color', 'Fill color', this.stampLayer.fillColor || '#0000b2', (value) => {
+        this.stampLayer.setDisplay?.({ fillColor: value });
+      }),
+      this._alphaRow()
+    );
+    controls.appendChild(panel);
+  }
+
+  /**
+   * @param {string} id
+   * @param {string} text
+   * @param {string} value
+   * @param {(value: string) => void} onChange
+   * @returns {HTMLLabelElement}
+   */
+  _colorRow(id, text, value, onChange) {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+    label.htmlFor = id;
+    const caption = document.createElement('span');
+    caption.textContent = text;
+    caption.style.flex = '1';
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.id = id;
+    input.value = value;
+    input.setAttribute('aria-label', text);
+    input.addEventListener('input', () => onChange(input.value));
+    label.append(caption, input);
+    return label;
+  }
+
+  _alphaRow() {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex; align-items:center; gap:8px; min-height:44px;';
+    label.htmlFor = 'stamp-fill-alpha';
+    const caption = document.createElement('span');
+    caption.textContent = 'Fill alpha';
+    caption.style.flex = '1';
+    const value = document.createElement('span');
+    value.id = 'stamp-fill-alpha-val';
+    value.textContent = String(this.stampLayer.fillAlpha ?? 0);
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.id = 'stamp-fill-alpha';
+    input.min = '0';
+    input.max = '255';
+    input.step = '1';
+    input.value = String(this.stampLayer.fillAlpha ?? 0);
+    input.setAttribute('aria-label', 'Fill alpha');
+    input.addEventListener('input', () => {
+      value.textContent = input.value;
+      this.stampLayer.setDisplay?.({ fillAlpha: Number(input.value) });
+    });
+    label.append(caption, value, input);
+    return label;
   }
 
   _bindEvents() {

@@ -1,3 +1,4 @@
+import { installCenterWindow } from "../../ui/centerWindow.js";
 import { BandMathEngine } from "./BandMathEngine.js";
 import { BandMathLayer } from "./BandMathLayer.js";
 import { EventBus } from "../../core/EventBus.js";
@@ -29,6 +30,7 @@ export class BandMathPanel {
     if (this.container) {
       this.init();
     }
+    installCenterWindow(map);
   }
 
   init() {
