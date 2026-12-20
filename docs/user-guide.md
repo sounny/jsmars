@@ -54,6 +54,7 @@ The sidebar organizes 23 tools into 5 structured, accessible categories:
 - **View Entire Surface:** **View Entire Surface** fits the full map in the current window. Choose **Meridian centered (-180 to 180)** or **Meridian on left (0 to 360)**. Escape closes the menu.
 - **Crater focus:** In Crater Counting, **Center on crater** pans to the latest crater and **Remove last crater** deletes it. Both stay disabled until a crater exists.
 - **Location field:** Type `lat, lon` (for example `10 S, 20 W`) and press Enter or **Go**. The map recenters and keeps its zoom. Invalid text reports “Input error: Provided coordinates are not valid”. A latitude past +/-90 reports “Input error: Latitude may not exceed +/-90”.
+- **Report a Problem:** **Report a Problem**, next to About, asks for an email and how to recreate the problem. **SEND** copies that report plus a local debug summary to the clipboard. It does not send the report anywhere by itself.
 
 ## Planetary Science Tools
 

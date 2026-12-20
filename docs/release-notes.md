@@ -256,6 +256,10 @@
 
 - **Map**: The location field recenters on `lat, lon`. Invalid text and a latitude past +/-90 use the desktop input-error strings. Shell cache `jsmars-shell-v1.8.80`.
 
+## Unreleased — Report a Problem
+
+- **Help**: **Report a Problem** requires an email and a description. **SEND** copies the report and a local debug summary to the clipboard. No IP address is collected. Shell cache `jsmars-shell-v1.8.81`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
