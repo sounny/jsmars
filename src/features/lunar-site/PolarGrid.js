@@ -122,3 +122,9 @@ export async function loadBands(url, geo, { nodata = null, decode = null, names 
 
 /** Decoder for uint8 half-percent fraction encoding (value/200). */
 export const decodeFraction = (v) => v / 200;
+
+import { scheduleUpdateSchedule } from '../../ui/updateSchedule.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the Map Options section exist.
+scheduleUpdateSchedule();

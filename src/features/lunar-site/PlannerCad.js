@@ -192,3 +192,9 @@ export function attachCad(P) {
     info, layersBox, report,
     el('p', { class: 'lsp-muted', text: 'Drawing +Y is aligned to local north (away from the pole) at the anchor, then rotated. Lengths are true ground metres (stereographic scale factor applied). ASCII DXF from Rhino: File › Export › .dxf.' }));
 }
+
+import { scheduleDockLayerManager } from '../../ui/dockLayerManager.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the Layer Manager section exist.
+scheduleDockLayerManager();
