@@ -35,6 +35,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing/colors.
 - [x] **Scalebar**: Custom scale bar in **SI (km/m)** or **Imperial (mi/ft)** (Display Overlays → Scale units; desktop conversion factors).
     - [x] **Lat/Lon Grid**: Graticule overlay with configurable spacing, line width 1–10, and line color.
+    - [x] **Reset Projection to 0N, 0E**: Recenter on the equator and prime meridian without changing zoom.
 - [x] **Scalebar**: Custom metric/imperial scalebar.
     - [x] **North Arrow**: Simple directional indicator.
     - [x] **Ocentric / Ographic readout**: Status bar and coordinate card follow the desktop latitude conversion and E180 / E360 / W360.

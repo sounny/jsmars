@@ -206,6 +206,7 @@ import { formatDesktopTime, parseDesktopTime } from '../src/features/slider/time
 import { formatLinkTable, javaDouble } from '../src/features/export/georefLinkTable.js';
 import { createPlaceHistory } from '../src/ui/viewHistory.js';
 import { formatTabTable, readHtmlTable } from '../src/features/measure/tableExport.js';
+import { resetProjectionTarget } from '../src/ui/resetProjection.js';
 
 const expect = chai.expect;
 
@@ -20272,6 +20273,14 @@ describe('Measurement table export', () => {
             'Name\tType\tValue\nTraverse A <b>\tLine (2)\t12.5 km\n'
         );
         expect(formatTabTable(['Name'], [])).to.equal('Name\n');
+    });
+});
+
+describe('Reset projection', () => {
+    it('returns to 0N, 0E and keeps the current zoom', () => {
+        expect(resetProjectionTarget(5)).to.deep.equal({ lat: 0, lng: 0, zoom: 5 });
+        expect(resetProjectionTarget(2.5).zoom).to.equal(2.5);
+        expect(resetProjectionTarget(Number.NaN).zoom).to.equal(0);
     });
 });
 

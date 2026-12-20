@@ -156,6 +156,10 @@
 
 - **Measurement** (`tableExport.js`): **Export Table (.tab)** writes the visible measurement columns as tab-separated text with a header row. The delete column is omitted. Shell cache `jsmars-shell-v1.8.52`.
 
+## Unreleased — Reset projection
+
+- **Map** (`resetProjection.js`): **0N, 0E** recenters the map on the equator and prime meridian and keeps the current zoom. Shell cache `jsmars-shell-v1.8.53`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
