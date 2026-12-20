@@ -352,6 +352,10 @@
 
 - **Bookmarks**: **Export to CSV** downloads saved views with east longitude, latitude, name, zoom, and body. Shell cache `jsmars-shell-v1.8.104`.
 
+## Unreleased — Edit Bookmark
+
+- **Bookmarks**: **Edit** renames a saved view. The dialog shows the place, and an empty name is rejected. Shell cache `jsmars-shell-v1.8.105`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 

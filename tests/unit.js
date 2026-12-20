@@ -296,6 +296,12 @@ import {
     csvCell,
     eastLongitude
 } from '../src/ui/bookmarkCsvExport.js';
+import {
+    EDIT_BOOKMARK_LABEL,
+    cleanBookmarkName,
+    formatBookmarkPlace,
+    renameBookmark
+} from '../src/ui/bookmarkEdit.js';
 
 const expect = chai.expect;
 
@@ -21176,6 +21182,19 @@ describe('Bookmark CSV export', () => {
         expect(csv).to.include('226.2,18.65,"Olympus, Mons",6,mars');
         expect(csv).to.include('23.473,0.674,<b>bad</b>,8,moon');
         expect(csv).to.not.include('innerHTML');
+    });
+});
+
+describe('Edit Bookmark', () => {
+    it('renames a bookmark and rejects an empty name', () => {
+        expect(EDIT_BOOKMARK_LABEL).to.equal('Edit Bookmark');
+        expect(cleanBookmarkName('  Gale  ')).to.equal('Gale');
+        const bookmark = { name: 'Olympus', lat: 18.65, lng: -133.8, body: 'mars' };
+        expect(renameBookmark(bookmark, '   ').ok).to.equal(false);
+        expect(bookmark.name).to.equal('Olympus');
+        expect(renameBookmark(bookmark, '  <b>Ridge</b>  ')).to.deep.equal({ ok: true, name: '<b>Ridge</b>' });
+        expect(bookmark.name).to.equal('<b>Ridge</b>');
+        expect(formatBookmarkPlace(bookmark)).to.equal('mars · 18.65°, -133.80°');
     });
 });
 
