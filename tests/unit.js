@@ -32,7 +32,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
-import { formatDesktopDistance, pathAngularDegrees, pixelsPerDegree } from '../src/ui/measureDistance.js';
+import { formatDesktopDistance, pathAngularDegrees, pixelsPerDegree as measurePixelsPerDegree } from '../src/ui/measureDistance.js';
 import { isInvestigateShortcut } from '../src/ui/investigateShortcut.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
@@ -21739,7 +21739,7 @@ describe('Minor grid spacing', () => {
 
 describe('Measure distance status', () => {
     it('formats the desktop DISTANCE line at the current pixels per degree', () => {
-        const ppd = pixelsPerDegree(4);
+        const ppd = measurePixelsPerDegree(4);
         expect(formatDesktopDistance(10, 100, ppd, 3396.2)).to.equal('DISTANCE   |   10.00° = 100 KM  ');
         expect(pathAngularDegrees([{ lat: 0, lng: 0 }, { lat: 0, lng: 10 }])).to.be.closeTo(10, 1e-9);
         expect(formatDesktopDistance(Number.NaN, 1, ppd, 3396.2)).to.equal('DISTANCE   |   ° = 1 KM  ');
