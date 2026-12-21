@@ -186,3 +186,9 @@ export function download(content, filename, mime = 'application/octet-stream') {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+import { scheduleLayerFiles } from '../../ui/layerFiles.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the Session section exist.
+scheduleLayerFiles();

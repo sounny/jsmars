@@ -4,6 +4,8 @@
  * Manages the toggle button state, body layout class, and ARIA attributes for
  * expanding/collapsing the sidebar panel.
  */
+import { installMeasureDistance } from './measureDistance.js';
+
 export class Sidebar {
     /**
      * Create a new Sidebar.
@@ -22,6 +24,9 @@ export class Sidebar {
         }
 
         this.init();
+        if (typeof window !== 'undefined' && window.jmars?.map) {
+            installMeasureDistance(window.jmars.map);
+        }
     }
 
     /**
@@ -59,4 +64,10 @@ export class Sidebar {
         this.toggleBtn.setAttribute('aria-label', this.isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar');
         this.toggleBtn.setAttribute('aria-expanded', this.isCollapsed ? 'false' : 'true');
     }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkSearch.js').then((mod) => mod.scheduleBookmarkSearch());
 }
