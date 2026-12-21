@@ -1,6 +1,6 @@
 import { EventBus } from '../../core/EventBus.js';
 import { EVENTS } from '../../constants.js';
-import { BODIES, to180 } from '../../util/geo.js';
+import { BODIES, to180, toGraphic } from '../../util/geo.js';
 import { jmarsState } from '../../jmars-state.js';
 
 /**
@@ -53,7 +53,7 @@ export class ProjectionManager {
           </div>
           <div class="telemetry-grid" id="proj-telemetry-grid">
             <div class="telemetry-stat" id="proj-lat-stat">
-              <span class="telemetry-stat-label">Latitude</span>
+              <span id="proj-live-lat-label" class="telemetry-stat-label">Ocentric</span>
               <span id="proj-live-lat" class="telemetry-stat-value lat">0.0000°</span>
             </div>
             <div class="telemetry-stat" id="proj-lon-stat">
@@ -128,7 +128,7 @@ export class ProjectionManager {
             </div>
           </div>
           <div class="custom-select-wrapper" style="margin-top: 8px;">
-            <select id="proj-order-select" aria-label="Coordinate order">
+            <select id="proj-order-select" aria-label="Coordinate order" style="min-height: 44px;">
               <option value="latlon">Lat, Lon</option>
               <option value="lonlat">Lon, Lat</option>
             </select>
@@ -148,6 +148,7 @@ export class ProjectionManager {
     this.latStatEl = this.container.querySelector('#proj-lat-stat');
     this.lonStatEl = this.container.querySelector('#proj-lon-stat');
     this.liveLatEl = this.container.querySelector('#proj-live-lat');
+    this.liveLatLabelEl = this.container.querySelector('#proj-live-lat-label');
     this.liveLonEl = this.container.querySelector('#proj-live-lon');
     this.copyCoordsBtn = this.container.querySelector('#proj-copy-coords-btn');
     this.copyTextEl = this.container.querySelector('#proj-copy-text');
@@ -270,6 +271,8 @@ export class ProjectionManager {
       EventBus.emit(EVENTS.COORD_FORMAT_CHANGED, { order: this.coordOrder });
     });
 
+    this.broadcastCoordFormat();
+
     // Copy Coordinates button with animated state
     if (this.copyCoordsBtn) {
       this.copyCoordsBtn.addEventListener('click', () => {
@@ -317,8 +320,15 @@ export class ProjectionManager {
     }
     if (!latlng || !this.liveLatEl || !this.liveLonEl) return;
 
-    let lat = latlng.lat;
+    let lat = Math.max(-90, Math.min(90, latlng.lat));
     let lon = latlng.lng;
+    const body = (jmarsState?.get('body') || 'mars').toLowerCase();
+    if (this.latConvention === 'graphic') {
+      lat = toGraphic(lat, body);
+    }
+    if (this.liveLatLabelEl) {
+      this.liveLatLabelEl.textContent = this.latConvention === 'graphic' ? 'Ographic' : 'Ocentric';
+    }
 
     // Convert longitude to 0-360 E
     const lon360E = ((lon % 360) + 360) % 360;

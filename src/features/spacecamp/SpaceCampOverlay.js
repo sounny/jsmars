@@ -75,6 +75,8 @@ export class SpaceCampOverlay {
     this.slideIndex = 0;
 
     this.leaderboardRows = [];
+    // Stays false until the first leaderboard snapshot arrives (shows "Loading…").
+    this.leaderboardLoaded = false;
     this.feedEvents = [];
     this.aiMessages = [];
     this.aiKeyPanelOpen = false;
@@ -121,6 +123,7 @@ export class SpaceCampOverlay {
     // Subscribe to live Firebase leaderboard & discovery feed
     this.unsubLb = this.firebase.subscribeLeaderboard((rows) => {
       this.leaderboardRows = rows;
+      this.leaderboardLoaded = true;
       this._refreshHeader();
       if (this.activeModal === 'leaderboard') {
         this._renderLeaderboardModalContent();
@@ -422,6 +425,16 @@ export class SpaceCampOverlay {
       this.drawerBodyEl
     );
 
+    // Phones: if the core "JSMARS Menu & Tools" sheet was pulled open, any
+    // touch on the mission panel folds it back to its peek strip so it never
+    // stays over the mission steps or the callsign Join button.
+    this.panelEl.addEventListener('pointerdown', () => {
+      const sheet = window.mobileSheet;
+      if (window.innerWidth <= 768 && sheet?.state === 'expanded') {
+        sheet.collapseSheet();
+      }
+    }, { passive: true });
+
     document.body.appendChild(this.edgeToggleBtn);
     document.body.appendChild(this.panelEl);
   }
@@ -594,6 +607,7 @@ export class SpaceCampOverlay {
     this.unsubLb?.();
     this.unsubLb = this.firebase.subscribeLeaderboard((rows) => {
       this.leaderboardRows = rows;
+      this.leaderboardLoaded = true;
       this._refreshHeader();
       if (this.activeModal === 'leaderboard') {
         this._renderLeaderboardModalContent();
@@ -845,7 +859,7 @@ export class SpaceCampOverlay {
             }
             return h('div', { class: `sc-podium-card rank-${idx + 1}` },
               h('div', { class: 'sc-kicker', text: medals[idx] }),
-              h('div', { style: 'font-family: var(--sc-mono); font-size: 16.5px; font-weight: 700; color: #f8fafc;', text: `@${p.handle}` }),
+              h('div', { class: 'sc-lb-handle', style: 'font-family: var(--sc-mono); font-size: 16.5px; font-weight: 700; color: #f8fafc;', text: `@${p.handle}` }),
               h('div', { style: 'font-family: var(--sc-mono); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sc-emerald-bright);', text: `${p.score} / 600 PTS` }),
               this._renderRoundBarsNode(p.roundScores || {})
             );
@@ -870,7 +884,7 @@ export class SpaceCampOverlay {
             h('div', { class: `sc-lb-row ${r.playerId === this.identity.playerId ? 'is-self' : ''}` },
               h('strong', { style: 'font-family: var(--sc-mono); font-variant-numeric: tabular-nums; color:var(--sc-subtle-light); font-size:12.5px;', text: `#${String(idx + 1).padStart(2, '0')}` }),
               h('div', {},
-                h('div', { style: 'font-weight:700; color:#f8fafc; font-family: var(--sc-mono); font-size:12.5px;', text: `@${r.handle}` }),
+                h('div', { class: 'sc-lb-handle', style: 'font-weight:700; color:#f8fafc; font-family: var(--sc-mono); font-size:12.5px;', text: `@${r.handle}` }),
                 h('div', { style: 'font-size:10px; font-family: var(--sc-mono); color:var(--sc-subtle);', text: `${r.completedRounds || 0}/5 ${this.lang === 'fr' ? 'parcours' : 'trails'}` })
               ),
               h('span', { class: 'sc-body-tag', style: 'font-family: var(--sc-mono); font-size:10.5px; font-weight:600; color:var(--sc-cyan); text-transform:uppercase;', text: r.currentBody || 'earth' }),
@@ -879,9 +893,11 @@ export class SpaceCampOverlay {
             )
           )
         )
-      : h('div', { class: 'sc-feedback', text: this.lang === 'fr'
-          ? 'Aucun analyste enregistré pour ce filtre. Entrez votre pseudo dans le panneau de droite pour prendre la 1re place.'
-          : 'No analysts on the board for this filter yet. Claim your callsign in the side panel to take #1.'
+      : h('div', { class: 'sc-feedback', role: 'status', 'aria-live': 'polite', text: !this.leaderboardLoaded
+          ? (this.lang === 'fr' ? 'Chargement du classement en direct…' : 'Loading the live leaderboard…')
+          : (this.lang === 'fr'
+              ? 'Aucun analyste enregistré pour ce filtre. Entrez votre pseudo dans le panneau de droite pour prendre la 1re place.'
+              : 'No analysts on the board for this filter yet. Claim your callsign in the side panel to take #1.')
         });
 
     const recentFeed = this.feedEvents.slice(0, 5);
@@ -1772,18 +1788,67 @@ export class SpaceCampOverlay {
       const lon180 = to180(target.lon);
       const hemi = lon180 < 0 ? (fr ? 'Ouest (W)' : 'Western (W)') : (fr ? 'Est (E)' : 'Eastern (E)');
       const sectorMsg = fr
-        ? `Secteur : cherchez entre ${latLow}° et ${latHigh}° de latitude dans l'hémisphère ${hemi}.`
-        : `Sector telemetry: search between ${latLow}° and ${latHigh}° latitude in the ${hemi} hemisphere.`;
+        ? `Secteur : cherchez entre ${latLow}° et ${latHigh}° de latitude (la distance au nord ou au sud de l'équateur) dans l'hémisphère ${hemi} (la moitié ${lon180 < 0 ? 'ouest' : 'est'} de la planète).`
+        : `Search zone (sector telemetry): look between ${latLow}° and ${latHigh}° latitude (how far north or south of the equator) in the ${hemi} hemisphere (the ${lon180 < 0 ? 'west' : 'east'} half of the planet).`;
       sectorNode = h('div', { style: 'margin-top:5px; font-weight:600; color:#bae6fd;', text: sectorMsg });
     }
 
     return h('div', { class: 'sc-feedback is-warn' },
       h('div', {},
         trendNode,
-        h('span', { text: `${this.t('offTargetPrefix')} ${fb.distanceKm} km (${fb.compass}) ${this.t('offTargetSuffix')}` })
+        h('span', { text: this._plainOffTargetMessage(fb.distanceKm, fb.compass) })
       ),
       sectorNode
     );
+  }
+
+  /**
+   * Kid-friendly "not there yet" line: rounded distance, spelled-out direction,
+   * and the compass code kept in brackets so the map-reading skill stays.
+   * e.g. "Not there yet — the target is about 7,700 km to the north-west (NW).
+   *       Move the map that way, then scan again!"
+   */
+  _plainOffTargetMessage(distanceKm, compass) {
+    const fr = this.lang === 'fr';
+    const d = Math.max(0, Number(distanceKm) || 0);
+    const rounded = d >= 1000 ? Math.round(d / 100) * 100 : (d >= 100 ? Math.round(d / 10) * 10 : Math.max(1, Math.round(d)));
+    const km = rounded.toLocaleString(fr ? 'fr-FR' : 'en-US');
+    const DIRS = {
+      en: { N: 'to the north', NE: 'to the north-east', E: 'to the east', SE: 'to the south-east', S: 'to the south', SW: 'to the south-west', W: 'to the west', NW: 'to the north-west' },
+      fr: { N: 'au nord', NE: 'au nord-est', E: "à l'est", SE: 'au sud-est', S: 'au sud', SW: 'au sud-ouest', W: "à l'ouest", NW: 'au nord-ouest' }
+    };
+    const code = String(compass || '').toUpperCase();
+    const dirWords = DIRS[fr ? 'fr' : 'en'][code];
+    const frCode = code.replace(/W/g, 'O');
+    const dir = dirWords ? `${dirWords} (${fr ? frCode : code})` : '';
+    const tpl = this.t('offTargetPlain');
+    if (tpl && tpl !== 'offTargetPlain') {
+      const msg = tpl.replace('{km}', km).replace('{dir}', dir);
+      return dir ? msg : msg.replace(/\s+\./g, '.');
+    }
+    return `${this.t('offTargetPrefix')} ${d} km (${compass}) ${this.t('offTargetSuffix')}`;
+  }
+
+  /**
+   * After a solved scan target, spell out the hint math so the score matches
+   * what the buttons promised: each hint level costs `hintCost` once
+   * (SpaceCampEngine.verifyScanTarget: points − hintsUsed × hintCost, floored).
+   */
+  _renderHintScoreNote(target, tState) {
+    if (!tState?.solved || !(tState.hintsUsed > 0)) return null;
+    const cost = target.hintCost || 4;
+    const fr = this.lang === 'fr';
+    const n = tState.hintsUsed;
+    const deduction = n * cost;
+    const exact = target.points - deduction === tState.points;
+    const text = exact
+      ? (fr
+          ? `Score : ${target.points} pts − ${n} indice${n > 1 ? 's' : ''} × ${cost} = ${tState.points} pts`
+          : `Score: ${target.points} pts − ${n} hint${n > 1 ? 's' : ''} × ${cost} = ${tState.points} pts`)
+      : (fr
+          ? `Score : ${tState.points} pts (minimum garanti après ${n} indice${n > 1 ? 's' : ''})`
+          : `Score: ${tState.points} pts (guaranteed minimum after ${n} hint${n > 1 ? 's' : ''})`);
+    return h('div', { class: 'sc-step-text', style: 'font-size:11px; color:var(--sc-subtle-light);', text });
   }
 
   // ── Round 2 Renderer: Mars Laser Altimetry & Megastructures ──────────────
@@ -1816,6 +1881,7 @@ export class SpaceCampOverlay {
           tState.solved ? h('span', { class: 'sc-badge-done', text: `+${tState.points} PTS` }) : null
         ),
         h('p', { class: 'sc-step-text', text: tCopy.clue }),
+        this._renderHintScoreNote(target, tState),
         tState.hintsUsed >= 1 ? h('div', { class: 'sc-feedback', text: `${this.lang === 'fr' ? 'INDICE 01' : 'HINT 01'} // ${tCopy.hint1}` }) : null,
         tState.hintsUsed >= 2 ? h('div', { class: 'sc-feedback', text: `${this.lang === 'fr' ? 'INDICE 02' : 'HINT 02'} // ${tCopy.hint2}` }) : null,
         tState.solved
@@ -1847,6 +1913,7 @@ export class SpaceCampOverlay {
                 type: 'button',
                 class: 'sc-btn',
                 text: `${this.t('hint1Btn')} (-${target.hintCost}p)`,
+                title: this.lang === 'fr' ? `Chaque indice coûte ${target.hintCost} points sur cette cible.` : `Each hint costs ${target.hintCost} points on this target.`,
                 onclick: () => {
                   this.engine.unlockRound2Hint(target.id, 1);
                   this.engine.save(this.identity);
@@ -1856,7 +1923,10 @@ export class SpaceCampOverlay {
               tState.hintsUsed < 2 ? h('button', {
                 type: 'button',
                 class: 'sc-btn',
-                text: `${this.t('hint2Btn')} (-${target.hintCost * 2}p)`,
+                text: tState.hintsUsed >= 1
+                  ? `${this.t('hint2Btn')} (-${target.hintCost}p)`
+                  : `${this.t('hint2Btn')} (-${target.hintCost * 2}p ${this.lang === 'fr' ? 'au total' : 'total'})`,
+                title: this.lang === 'fr' ? `Chaque indice coûte ${target.hintCost} points sur cette cible.` : `Each hint costs ${target.hintCost} points on this target.`,
                 onclick: () => {
                   this.engine.unlockRound2Hint(target.id, 2);
                   this.engine.save(this.identity);
@@ -2536,6 +2606,7 @@ export class SpaceCampOverlay {
         scanState.solved ? h('span', { class: 'sc-badge-done', text: `+${scanState.points} PTS` }) : null
       ),
       h('p', { class: 'sc-step-text', text: tCopy.clue }),
+      this._renderHintScoreNote(t, scanState),
       scanState.hintsUsed >= 1 ? h('div', { class: 'sc-feedback', text: `${this.lang === 'fr' ? 'INDICE 01' : 'HINT 01'} // ${tCopy.hint1}` }) : null,
       scanState.hintsUsed >= 2 ? h('div', { class: 'sc-feedback', text: `${this.lang === 'fr' ? 'INDICE 02' : 'HINT 02'} // ${tCopy.hint2}` }) : null,
       !scanState.solved ? h('div', { class: 'sc-btn-row' },
@@ -2558,7 +2629,8 @@ export class SpaceCampOverlay {
         scanState.hintsUsed < 1 ? h('button', {
           type: 'button',
           class: 'sc-btn',
-          text: `${this.t('hint1Btn')} (-5p)`,
+          text: `${this.t('hint1Btn')} (-${t.hintCost || 5}p)`,
+          title: this.lang === 'fr' ? `Chaque indice coûte ${t.hintCost || 5} points sur cette cible.` : `Each hint costs ${t.hintCost || 5} points on this target.`,
           onclick: () => {
             this.engine.unlockRound5Hint(1);
             this.engine.save(this.identity);
@@ -2568,7 +2640,10 @@ export class SpaceCampOverlay {
         scanState.hintsUsed < 2 ? h('button', {
           type: 'button',
           class: 'sc-btn',
-          text: `${this.t('hint2Btn')} (-10p)`,
+          text: scanState.hintsUsed >= 1
+            ? `${this.t('hint2Btn')} (-${t.hintCost || 5}p)`
+            : `${this.t('hint2Btn')} (-${(t.hintCost || 5) * 2}p ${this.lang === 'fr' ? 'au total' : 'total'})`,
+          title: this.lang === 'fr' ? `Chaque indice coûte ${t.hintCost || 5} points sur cette cible.` : `Each hint costs ${t.hintCost || 5} points on this target.`,
           onclick: () => {
             this.engine.unlockRound5Hint(2);
             this.engine.save(this.identity);

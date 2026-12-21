@@ -1656,3 +1656,65 @@ body.sc-panel-open #pwa-install-banner {
     display: none;
   }
 }
+
+/* ── Kid-playthrough fixes (Nov 25 2026): keep Space Camp reachable on phones ──
+   On <= 768px the core "JSMARS Menu & Tools" bottom sheet (#controls) peeks
+   64px above the bottom edge at z-index 2000. Lift the Space Camp panel, its
+   collapse tab, and the active-tool coach above that peek strip so the mission
+   panel, the callsign Join button, and the coach's Finish button never sit
+   underneath it. */
+@media (max-width: 900px) {
+  /* Coach lives inside #map; keep it above the open mission sheet
+     (769–900px: panel is 55dvh tall and sits on the map's bottom edge). */
+  body:has(.sc-side-panel:not(.is-collapsed)) .sc-tool-coach {
+    bottom: calc(55dvh + 10px);
+    max-width: calc(100% - 24px);
+  }
+}
+
+@media (max-width: 768px) {
+  .sc-side-panel {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    height: min(calc(55dvh - 34px), calc(100dvh - 64px - 140px - env(safe-area-inset-bottom, 0px)));
+  }
+
+  .sc-side-panel.is-collapsed {
+    transform: translateY(calc(100% + 70px + env(safe-area-inset-bottom, 0px)));
+  }
+
+  .sc-edge-toggle {
+    bottom: calc(min(calc(55dvh - 34px), calc(100dvh - 64px - 140px - env(safe-area-inset-bottom, 0px))) + 64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sc-edge-toggle.is-collapsed {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sc-tool-coach {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 8px;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  body:has(.sc-side-panel:not(.is-collapsed)) .sc-tool-coach {
+    bottom: calc(min(calc(55dvh - 34px), calc(100dvh - 64px - 140px - env(safe-area-inset-bottom, 0px))) + 72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Live Standings modal: let the header controls wrap instead of squeezing. */
+  .sc-modal-top {
+    flex-wrap: wrap;
+  }
+}
+
+/* Long callsigns (up to 20 chars, no spaces) must wrap instead of pushing the
+   leaderboard rows and podium cards past a 360–414px phone screen. */
+.sc-lb-handle {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.sc-lb-row > * {
+  min-width: 0;
+}

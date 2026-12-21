@@ -36,11 +36,15 @@ export class StatusBar {
     this.formats = [
       { label: 'E180', lonFormat: 'east180', notation: 'decimal', precision: 4 },
       { label: 'E360', lonFormat: 'east360', notation: 'decimal', precision: 4 },
+      { label: 'W360', lonFormat: 'west360', notation: 'decimal', precision: 4 },
       { label: 'DMS', lonFormat: 'east180', notation: 'dms', precision: 4 }
     ];
 
     /** @type {'latlon' | 'lonlat'} Desktop coordinate order. */
     this.coordOrder = 'latlon';
+
+    /** @type {'centric' | 'graphic'} Desktop latitude system. Map coordinates stay planetocentric. */
+    this.latFormat = 'centric';
 
     /** @type {string} Current planetary body key */
     this.currentBody = (jmarsState.get('body') || 'mars').toLowerCase();
@@ -71,13 +75,13 @@ export class StatusBar {
     // 1. Bottom Status Bar
     this.container.innerHTML = `
       <div class="status-item status-coords-pill" id="status-coords" title="Live Cursor Coordinates (Click to copy)" style="cursor: pointer;">
-        <span id="status-lat-group"><span style="color: #38bdf8; font-weight: 600;">Lat:</span> <span id="status-lat-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span></span>
+        <span id="status-lat-group"><span id="status-lat-kind" style="color: #38bdf8; font-weight: 600;">Ocentric</span> <span id="status-lat-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span></span>
         <span id="status-lon-group" style="margin-left: 8px;"><span style="color: #fbbf24; font-weight: 600;">Lon:</span> <span id="status-lon-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span></span>
       </div>
       <div class="status-item status-elev-pill" id="status-elev" style="font-family: monospace; font-size: 11px; color: #4ade80;">
         <span style="color: #94a3b8;">Elev:</span> <span id="status-elev-val">0 m</span>
       </div>
-      <button class="coord-format-btn" id="status-coord-format" title="Click to cycle coordinate format (E180 / E360 / DMS)">E180</button>
+      <button class="coord-format-btn" id="status-coord-format" title="Click to cycle longitude (E180 / E360 / W360 / DMS)">E180</button>
       <div class="status-item" id="status-zoom" style="font-family: monospace; color: #cbd5e1;">Zoom: 0</div>
       <div class="status-item status-load-pill ready" id="status-load" role="status" aria-live="polite" title="Map Data Load Status">
         <span class="status-load-icon" id="status-load-icon">
@@ -97,6 +101,7 @@ export class StatusBar {
     this.lonGroupEl = this.container.querySelector('#status-lon-group');
     this.elevValEl = this.container.querySelector('#status-elev-val');
     this.formatBtn = this.container.querySelector('#status-coord-format');
+    this.latKindEl = this.container.querySelector('#status-lat-kind');
     this.zoomEl = this.container.querySelector('#status-zoom');
     this.scaleEl = this.container.querySelector('#status-scale');
     this.loadPillEl = this.container.querySelector('#status-load');
@@ -136,7 +141,7 @@ export class StatusBar {
     const zoom = Number.isFinite(explicitZoom) ? explicitZoom : this.map.getZoom();
     const metersPerPx = PlanetaryScaleBar.getMetersPerPixel(lat, zoom, body);
     if (!Number.isFinite(metersPerPx) || metersPerPx <= 0) return;
-    const friendly = PlanetaryScaleBar.getFriendlyDistance(metersPerPx * maxWidth);
+    const friendly = PlanetaryScaleBar.getFriendlyDistance(metersPerPx * maxWidth, PlanetaryScaleBar.currentUnits());
     const pixelWidth = Math.max(Math.round(friendly.meters / metersPerPx), 20);
     const bodyDisplay = BODIES[body]?.name || (body.charAt(0).toUpperCase() + body.slice(1));
     this.scaleLabelEl.textContent = `${friendly.text} (${bodyDisplay})`;
@@ -148,6 +153,8 @@ export class StatusBar {
    * @private
    */
   bindEvents() {
+    jmarsState.on(EVENTS.OVERLAYS_CHANGED, () => this.updateScale());
+
     // Throttle mousemove with requestAnimationFrame
     this.map.on('mousemove', (e) => {
       if (this.is3D || this._pendingFrame) return;
@@ -219,16 +226,17 @@ export class StatusBar {
         this.coordOrder = e.detail.order;
         this.applyCoordOrder();
       }
+      if (e.detail?.latFormat === 'graphic' || e.detail?.latFormat === 'centric') {
+        this.latFormat = e.detail.latFormat;
+      }
       if (e.detail?.lonFormat) {
-        const found = this.formats.findIndex(f => f.lonFormat === e.detail.lonFormat);
+        const found = this.formats.findIndex((f) => f.lonFormat === e.detail.lonFormat && f.notation === 'decimal');
         if (found !== -1) {
           this.formatIndex = found;
           this.formatBtn.textContent = this.formats[found].label;
         }
       }
-      if (e.detail?.order || e.detail?.lonFormat) {
-        this.updateCoords(this.is3D && this._last3DState ? this._last3DState : this.map.getCenter());
-      }
+      this.updateCoords(this.is3D && this._last3DState ? this._last3DState : this.map.getCenter());
     });
 
     // Sync with 2D | 3D globe mode and live 3D globe cursor/camera telemetry
@@ -283,14 +291,19 @@ export class StatusBar {
     const fmt = this.formats[this.formatIndex];
     const formatted = formatLatLon(clampedLat, rawLng, {
       ...fmt,
+      latFormat: this.latFormat,
       body: this.currentBody
     });
+    if (this.latKindEl) {
+      this.latKindEl.textContent = this.latFormat === 'graphic' ? 'Ographic' : 'Ocentric';
+    }
 
     // Add prefix labels for decimal formats
     if (fmt.notation === 'decimal') {
       const parts = formatted.split(', ');
+      const lonSuffix = fmt.lonFormat === 'west360' ? ' W' : (fmt.lonFormat === 'east360' ? ' E' : '');
       this.latValEl.textContent = `${parts[0]}°`;
-      this.lonValEl.textContent = `${parts[1]}°`;
+      this.lonValEl.textContent = `${parts[1]}°${lonSuffix}`;
     } else {
       this.latValEl.textContent = formatted;
       this.lonValEl.textContent = '';

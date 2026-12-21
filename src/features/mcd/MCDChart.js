@@ -2,7 +2,10 @@
  * @module MCDChart
  * @description 2D Canvas renderer for Mars Climate Database (MCD) vertical atmospheric profiles.
  * Supports Temperature T(z), Pressure P(z) (log scale), Density rho(z), and Wind Speed.
+ * The plotted series and tick labels follow the desktop chart theme.
  */
+
+import { defaultMcdChartStyle } from './mcdChartStyle.js';
 export class MCDChart {
   /**
    * @param {HTMLElement|string} container - Container DOM element or ID
@@ -13,6 +16,7 @@ export class MCDChart {
     this.ctx = null;
     this.metric = 'temp'; // 'temp', 'pressure', 'density', 'wind'
     this.lastProfile = null;
+    this.chartStyle = defaultMcdChartStyle();
 
     if (this.container) {
       this.init();
@@ -82,6 +86,11 @@ export class MCDChart {
   }
 
   draw() {
+    if (this.canvas) {
+      this.canvas.dataset.plotColor = this.chartStyle.plot;
+      this.canvas.dataset.tickColor = this.chartStyle.tick;
+      this.canvas.dataset.tickFont = String(this.chartStyle.fontPx);
+    }
     if (!this.lastProfile || !this.lastProfile.layers) {
       this.drawEmpty();
       return;
@@ -90,7 +99,7 @@ export class MCDChart {
     const ctx = this.ctx;
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const padL = 30;
+    const padL = 42;
     const padR = 10;
     const padT = 16;
     const padB = 22;
@@ -115,8 +124,8 @@ export class MCDChart {
     ctx.stroke();
 
     // Y axis labels (Altitude km)
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '9px sans-serif';
+    ctx.fillStyle = this.chartStyle.tick;
+    ctx.font = `${this.chartStyle.fontPx}px sans-serif`;
     ctx.textAlign = 'right';
     ctx.fillText(`${maxAlt}km`, padL - 2, padT + 8);
     ctx.fillText('0km', padL - 2, h - padB);
@@ -127,8 +136,7 @@ export class MCDChart {
       let maxT = Math.ceil(Math.max(...temps) + 5);
       const scaleX = (t) => padL + ((t - minT) / (maxT - minT || 1)) * (w - padL - padR);
 
-      // Plot Temperature Curve (Orange)
-      ctx.strokeStyle = '#f97316';
+      ctx.strokeStyle = this.chartStyle.plot;
       ctx.lineWidth = 2;
       ctx.beginPath();
       layers.forEach((l, i) => {
@@ -144,7 +152,7 @@ export class MCDChart {
       ctx.fillText(`${minT}K`, padL + 8, h - 8);
       ctx.fillText(`${maxT}K`, w - padR - 10, h - 8);
 
-      ctx.fillStyle = '#f97316';
+      ctx.fillStyle = this.chartStyle.plot;
       ctx.textAlign = 'left';
       ctx.fillText('Atmospheric Temp T(z)', padL + 4, padT - 4);
 
@@ -158,8 +166,7 @@ export class MCDChart {
       const logMax = Math.log10(maxP);
       const scaleX = (p) => padL + ((Math.log10(Math.max(0.01, p)) - logMin) / (logMax - logMin || 1)) * (w - padL - padR);
 
-      // Plot Pressure Curve (Cyan)
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = this.chartStyle.plot;
       ctx.lineWidth = 2;
       ctx.beginPath();
       layers.forEach((l, i) => {
@@ -175,7 +182,7 @@ export class MCDChart {
       ctx.fillText(`${minP.toFixed(1)}Pa`, padL + 12, h - 8);
       ctx.fillText(`${maxP.toFixed(0)}Pa`, w - padR - 12, h - 8);
 
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = this.chartStyle.plot;
       ctx.textAlign = 'left';
       ctx.fillText('Pressure P(z) [Log Scale]', padL + 4, padT - 4);
 
@@ -184,8 +191,7 @@ export class MCDChart {
       const maxW = Math.ceil(Math.max(...winds) + 5);
       const scaleX = (wSpeed) => padL + (wSpeed / maxW) * (w - padL - padR);
 
-      // Plot Wind Speed Curve (Emerald)
-      ctx.strokeStyle = '#10b981';
+      ctx.strokeStyle = this.chartStyle.plot;
       ctx.lineWidth = 2;
       ctx.beginPath();
       layers.forEach((l, i) => {
@@ -201,7 +207,7 @@ export class MCDChart {
       ctx.fillText('0 m/s', padL + 8, h - 8);
       ctx.fillText(`${maxW} m/s`, w - padR - 10, h - 8);
 
-      ctx.fillStyle = '#10b981';
+      ctx.fillStyle = this.chartStyle.plot;
       ctx.textAlign = 'left';
       ctx.fillText('Horizontal Wind Speed', padL + 4, padT - 4);
     }
