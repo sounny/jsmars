@@ -221,3 +221,9 @@ export function planGeoJSON(P) {
       : { type: 'LineString', coordinates: f.points.map(ll) } }));
   return { type: 'FeatureCollection', crs_note: 'Moon IAU 2000 sphere R=1737.4 km, planetocentric lat/lon', features };
 }
+
+import { scheduleDefaultBrowser } from '../../ui/defaultBrowser.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the Map Options section exist.
+scheduleDefaultBrowser();

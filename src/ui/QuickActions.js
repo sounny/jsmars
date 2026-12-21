@@ -57,7 +57,7 @@ export class QuickActions {
         const input = document.createElement('input');
         input.type = 'text';
         input.id = 'quick-action-input';
-        input.placeholder = 'Type a command or lat, lon...';
+        input.placeholder = 'Type a command, lat lon, or DMS...';
         input.setAttribute('aria-label', 'Quick command input');
         input.style.cssText = 'flex:1; padding:6px 8px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f1f5f9; font-size:12px;';
 
@@ -695,4 +695,10 @@ export class QuickActions {
             statusEmitter(message);
         }
     }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./undoSurfaceResize.js').then((mod) => mod.scheduleUndoSurfaceResize());
 }

@@ -4,6 +4,7 @@ import { molaDem } from '../../util/mola-dem.js';
 import { haversineDistance } from '../../util/geo.js';
 import { applyLeafletDrawPatch } from '../../util/leaflet-draw-patch.js';
 import { EVENTS } from '../../constants.js';
+import { normalizeProfileLineWidth } from './profileLineWidth.js';
 
 /**
  * @module EnhancedProfileTool
@@ -49,6 +50,7 @@ export class EnhancedProfileTool {
             ]
         };
         this.currentSourceId = molaDem.SOURCE_ID;
+        this.lineWidth = 2;
         
         this.onDrawCreated = this.onDrawCreated.bind(this);
         this.onDrawStop = this.onDrawStop.bind(this);
@@ -113,7 +115,7 @@ export class EnhancedProfileTool {
             this.drawControl = new L.Draw.Polyline(this.map, {
                 shapeOptions: {
                     color: '#00ff00',
-                    weight: 3
+                    weight: this.lineWidth
                 },
                 metric: true
             });
@@ -312,6 +314,25 @@ export class EnhancedProfileTool {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+    }
+
+    /**
+     * Set the desktop profile stroke width for the draw tool and finished lines.
+     * @param {number} value - Pixel width from 1 to 10.
+     */
+    setLineWidth(value) {
+        this.lineWidth = normalizeProfileLineWidth(value);
+        if (this.drawControl?.options?.shapeOptions) {
+            this.drawControl.options.shapeOptions.weight = this.lineWidth;
+        }
+        if (this.drawControl?._poly?.setStyle) {
+            this.drawControl._poly.setStyle({ weight: this.lineWidth });
+        }
+        this.featureGroup.eachLayer((layer) => {
+            if (typeof layer.setStyle === 'function') {
+                layer.setStyle({ weight: this.lineWidth });
+            }
+        });
     }
 
     setElevationSource(sourceId) {

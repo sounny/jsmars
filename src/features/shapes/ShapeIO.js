@@ -18,13 +18,13 @@ export class ShapeIO {
 
   /**
    * Open a file dialog and import the selected file(s).
-   * Supports: .geojson, .json, .csv, .kml, .wkt, .shp, .dbf
+   * Supports: .geojson, .json, .csv, .kml, .gml, .wkt, .shp, .dbf
    */
   importFile() {
     const input = document.createElement('input');
     input.type = 'file';
     input.multiple = true;
-    input.accept = '.geojson,.json,.csv,.kml,.wkt,.txt,.shp,.dbf,.shx';
+    input.accept = '.geojson,.json,.csv,.kml,.gml,.wkt,.txt,.shp,.dbf,.shx';
     input.style.display = 'none';
 
     input.addEventListener('change', async (e) => {
@@ -115,6 +115,11 @@ export class ShapeIO {
         case 'kml':
           this.shapeLayer.fromKML(text);
           break;
+        case 'gml': {
+          const count = this.shapeLayer.fromGML(text);
+          if (!count) this._notify('GML file has no JMARS point, line, or polygon features.', true);
+          break;
+        }
         case 'wkt':
           this.shapeLayer.fromWKT(text);
           break;
@@ -128,7 +133,7 @@ export class ShapeIO {
           break;
         default:
           console.warn(`Unsupported file format: .${ext}`);
-          this._notify(`Unsupported file format: .${ext} (use .geojson, .csv, .kml, .wkt, or .shp)`, true);
+          this._notify(`Unsupported file format: .${ext} (use .geojson, .csv, .kml, .gml, .wkt, or .shp)`, true);
       }
     } catch (err) {
       console.error('Import error:', err);
@@ -138,7 +143,7 @@ export class ShapeIO {
 
   /**
    * Export shapes in the selected format.
-   * @param {string} format - 'geojson', 'csv', 'kml', 'wkt', 'shp', 'ascii'
+   * @param {string} format - 'geojson', 'csv', 'kml', 'gml', 'wkt', 'shp', 'ascii'
    */
   exportFile(format) {
     switch (format) {
@@ -147,6 +152,11 @@ export class ShapeIO {
         break;
       case 'kml':
         this.shapeLayer.downloadKML();
+        break;
+      case 'gml':
+        if (!this.shapeLayer.downloadGML()) {
+          this._notify('No point, line, or polygon shapes to export as GML.', true);
+        }
         break;
       case 'csv':
         this._downloadCSV();
