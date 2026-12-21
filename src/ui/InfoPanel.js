@@ -1,4 +1,5 @@
 import { EVENTS } from '../constants.js';
+import { installMapNavigation } from './mapNavigation.js';
 
 /**
  * @module InfoPanel
@@ -17,6 +18,9 @@ export class InfoPanel {
     /** @type {HTMLDivElement|null} */
     this.container = null;
     this._createModal();
+    if (typeof window !== 'undefined' && window.jmars?.map) {
+      installMapNavigation(window.jmars.map);
+    }
   }
 
   /**
@@ -234,4 +238,10 @@ export class InfoPanel {
     }
     return row;
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./memorySettings.js').then((mod) => mod.scheduleMemorySettings());
 }

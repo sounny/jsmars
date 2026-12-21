@@ -37,6 +37,17 @@
         padding: 16px;
       }
     }
+    /* Phone widths (360–414px): tighter gutters so rows, podium cards, and the
+       timer toolbar fit without horizontal scrolling. */
+    @media (max-width: 480px) {
+      #leaderboard-root {
+        padding: 12px 10px 32px;
+      }
+      .sc-podium-card {
+        padding: 16px 14px !important;
+        min-width: 0;
+      }
+    }
   </style>
 </head>
 
