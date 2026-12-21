@@ -4,6 +4,7 @@ import { normalizeBodyKey } from '../../util/body.js';
 import { computeBufferPolygon, computeEllipsePolygon, getPlanetaryRadius } from '../../util/geo.js';
 import { applyLeafletDrawPatch } from '../../util/leaflet-draw-patch.js';
 import { formatJmarsCsv, parseJmarsCsv } from './CsvShapeIO.js';
+import { featureFromGeometry, formatJmarsGml, parseJmarsGml } from './GmlIO.js';
 import { applyGeologicPatternToLayer } from './StyleEditor.js';
 import { ShapeIO } from './ShapeIO.js';
 
@@ -815,6 +816,71 @@ export class ShapeLayer {
     a.download = `shapes_${Date.now()}.kml`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  /**
+   * Import a desktop JMARS GML file (point, line, and polygon rings).
+   * @param {string} gmlText
+   * @returns {number} Features added
+   */
+  fromGML(gmlText) {
+    const features = parseJmarsGml(gmlText);
+    let added = 0;
+    const style = { color: '#4dabf7', weight: 2, fillOpacity: 0.2 };
+    features.forEach((feature) => {
+      const id = this.nextId++;
+      const fallback = feature.type === 'line' ? `Line ${id}` : feature.type === 'polygon' ? `Polygon ${id}` : `Point ${id}`;
+      const attributes = {
+        name: feature.id || fallback,
+        description: feature.description || ''
+      };
+      let layer = null;
+      let type = feature.type === 'point' ? 'marker' : feature.type;
+      if (feature.type === 'point') {
+        const [lon, lat] = feature.positions[0];
+        layer = L.marker([lat, lon]);
+      } else if (feature.type === 'line') {
+        layer = L.polyline(feature.positions.map(([lon, lat]) => [lat, lon]), { color: style.color, weight: style.weight });
+      } else if (feature.type === 'polygon') {
+        layer = L.polygon(feature.positions.map(([lon, lat]) => [lat, lon]), style);
+      }
+      if (!layer) return;
+      this._registerShape({ id, layer, type, attributes, style: feature.type === 'point' ? {} : { ...style } });
+      added++;
+    });
+    if (added > 0) {
+      document.dispatchEvent(new CustomEvent(EVENTS.SHAPES_IMPORTED, {
+        detail: { count: this.shapes.length }
+      }));
+    }
+    return added;
+  }
+
+  /**
+   * Download the current shapes as a JMARS GML file.
+   * @returns {number} Features written
+   */
+  downloadGML() {
+    const features = [];
+    this.shapes.forEach((shape) => {
+      const geometry = shape.layer?.toGeoJSON?.()?.geometry;
+      const feature = featureFromGeometry(
+        geometry,
+        shape.attributes?.name ?? null,
+        shape.attributes?.description ?? null
+      );
+      if (feature) features.push(feature);
+    });
+    if (!features.length) return 0;
+    const gml = formatJmarsGml(features);
+    const blob = new Blob([gml], { type: 'application/gml+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shapes_${Date.now()}.gml`;
+    a.click();
+    URL.revokeObjectURL(url);
+    return features.length;
   }
 
   /**

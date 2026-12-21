@@ -11,3 +11,9 @@ export function attachCadExport(P) {
   attachCad(P);
   attachExport(P);
 }
+
+import { scheduleFileLocation } from '../../ui/fileLocation.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the Map Options section exist.
+scheduleFileLocation();

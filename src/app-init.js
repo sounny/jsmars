@@ -177,8 +177,27 @@ export function initJSMARSApp(options = {}) {
     });
   };
 
-  const openToolByTitle = (title) => {
-    if (window.innerWidth > 768 && sidebar.isCollapsed) {
+  // Map-drawing tools need the map itself, not the menu. On small screens
+  // (phones, and the 769–900px tablet layout where Space Camp docks at the
+  // bottom) opening the sidebar or sheet would cover the map, so a child's
+  // first tap lands on Layer Manager instead of the map. Keep the menu off
+  // the map for these tools; the Space Camp coach/Leaflet tooltip guides them.
+  const MAP_DRAW_TOOL_TITLES = new Set(['Measurement', 'Profiles', 'Investigate', 'Crater Counting']);
+  const SMALL_SCREEN_MAX = 900;
+
+  const keepMenuOffMap = () => {
+    if (window.innerWidth <= 768) {
+      if (mobileSheet?.state === 'expanded') mobileSheet.collapseSheet();
+    } else if (!sidebar.isCollapsed) {
+      sidebar.toggle();
+    }
+  };
+
+  const openToolByTitle = (title, { revealMenu } = {}) => {
+    const reveal = revealMenu ?? !(window.innerWidth <= SMALL_SCREEN_MAX && MAP_DRAW_TOOL_TITLES.has(title));
+    if (!reveal) {
+      keepMenuOffMap();
+    } else if (window.innerWidth > 768 && sidebar.isCollapsed) {
       sidebar.toggle();
     } else if (window.innerWidth <= 768 && mobileSheet?.expand) {
       mobileSheet.expand();
@@ -198,7 +217,7 @@ export function initJSMARSApp(options = {}) {
         h.click();
       }
     });
-    if (matchedSection) {
+    if (matchedSection && reveal) {
       requestAnimationFrame(() => {
         matchedSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -207,6 +226,7 @@ export function initJSMARSApp(options = {}) {
 
   // Initialize Tools
   const craterLayer = new CraterLayer(jmars.map);
+  craterLayer.mountDisplayControls(document.getElementById('crater-display-settings'));
   const craterTable = new CraterTable('crater-table-container');
   const craterBtn = document.getElementById('crater-tool-btn');
 
@@ -226,7 +246,11 @@ export function initJSMARSApp(options = {}) {
   const measureExportJsonBtn = document.getElementById('measure-export-json-btn');
   const measureExportCsvBtn = document.getElementById('measure-export-csv-btn');
 
-  const nomenclatureTool = new NomenclatureTool(jmars.map, 'nomenclature-tool-container');
+  const nomenclatureTool = new NomenclatureTool(
+    jmars.map,
+    'nomenclature-tool-container',
+    fixedOverlays.nomenclatureLayer
+  );
   const investigateTool = new InvestigateTool(jmars.map);
   const investigateBtn = document.getElementById('investigate-tool-btn');
 
@@ -241,6 +265,12 @@ export function initJSMARSApp(options = {}) {
     enhancedProfileTool.populateSourceDropdown(enhancedProfileSource);
   });
   document.getElementById('enhanced-profile-export-btn').addEventListener('click', () => enhancedProfileTool.exportCSV());
+  const profileWidthSelect = document.getElementById('profile-line-width');
+  profileWidthSelect?.addEventListener('change', () => {
+    const width = Number(profileWidthSelect.value);
+    profileTool.setLineWidth(width);
+    enhancedProfileTool.setLineWidth(width);
+  });
 
   // Stamp Layer
   const stampLayer = new StampLayer(jmars.map);
