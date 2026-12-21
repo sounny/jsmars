@@ -177,6 +177,8 @@ The main map shows a circled **M** at the bottom left. The panner shows a circle
 3. Measurements stay strictly isolated from the **Shapes** layer. Review values in the table, delete individual rows with **×**, or export to **GeoJSON** / **CSV**. **Export Table (.tab)** writes the visible columns as a tab-separated file, the same layout as the desktop table export.
 2. Click **Distance**, or press **Ctrl+Shift+M** (the desktop Measure shortcut), to draw a multi-segment polyline (computes planet-scaled geodesic length and initial forward **Azimuth** bearing $0^\circ\text{–}360^\circ$). **Area** draws a polygon (computes spherical **Area** and geodesic **Perimeter**). The shortcut leaves Distance selected if it is already on.
 3. Measurements stay strictly isolated from the **Shapes** layer. Review values in the table, delete individual rows with **×**, or export to **GeoJSON** / **CSV**.
+4. A finished line also prints the desktop distance line on the status bar: `DISTANCE   |   10.00° = 100 KM  `. The degree and kilometer places follow the current pixels per degree.
+4. While a distance line is still being drawn, the status bar shows the desktop distance line, such as `DISTANCE   |   10.00° = 593 KM  `. It clears when the draw stops.
 
 ## Drawing Shapes, Geologic Patterns & Shapefile/WKT I/O
 1. Open the **Shapes** section under **Cartography & Geology** (or use the map draw toolbar).

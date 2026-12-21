@@ -133,6 +133,8 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Ignore value**: A local GeoTIFF opens at full opacity. An optional ignore value (`0`, `255,255,0`, or `0,-,-`) is drawn transparent.
 - [x] **Measurement table export**: tab-separated `.tab` of the visible measurement columns, including the header row.
 - [x] **Measure shortcut**: `Ctrl+Shift+M` selects the distance tool, matching the desktop Measure command.
+- [x] **Distance status line**: `DISTANCE   |   degrees° = kilometers KM` with pixel-scaled fraction digits.
+- [x] **Live measure distance**: `DISTANCE   |   degrees° = kilometers KM` on the status bar while a distance line is being drawn.
 
 ### 3.4 Investigate Tool (New)
 - [x] **Pixel Inspector**: Click to query WMS/Numeric values at a point.

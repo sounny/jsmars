@@ -269,6 +269,8 @@ const PRECACHE_ASSETS = [
   './src/ui/gridMinorWidth.js',
   './src/ui/gridLabelOutline.js',
   './src/ui/gridMinorSpacing.js',
+  './src/ui/measureDistance.js',
+  './src/ui/measureDragStatus.js',
   './src/ui/layerTooltip.js',
 ];
 

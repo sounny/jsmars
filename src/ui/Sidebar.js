@@ -4,6 +4,8 @@
  * Manages the toggle button state, body layout class, and ARIA attributes for
  * expanding/collapsing the sidebar panel.
  */
+import { installMeasureDistance } from './measureDistance.js';
+
 export class Sidebar {
     /**
      * Create a new Sidebar.
@@ -22,6 +24,9 @@ export class Sidebar {
         }
 
         this.init();
+        if (typeof window !== 'undefined' && window.jmars?.map) {
+            installMeasureDistance(window.jmars.map);
+        }
     }
 
     /**
