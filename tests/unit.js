@@ -402,6 +402,11 @@ import {
     writeGridMinorWidth
 } from '../src/ui/gridMinorWidth.js';
 import {
+    normalizeGridMinorSpacing,
+    readGridMinorSpacing,
+    writeGridMinorSpacing
+} from '../src/ui/gridMinorSpacing.js';
+import {
     gridLabelOutlineShadow,
     normalizeGridLabelOutline,
     readGridLabelOutline,
@@ -21711,6 +21716,23 @@ describe('Investigate shortcut', () => {
         expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: false, key: 'c' })).to.equal(false);
         expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: true, key: 'c', target: { tagName: 'INPUT' } })).to.equal(false);
         expect(isInvestigateShortcut({ ctrlKey: true, shiftKey: true, key: 'e' })).to.equal(false);
+    });
+});
+
+describe('Minor grid spacing', () => {
+    it('accepts desktop spacings that divide 90 and leaves spacing unset until a choice is stored', () => {
+        const memory = {
+            data: {},
+            getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+            setItem(key, value) { this.data[key] = String(value); }
+        };
+        expect(readGridMinorSpacing(memory)).to.equal(null);
+        expect(normalizeGridMinorSpacing(2)).to.equal(2);
+        expect(normalizeGridMinorSpacing(5)).to.equal(5);
+        expect(normalizeGridMinorSpacing(4)).to.equal(null);
+        expect(normalizeGridMinorSpacing(7)).to.equal(null);
+        expect(writeGridMinorSpacing(memory, 5)).to.equal(5);
+        expect(readGridMinorSpacing(memory)).to.equal(5);
     });
 });
 

@@ -154,6 +154,7 @@ The main map shows a circled **M** at the bottom left. The panner shows a circle
 - **Minor Line Width:** Set the minor grid line width from 1 to 10. Minor lines start at width 1.
 - **Label Outline:** Set the coordinate label outline color. Labels start with no outline.
 - **Investigate Point:** Press **Ctrl+Shift+C** (or **Cmd+Shift+C**) to turn the Investigate Point tool on or off. The shortcut is ignored while typing in a field.
+- **Minor Spacing:** When adaptive zoom spacing is off, set the minor grid spacing to a value that divides evenly into 90. Minor lines keep the current spacing until a spacing is chosen.
 
 ### Publication Cartography & GIS World File Export
 - Under **Map Export**, export high-resolution publication-ready maps with neatline borders, coordinate tick labels, scale bars, and titles.

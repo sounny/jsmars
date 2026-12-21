@@ -426,3 +426,9 @@ export class HillshadeLayer {
   }
 }
 
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/gridMinorSpacing.js').then((mod) => mod.scheduleGridMinorSpacing());
+}
+
