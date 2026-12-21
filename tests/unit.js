@@ -21806,6 +21806,12 @@ describe('Crater increment step size', () => {
             expect(crater.setMeterIncrement(100)).to.equal(true);
             crater.adjustBySteps(-1);
             expect(crater.currentRadius).to.equal(50450);
+            expect(crater.setMeterIncrement(1)).to.equal(true);
+            crater.setRadius(25, { custom: true });
+            crater.adjustBySteps(-10);
+            expect(crater.currentRadius).to.equal(20);
+            crater.adjustBySteps(-100);
+            expect(crater.currentRadius).to.equal(0);
         } finally {
             crater.deactivate();
             map.remove();

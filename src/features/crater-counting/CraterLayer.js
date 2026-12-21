@@ -102,8 +102,11 @@ export class CraterLayer {
      * @param {number} nextRadiusMeters
      * @param {{custom?: boolean}} [options]
      */
-    setRadius(nextRadiusMeters, { custom = true } = {}) {
-        const clamped = Math.max(25, Math.min(1000000, Number(nextRadiusMeters) || 50000));
+    setRadius(nextRadiusMeters, { custom = true, allowZero = false } = {}) {
+        const numeric = Number(nextRadiusMeters);
+        const value = Number.isFinite(numeric) ? numeric : 50000;
+        const minimum = allowZero ? 0 : 25;
+        const clamped = Math.max(minimum, Math.min(1000000, value));
         this.currentRadius = clamped;
         if (custom) {
             this._hasCustomRadius = true;
@@ -469,8 +472,7 @@ export class CraterLayer {
      */
     adjustBySteps(steps) {
         const diameter = nextCraterDiameter(this.currentRadius * 2, steps, this.meterIncrement);
-        const radius = diameter / 2;
-        this.setRadius(radius >= 25 ? radius : 25, { custom: true });
+        this.setRadius(diameter / 2, { custom: true, allowZero: true });
     }
 
     /**

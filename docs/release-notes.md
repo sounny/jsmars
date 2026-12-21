@@ -486,7 +486,7 @@
 
 ## Unreleased — Crater increment step
 
-- **Crater increment step size** (`CraterLayer`, `craterIncrement.js`): Crater Counting uses the desktop step sizes (10 km, 1 km, 100 m, 10 m, 1 m, or a custom positive length). A scroll notch or `+` / `−` changes the next diameter by ten steps. Shift uses one step. Planets default to 1 km. The diameter does not go below zero. Shell cache `jsmars-shell-v1.8.142`.
+- **Crater increment step size** (`CraterLayer`, `craterIncrement.js`): Crater Counting uses the desktop step sizes (10 km, 1 km, 100 m, 10 m, 1 m, or a custom positive length). A scroll notch or `+` / `−` changes the next diameter by ten steps. Shift uses one step. Planets default to 1 km. The diameter does not go below zero, and an increment step can shrink it to zero. Shell cache `jsmars-shell-v1.8.148`.
 
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
