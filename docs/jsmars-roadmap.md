@@ -97,7 +97,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
     - [x] **Label Outline**: The scale label can use a chosen outline color.
     - [x] **North Arrow**: Simple directional indicator.
     - [x] **Ocentric / Ographic readout**: Status bar and coordinate card follow the desktop latitude conversion and E180 / E360 / W360.
-    - [x] **Coordinate order**: Lat, Lon or Lon, Lat on the status bar and coordinate card.
+    - [x] **Coordinate order**: Lat, Lon or Lon, Lat on the status bar and coordinate card, including DMS.
 
 ## Phase 3: Science Tools (Feature Modules)
 ### 3.1 Crater Counting Tool (Foundation Implemented)

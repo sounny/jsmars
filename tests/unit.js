@@ -730,6 +730,41 @@ describe('Geographic Utilities & Projections', () => {
         expect(dms.indexOf('W')).to.be.lessThan(dms.indexOf('N'));
     });
 
+    it('should keep DMS latitude and longitude in separate status fields when the order is Lon, Lat', () => {
+        const mapHost = document.createElement('div');
+        const sbHost = document.createElement('div');
+        sbHost.id = 'test-status-bar-dms-order';
+        document.body.appendChild(mapHost);
+        document.body.appendChild(sbHost);
+
+        const fakeMap = {
+            getContainer: () => mapHost,
+            getCenter: () => ({ lat: 12, lng: 34 }),
+            getZoom: () => 3,
+            on: () => {},
+            eachLayer: () => {}
+        };
+        const sb = new StatusBar(fakeMap, 'test-status-bar-dms-order');
+        sb.formatIndex = 3;
+        sb.coordOrder = 'lonlat';
+        sb.applyCoordOrder();
+        sb.updateCoords({ lat: 12, lng: 34 });
+
+        expect(sb.latValEl.textContent).to.match(/N$/);
+        expect(sb.lonValEl.textContent).to.match(/E$/);
+        expect(sb.latValEl.textContent).to.not.include(sb.lonValEl.textContent);
+        expect(sb.coordsEl.firstElementChild.id).to.equal('status-lon-group');
+
+        document.dispatchEvent(new CustomEvent(EVENTS.COORD_FORMAT_CHANGED, {
+            detail: { label: 'DMS', lonFormat: 'east180', notation: 'dms', precision: 4 }
+        }));
+        expect(sb.formatBtn.textContent).to.equal('DMS');
+        expect(sb.lonValEl.textContent).to.match(/E$/);
+
+        mapHost.remove();
+        sbHost.remove();
+    });
+
     it('should format planetographic latitude with the desktop ocentric-to-ographic scalar', () => {
         // Util.ocentric2ographic: atan(tan(lat) / (polar/equat)^2), Mars radii 3396.2 / 3376.2
         const ratio = (3396.2 / 3376.2) ** 2;

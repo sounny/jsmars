@@ -185,7 +185,10 @@ export class StatusBar {
     this.coordsEl.addEventListener('click', () => {
       const latText = this.latValEl.textContent;
       const lonText = this.lonValEl.textContent;
-      const text = this.coordOrder === 'lonlat' ? `${lonText}, ${latText}` : `${latText}, ${lonText}`;
+      const separator = latText.includes('°') && latText.includes("'") ? ' ' : ', ';
+      const text = !lonText
+        ? latText
+        : (this.coordOrder === 'lonlat' ? `${lonText}${separator}${latText}` : `${latText}${separator}${lonText}`);
       navigator.clipboard.writeText(text).then(() => {
         const origLat = this.latValEl.textContent;
         this.latValEl.textContent = 'Copied!';
@@ -229,7 +232,13 @@ export class StatusBar {
       if (e.detail?.latFormat === 'graphic' || e.detail?.latFormat === 'centric') {
         this.latFormat = e.detail.latFormat;
       }
-      if (e.detail?.lonFormat) {
+      if (e.detail?.notation === 'dms') {
+        const found = this.formats.findIndex((f) => f.notation === 'dms');
+        if (found !== -1) {
+          this.formatIndex = found;
+          this.formatBtn.textContent = this.formats[found].label;
+        }
+      } else if (e.detail?.lonFormat) {
         const found = this.formats.findIndex((f) => f.lonFormat === e.detail.lonFormat && f.notation === 'decimal');
         if (found !== -1) {
           this.formatIndex = found;
@@ -305,8 +314,18 @@ export class StatusBar {
       this.latValEl.textContent = `${parts[0]}°`;
       this.lonValEl.textContent = `${parts[1]}°${lonSuffix}`;
     } else {
-      this.latValEl.textContent = formatted;
-      this.lonValEl.textContent = '';
+      const latFirst = formatted.match(/^(.*?[NS])\s+(.*?[EW])$/);
+      const lonFirst = formatted.match(/^(.*?[EW])\s+(.*?[NS])$/);
+      if (latFirst) {
+        this.latValEl.textContent = latFirst[1];
+        this.lonValEl.textContent = latFirst[2];
+      } else if (lonFirst) {
+        this.lonValEl.textContent = lonFirst[1];
+        this.latValEl.textContent = lonFirst[2];
+      } else {
+        this.latValEl.textContent = formatted;
+        this.lonValEl.textContent = '';
+      }
     }
 
     // Debounced Elevation Sampling (Mars only)
