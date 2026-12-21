@@ -1,4 +1,10 @@
 import { EVENTS } from '../../constants.js';
+import {
+  DEFAULT_HILLSHADE_AZIMUTH,
+  DEFAULT_HILLSHADE_ELEVATION,
+  normalizeHillshadeAzimuth,
+  normalizeHillshadeElevation
+} from './hillshadeSun.js';
 
 /**
  * HillshadeLayer generates real-time hillshade relief from DEM tiles.
@@ -16,9 +22,9 @@ export class HillshadeLayer {
     this.isActive = false;
     this.canvasLayer = null;
 
-    // Shading parameters (degrees)
-    this.azimuth = 315;     // Light source compass direction
-    this.altitude = 45;     // Light source elevation angle
+    // Shading parameters (degrees). Desktop shade stage: azimuth 45, elevation 25.
+    this.azimuth = DEFAULT_HILLSHADE_AZIMUTH;
+    this.altitude = DEFAULT_HILLSHADE_ELEVATION;
     this.zFactor = 1.5;     // Vertical exaggeration
     this.opacity = 0.5;
 
@@ -50,6 +56,7 @@ export class HillshadeLayer {
     });
 
     this.canvasLayer.addTo(this.map);
+    this._syncCanvasOptions();
   }
 
   /**
@@ -82,8 +89,8 @@ export class HillshadeLayer {
    * @param {object} params - { azimuth, altitude, zFactor, opacity }
    */
   setParams(params) {
-    if (params.azimuth != null) this.azimuth = params.azimuth;
-    if (params.altitude != null) this.altitude = params.altitude;
+    if (params.azimuth != null) this.azimuth = normalizeHillshadeAzimuth(params.azimuth, this.azimuth);
+    if (params.altitude != null) this.altitude = normalizeHillshadeElevation(params.altitude, this.altitude);
     if (params.zFactor != null) this.zFactor = params.zFactor;
     if (params.opacity != null) {
       this.opacity = params.opacity;
@@ -91,10 +98,16 @@ export class HillshadeLayer {
         this.canvasLayer.setOpacity(this.opacity);
       }
     }
-    // Refresh tiles
+    this._syncCanvasOptions();
     if (this.canvasLayer) {
       this.canvasLayer.redraw();
     }
+  }
+
+  _syncCanvasOptions() {
+    if (!this.canvasLayer) return;
+    this.canvasLayer.options.hillshadeAzimuth = this.azimuth;
+    this.canvasLayer.options.hillshadeElevation = this.altitude;
   }
 
   /**
@@ -411,5 +424,11 @@ export class HillshadeLayer {
       isSelfShadowed
     };
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/gridMinorSpacing.js').then((mod) => mod.scheduleGridMinorSpacing());
 }
 

@@ -1,3 +1,4 @@
+import { installCenterWindow } from "../../ui/centerWindow.js";
 import { BandMathEngine } from "./BandMathEngine.js";
 import { BandMathLayer } from "./BandMathLayer.js";
 import { EventBus } from "../../core/EventBus.js";
@@ -29,6 +30,7 @@ export class BandMathPanel {
     if (this.container) {
       this.init();
     }
+    installCenterWindow(map);
   }
 
   init() {
@@ -227,4 +229,10 @@ export class BandMathPanel {
     const imgData = BandMathEngine.generatePreview(formula, this.canvas.width, this.canvas.height, colormap, minVal, maxVal);
     this.ctx.putImageData(imgData, 0, 0);
   }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edits earlier in this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('../../ui/investigateShortcut.js').then((mod) => mod.scheduleInvestigateShortcut());
 }

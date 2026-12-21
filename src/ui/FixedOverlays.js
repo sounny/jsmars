@@ -83,6 +83,8 @@ export class FixedOverlays {
     card.appendChild(this.checkNorth.container);
     card.appendChild(this.createNorthArrowSettings());
 
+    card.appendChild(this.createScaleUnits());
+
     this.container.appendChild(card);
   }
 
@@ -164,7 +166,7 @@ export class FixedOverlays {
     wrap.style.display = 'flex';
     wrap.style.alignItems = 'center';
     wrap.style.gap = '6px';
-    wrap.style.minHeight = '32px';
+    wrap.style.minHeight = '44px';
     wrap.style.fontSize = '12px';
     wrap.style.cursor = 'pointer';
     const input = document.createElement('input');
@@ -194,7 +196,7 @@ export class FixedOverlays {
     select.id = id;
     select.className = 'stamp-select';
     select.style.width = '100%';
-    select.style.minHeight = '32px';
+    select.style.minHeight = '44px';
     select.setAttribute('aria-label', `North arrow ${label}`);
     values.forEach((value) => {
       const option = document.createElement('option');
@@ -217,7 +219,7 @@ export class FixedOverlays {
     wrap.style.alignItems = 'center';
     wrap.style.justifyContent = 'space-between';
     wrap.style.gap = '8px';
-    wrap.style.minHeight = '32px';
+    wrap.style.minHeight = '44px';
     wrap.style.fontSize = '12px';
     const caption = document.createElement('span');
     caption.textContent = label;
@@ -226,7 +228,7 @@ export class FixedOverlays {
     input.id = id;
     input.setAttribute('aria-label', `North arrow ${label} color`);
     input.style.width = '44px';
-    input.style.height = '32px';
+    input.style.height = '44px';
     input.style.padding = '0';
     input.style.border = '1px solid #555';
     input.style.background = 'transparent';
@@ -237,6 +239,56 @@ export class FixedOverlays {
     wrap.appendChild(input);
     grid.appendChild(wrap);
     return input;
+  }
+
+  /**
+   * SI or Imperial scale, matching the desktop scale-bar focus panel.
+   * @returns {HTMLElement}
+   */
+  createScaleUnits() {
+    const row = document.createElement('div');
+    row.className = 'switch-toggle-row';
+
+    const labelGroup = document.createElement('div');
+    labelGroup.className = 'switch-label-group';
+
+    const mainLbl = document.createElement('label');
+    mainLbl.className = 'switch-main-label';
+    mainLbl.htmlFor = 'scale-units';
+    mainLbl.textContent = 'Scale units';
+
+    const subLbl = document.createElement('span');
+    subLbl.className = 'switch-sub-label';
+    subLbl.textContent = 'SI (km/m) or Imperial (mi/ft)';
+
+    labelGroup.appendChild(mainLbl);
+    labelGroup.appendChild(subLbl);
+
+    const select = document.createElement('select');
+    select.id = 'scale-units';
+    select.className = 'stamp-select';
+    select.setAttribute('aria-label', 'Scale bar units');
+    select.style.minHeight = '32px';
+    select.style.width = 'auto';
+    select.style.maxWidth = '11rem';
+    select.style.flex = '0 0 auto';
+    [
+      ['metric', 'SI (km/m)'],
+      ['imperial', 'Imperial (mi/ft)']
+    ].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', () => {
+      jmarsState.setScaleUnits(select.value);
+    });
+    this.scaleUnitsSelect = select;
+
+    row.appendChild(labelGroup);
+    row.appendChild(select);
+    return row;
   }
 
   updateUI(overlays) {
@@ -256,6 +308,9 @@ export class FixedOverlays {
     if (this.northFont) this.northFont.value = String(settings.fontSize);
     if (this.northArrowColor) this.northArrowColor.value = settings.arrowColor;
     if (this.northTextColor) this.northTextColor.value = settings.textColor;
+    if (this.scaleUnitsSelect) {
+      this.scaleUnitsSelect.value = overlays.scaleUnits === 'imperial' ? 'imperial' : 'metric';
+    }
   }
 
   applyState(overlays) {

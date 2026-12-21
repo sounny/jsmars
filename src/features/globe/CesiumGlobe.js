@@ -464,3 +464,9 @@ export class CesiumGlobe {
     this.destroyViewer();
   }
 }
+
+import { scheduleStartupLayers } from '../../ui/startupLayers.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the sidebar exist.
+scheduleStartupLayers();

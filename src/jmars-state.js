@@ -34,7 +34,8 @@ export class JMARSState {
         labels: false,
         scalebar: true,
         northArrow: false,
-        northArrowSettings: { ...NORTH_ARROW_DEFAULTS }
+        northArrowSettings: { ...NORTH_ARROW_DEFAULTS },
+        scaleUnits: 'metric'
       },
       view: {
         lat: 0,
@@ -184,6 +185,18 @@ export class JMARSState {
     this.emit(EVENTS.OVERLAYS_CHANGED, this.state.overlays);
   }
 
+  /**
+   * Choose SI or Imperial for the map and status scale bars.
+   * Matches the desktop scale layer: SI (km/m) or Imperial (mi/ft).
+   * @param {'metric' | 'imperial'} units
+   */
+  setScaleUnits(units) {
+    const next = units === 'imperial' ? 'imperial' : 'metric';
+    if (this.state.overlays.scaleUnits === next) return;
+    this.state.overlays = { ...this.state.overlays, scaleUnits: next };
+    this.emit(EVENTS.OVERLAYS_CHANGED, this.state.overlays);
+  }
+
   // ── Event System ──────────────────────────────────────────
 
   /**
@@ -247,7 +260,8 @@ export class JMARSState {
         labels: false,
         scalebar: true,
         northArrow: false,
-        northArrowSettings: { ...NORTH_ARROW_DEFAULTS }
+        northArrowSettings: { ...NORTH_ARROW_DEFAULTS },
+        scaleUnits: 'metric'
       },
       view: {
         lat: 0,

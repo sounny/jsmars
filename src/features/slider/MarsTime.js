@@ -6,6 +6,7 @@
  * Converts between Earth UTC, Mars Sol Date (MSD), Mars Year (MY),
  * Solar Longitude (Ls), and Local True Solar Time (LTST).
  */
+import { watchMeasurementTableExport } from '../measure/tableExport.js';
 
 export class MarsTime {
   /** Mars orbital eccentricity */
@@ -2181,6 +2182,10 @@ export class MarsTime {
       polarSunState: 'Normal Diurnal Day/Night Cycle'
     };
   }
+}
+
+if (typeof document !== 'undefined') {
+  setTimeout(() => watchMeasurementTableExport(), 0);
 }
 
 
