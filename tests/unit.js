@@ -401,6 +401,7 @@ import {
     readGridMinorWidth,
     writeGridMinorWidth
 } from '../src/ui/gridMinorWidth.js';
+import { formatDragDistance } from '../src/ui/measureDragStatus.js';
 import { formatDesktopDistance, pathAngularDegrees } from '../src/ui/measureDistance.js';
 import {
     normalizeGridMinorSpacing,
@@ -21743,6 +21744,17 @@ describe('Measure distance status', () => {
         expect(formatDesktopDistance(10, 100, ppd, 3396.2)).to.equal('DISTANCE   |   10.00° = 100 KM  ');
         expect(pathAngularDegrees([{ lat: 0, lng: 0 }, { lat: 0, lng: 10 }])).to.be.closeTo(10, 1e-9);
         expect(formatDesktopDistance(Number.NaN, 1, ppd, 3396.2)).to.equal('DISTANCE   |   ° = 1 KM  ');
+    });
+});
+
+describe('Live measure distance', () => {
+    it('formats the desktop DISTANCE line while a path is being drawn', () => {
+        const ppd = pixelsPerDegree(4);
+        const degrees = pathAngularDegrees([{ lat: 0, lng: 0 }, { lat: 0, lng: 10 }]);
+        expect(degrees).to.be.closeTo(10, 1e-9);
+        const kilometers = degrees * (2 * Math.PI * 3396.2) / 360;
+        expect(formatDragDistance(degrees, kilometers, ppd, 3396.2)).to.equal('DISTANCE   |   10.00° = 593 KM  ');
+        expect(formatDragDistance(0, 0, ppd, 3396.2)).to.equal('');
     });
 });
 

@@ -480,6 +480,10 @@
 
 - **Status bar**: A finished line measurement shows the desktop distance line, `DISTANCE   |   <degrees>° = <kilometers> KM  `. Fraction digits follow the current pixels per degree and the body's equatorial radius. Shell cache `jsmars-shell-v1.8.59`.
 
+## Unreleased — Live measure distance
+
+- **Status bar**: While a distance line is being drawn, the bar shows `DISTANCE   |   <degrees>° = <kilometers> KM  `. Degrees are the great-circle length through the vertices and the pointer. Kilometers use the body's equatorial radius. The line clears when the draw stops. Shell cache `jsmars-shell-v1.8.61`.
+
 ## v0.14.0 - Mission JSMARS: Space Data Analysts (`/spacecamp/`), Live Leaderboard & Unobstructed 3D Globe HUD
 **Date:** 2026-11-12
 
