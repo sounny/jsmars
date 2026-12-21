@@ -258,3 +258,9 @@ export function discStats(grid, x, y, radius) {
   return { n: vals.length, min: vals[0], max: vals[vals.length - 1],
     mean: vals.reduce((a, b) => a + b, 0) / vals.length, p95: vals[Math.floor(0.95 * (vals.length - 1))] };
 }
+
+import { scheduleMemoryMeter } from '../../ui/memoryMeter.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the status bar exist.
+scheduleMemoryMeter();
