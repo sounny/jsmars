@@ -21809,6 +21809,75 @@ describe('JMARS CSV shape files', () => {
         expect(back[1].name).to.equal('<img src=x onerror=alert(1)>');
         expect(back[1].positions[0]).to.deep.equal([0, 0]);
     });
+
+    it('keeps geometry WKT precision, polygon holes, and multipart parts', () => {
+        const line = formatJmarsCsv([
+            { type: 'point', name: 'P', attributes: {}, positions: [[1.1234567, 2]] },
+            { type: 'line', name: 'L', attributes: {}, positions: [[1.1234567, 2.7654321], [3, 4]] }
+        ]);
+        expect(line).to.include('LINESTRING (1.1234567 2.7654321, 3 4)');
+        expect(line).to.include('POINT (1.1234567 2)');
+
+        const holed = parseJmarsCsv(
+            'geometry,Label:string\n"POLYGON ((0 0, 4 0, 4 4, 0 4, 0 0), (1 1, 2 1, 2 2, 1 2, 1 1))",Hole\n',
+            (wkt) => ShapeIO.parseWKT(wkt)
+        );
+        expect(holed).to.have.length(1);
+        expect(holed[0].rings).to.have.length(2);
+        expect(holed[0].rings[1][0]).to.deep.equal([1, 1]);
+
+        const multi = parseJmarsCsv(
+            'geometry,Label:string\n"MULTILINESTRING ((0 0, 1 1), (2 2, 3 3))",Parts\n"MULTIPOLYGON (((0 0, 1 0, 1 1, 0 0), (0.2 0.2, 0.4 0.2, 0.4 0.4, 0.2 0.2)), ((2 2, 3 2, 3 3, 2 2)))",Areas\n',
+            (wkt) => ShapeIO.parseWKT(wkt)
+        );
+        expect(multi.map((feature) => feature.type)).to.deep.equal(['line', 'line', 'polygon', 'polygon']);
+        expect(multi[2].rings).to.have.length(2);
+        expect(multi[3].positions[0]).to.deep.equal([2, 2]);
+
+        const written = formatJmarsCsv(holed);
+        expect(written).to.include('(1 1, 2 1, 2 2, 1 2, 1 1)');
+    });
+
+    it('registers an imported JMARS CSV line as a polyline and exports a circle as a polygon', async () => {
+        const mapDiv = document.createElement('div');
+        mapDiv.style.cssText = 'width:200px;height:200px;position:fixed;left:-9999px;';
+        document.body.appendChild(mapDiv);
+        const map = L.map(mapDiv, { renderer: L.svg(), center: [0, 0], zoom: 3 });
+        const shapes = new ShapeLayer(map);
+        const blobs = [];
+        const originalCreate = URL.createObjectURL;
+        const originalClick = HTMLAnchorElement.prototype.click;
+        URL.createObjectURL = (blob) => {
+            blobs.push(blob);
+            return 'blob:jmars-csv-test';
+        };
+        HTMLAnchorElement.prototype.click = function () {};
+        try {
+            const added = shapes.fromJmCSV('geometry,Label:string\n"LINESTRING (0 0, 1 1)",Track\n"POLYGON ((0 0, 4 0, 4 4, 0 4, 0 0), (1 1, 2 1, 2 2, 1 2, 1 1))",Hole\n');
+            expect(added).to.equal(2);
+            expect(shapes.shapes[0].type).to.equal('polyline');
+            expect(shapes.shapes[1].layer.getLatLngs()).to.have.length(2);
+
+            shapes._registerShape({
+                id: shapes.nextId++,
+                layer: L.circle([0, 0], { radius: 10000 }),
+                type: 'circle',
+                attributes: { name: 'Ring' },
+                style: { color: '#4dabf7', weight: 2 }
+            });
+            expect(shapes.downloadJmCSV()).to.equal(3);
+            const text = await blobs[0].text();
+            expect(text).to.include('LINESTRING');
+            expect(text).to.include('(1 1, 2 1, 2 2, 1 2, 1 1)');
+            expect(text).to.include('POLYGON');
+            expect(text).to.not.match(/POINT \(0 0\)/);
+        } finally {
+            URL.createObjectURL = originalCreate;
+            HTMLAnchorElement.prototype.click = originalClick;
+            map.remove();
+            mapDiv.remove();
+        }
+    });
 });
 
 if (typeof mocha !== 'undefined') {

@@ -4,7 +4,7 @@
 **Date:** 2026-12-14
 
 ### Highlights
-- **Shapes** can read and write the desktop JMARS CSV shape file (`FeatureProviderCSV`). Point files use `longitude,latitude` and `Label:string`, with coordinates printed like `DecimalFormat("#.#####")`. A line or polygon switches the file to a `geometry` WKT column. `# lon_dir = west` and `E`/`W`/`N`/`S` suffixes are honored on import. The existing CSV export is unchanged. Service worker shell cache is `jsmars-shell-v1.8.145`.
+- **Shapes** can read and write the desktop JMARS CSV shape file (`FeatureProviderCSV`). Point files use `longitude,latitude` and `Label:string`, with coordinates printed like `DecimalFormat("#.#####")`. A line or polygon switches the file to a `geometry` WKT column. Geometry WKT keeps coordinate precision, polygon holes, and multipart parts. Imported lines are polylines, and a drawn circle is written as a polygon. `# lon_dir = west` and `E`/`W`/`N`/`S` suffixes are honored on import. The existing CSV export is unchanged. Service worker shell cache is `jsmars-shell-v1.8.149`.
 
 ## Unreleased — Investigate shortcut
 

@@ -604,14 +604,16 @@ export class ShapeLayer {
       const attributes = { ...feature.attributes, name };
       if (!attributes.description) delete attributes.description;
       let layer = null;
-      const type = feature.type === 'point' ? 'marker' : feature.type;
+      const type = feature.type === 'point' ? 'marker' : feature.type === 'line' ? 'polyline' : feature.type;
       if (feature.type === 'point') {
         const [lon, lat] = feature.positions[0];
         layer = L.marker([lat, lon]);
       } else if (feature.type === 'line') {
         layer = L.polyline(feature.positions.map(([lon, lat]) => [lat, lon]), { color: style.color, weight: style.weight });
       } else if (feature.type === 'polygon') {
-        layer = L.polygon(feature.positions.map(([lon, lat]) => [lat, lon]), style);
+        const rings = (feature.rings && feature.rings.length ? feature.rings : [feature.positions])
+          .map((ring) => ring.map(([lon, lat]) => [lat, lon]));
+        layer = L.polygon(rings, style);
       }
       if (!layer) return;
       this._registerShape({
@@ -637,29 +639,54 @@ export class ShapeLayer {
    */
   downloadJmCSV() {
     const features = [];
+    const body = normalizeBodyKey(jmarsState.get('body') || 'mars');
     this.shapes.forEach((shape) => {
-      const geometry = shape.layer?.toGeoJSON?.()?.geometry;
-      if (!geometry) return;
       const attributes = { ...(shape.attributes || {}) };
       const name = attributes.name || '';
       delete attributes.name;
-      if (geometry.type === 'Point') {
-        const [lon, lat] = geometry.coordinates;
-        features.push({ type: 'point', name, attributes, positions: [[lon, lat]] });
-      } else if (geometry.type === 'LineString') {
+      if (shape.type === 'circle' && shape.layer?.getLatLng && shape.layer?.getRadius) {
+        const ll = shape.layer.getLatLng();
+        const radiusKm = (shape.layer.getRadius() / 1000) * (getPlanetaryRadius(body, 'mean') / 6371.0);
+        const ringLatLon = computeEllipsePolygon(ll.lat, ll.lng, radiusKm, radiusKm, 0, body, 48);
+        const ring = ringLatLon.map(([lat, lon]) => [lon, lat]);
+        features.push({ type: 'polygon', name, attributes, positions: ring, rings: [ring] });
+        return;
+      }
+      const geometry = shape.layer?.toGeoJSON?.()?.geometry;
+      if (!geometry) return;
+      const pushLine = (coordinates) => {
         features.push({
           type: 'line',
           name,
           attributes,
-          positions: geometry.coordinates.map((pair) => [pair[0], pair[1]])
+          positions: (coordinates || []).map((pair) => [pair[0], pair[1]])
         });
-      } else if (geometry.type === 'Polygon') {
+      };
+      const pushPolygon = (rings) => {
+        const copied = (rings || []).map((ring) => ring.map((pair) => [pair[0], pair[1]]));
         features.push({
           type: 'polygon',
           name,
           attributes,
-          positions: (geometry.coordinates[0] || []).map((pair) => [pair[0], pair[1]])
+          positions: copied[0] || [],
+          rings: copied
         });
+      };
+      if (geometry.type === 'Point') {
+        const [lon, lat] = geometry.coordinates;
+        features.push({ type: 'point', name, attributes, positions: [[lon, lat]] });
+      } else if (geometry.type === 'MultiPoint') {
+        (geometry.coordinates || []).forEach((pair) => {
+          features.push({ type: 'point', name, attributes, positions: [[pair[0], pair[1]]] });
+        });
+      } else if (geometry.type === 'LineString') {
+        pushLine(geometry.coordinates);
+      } else if (geometry.type === 'MultiLineString') {
+        (geometry.coordinates || []).forEach(pushLine);
+      } else if (geometry.type === 'Polygon') {
+        pushPolygon(geometry.coordinates);
+      } else if (geometry.type === 'MultiPolygon') {
+        (geometry.coordinates || []).forEach(pushPolygon);
       }
     });
     if (!features.length) return 0;

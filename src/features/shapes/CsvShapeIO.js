@@ -5,7 +5,10 @@
  * jmars/edu/asu/jmars/layer/util/features/FeatureProviderCSV.java.
  * An all-point file uses longitude, latitude. Any line or polygon switches
  * the file to a geometry column of WKT. Attribute columns keep the
- * name:type suffix. Coordinates use DecimalFormat("#.#####").
+ * name:type suffix. Point longitude and latitude columns use
+ * DecimalFormat("#.#####"). Geometry-column WKT keeps coordinate precision,
+ * matching desktop WKTWriter(2), which writes two ordinates rather than
+ * rounding to five decimals.
  */
 
 const LON_ALIASES = ['lon', 'long', 'longitude (deg e)', 'longitude (e)', 'longitude'];
@@ -127,6 +130,19 @@ function writeRecord(cells) {
 }
 
 /**
+ * Geometry-column ordinate. Desktop WKTWriter keeps the coordinate precision.
+ * @param {number} value
+ * @returns {string}
+ */
+export function formatJmarsWktCoord(value) {
+  if (!Number.isFinite(value)) throw new TypeError('Coordinate must be finite');
+  if (Object.is(value, -0)) return '-0';
+  const text = String(value);
+  if (!/[eE]/.test(text)) return text;
+  return value.toFixed(16).replace(/\.?0+$/, '');
+}
+
+/**
  * @param {Array<[number, number]>} positions
  * @param {boolean} close
  * @returns {string}
@@ -138,20 +154,29 @@ function wktPositions(positions, close) {
     const last = pts[pts.length - 1];
     if (first[0] !== last[0] || first[1] !== last[1]) pts.push(first);
   }
-  return pts.map(([lon, lat]) => `${formatJmarsCsvCoord(lon)} ${formatJmarsCsvCoord(lat)}`).join(', ');
+  return pts.map(([lon, lat]) => `${formatJmarsWktCoord(lon)} ${formatJmarsWktCoord(lat)}`).join(', ');
 }
 
 /**
- * @param {{ type: string, positions: Array<[number, number]> }} feature
+ * @param {Array<Array<[number, number]>>} rings
+ * @returns {string}
+ */
+function wktPolygon(rings) {
+  const closed = (rings || []).map((ring) => `(${wktPositions(ring, true)})`);
+  return `POLYGON (${closed.join(', ')})`;
+}
+
+/**
+ * @param {{ type: string, positions: Array<[number, number]>, rings?: Array<Array<[number, number]>> }} feature
  * @returns {string}
  */
 function featureWkt(feature) {
   if (feature.type === 'point') {
     const [lon, lat] = feature.positions[0];
-    return `POINT (${formatJmarsCsvCoord(lon)} ${formatJmarsCsvCoord(lat)})`;
+    return `POINT (${formatJmarsWktCoord(lon)} ${formatJmarsWktCoord(lat)})`;
   }
   if (feature.type === 'line') return `LINESTRING (${wktPositions(feature.positions, false)})`;
-  return `POLYGON ((${wktPositions(feature.positions, true)}))`;
+  return wktPolygon(feature.rings && feature.rings.length ? feature.rings : [feature.positions]);
 }
 
 /**
@@ -385,22 +410,45 @@ export function looksLikeJmarsCsv(text) {
 }
 
 /**
- * @param {{ type: string, coordinates: any }} geometry
- * @returns {{ type: 'point' | 'line' | 'polygon', positions: Array<[number, number]> } | null}
+ * @param {Array<[number, number]>} ring
+ * @returns {Array<[number, number]>}
  */
-function geometryFeature(geometry) {
-  if (!geometry) return null;
+function copyRing(ring) {
+  return (ring || []).map((pair) => [pair[0], pair[1]]);
+}
+
+/**
+ * Expand one WKT geometry into point, line, and polygon features.
+ * Polygon holes stay on the feature. Multipart geometries become one feature per part.
+ * @param {{ type: string, coordinates: any }} geometry
+ * @returns {Array<{ type: 'point' | 'line' | 'polygon', positions: Array<[number, number]>, rings?: Array<Array<[number, number]>> }>}
+ */
+function geometryFeatures(geometry) {
+  if (!geometry) return [];
   if (geometry.type === 'Point') {
     const [lon, lat] = geometry.coordinates;
-    return { type: 'point', positions: [[lon, lat]] };
+    return [{ type: 'point', positions: [[lon, lat]] }];
+  }
+  if (geometry.type === 'MultiPoint') {
+    return (geometry.coordinates || []).map((pair) => ({ type: 'point', positions: [[pair[0], pair[1]]] }));
   }
   if (geometry.type === 'LineString') {
-    return { type: 'line', positions: geometry.coordinates.map((pair) => [pair[0], pair[1]]) };
+    return [{ type: 'line', positions: copyRing(geometry.coordinates) }];
+  }
+  if (geometry.type === 'MultiLineString') {
+    return (geometry.coordinates || []).map((line) => ({ type: 'line', positions: copyRing(line) }));
   }
   if (geometry.type === 'Polygon') {
-    return { type: 'polygon', positions: (geometry.coordinates[0] || []).map((pair) => [pair[0], pair[1]]) };
+    const rings = (geometry.coordinates || []).map(copyRing);
+    return [{ type: 'polygon', positions: rings[0] || [], rings }];
   }
-  return null;
+  if (geometry.type === 'MultiPolygon') {
+    return (geometry.coordinates || []).map((polygon) => {
+      const rings = (polygon || []).map(copyRing);
+      return { type: 'polygon', positions: rings[0] || [], rings };
+    });
+  }
+  return [];
 }
 
 /**
@@ -445,18 +493,18 @@ export function parseJmarsCsv(text, parseWkt) {
       if (column.toLowerCase() === 'label' || column.toLowerCase() === 'name') name = value;
       else attributes[column] = value;
     });
-    let feature = null;
+    let parts = [];
     if (geomCol >= 0) {
       const geometry = parseWkt ? parseWkt(row[geomCol] || '') : null;
-      feature = geometryFeature(geometry);
-      if (!feature) throw new Error('Invalid WKT geometry');
+      parts = geometryFeatures(geometry);
+      if (!parts.length) throw new Error('Invalid WKT geometry');
     } else {
-      feature = {
+      parts = [{
         type: 'point',
         positions: [[parseLon(row[lonCol] || '', west), parseLat(row[latCol] || '', scalar)]]
-      };
+      }];
     }
-    features.push({ ...feature, name, attributes });
+    parts.forEach((feature) => features.push({ ...feature, name, attributes }));
   }
   return features;
 }

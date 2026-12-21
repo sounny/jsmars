@@ -395,11 +395,26 @@ export class ShapeIO {
     }
 
     if (type === 'MULTIPOLYGON') {
-      const polys = body
-        .replace(/^\(\(/, '')
-        .replace(/\)\)$/, '')
-        .split(/\)\)\s*,\s*\(\(/)
-        .map(polyStr => [polyStr.replace(/^\(/, '').replace(/\)$/, '').split(',').map(parsePair)]);
+      const polys = [];
+      let depth = 0;
+      let start = -1;
+      for (let i = 0; i < body.length; i++) {
+        const ch = body[i];
+        if (ch === '(') {
+          if (depth === 0) start = i;
+          depth++;
+        } else if (ch === ')') {
+          depth--;
+          if (depth === 0 && start >= 0) {
+            const polyText = body.slice(start + 1, i);
+            const rings = polyText
+              .split(/\)\s*,\s*\(/)
+              .map(ringStr => ringStr.replace(/^\(/, '').replace(/\)$/, '').split(',').map(parsePair));
+            polys.push(rings);
+            start = -1;
+          }
+        }
+      }
       return { type: 'MultiPolygon', coordinates: polys };
     }
 
