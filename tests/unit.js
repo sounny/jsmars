@@ -18948,7 +18948,11 @@ describe('Regression & Robustness Hardening: Geodesy, Bodies, State & Events', (
         });
 
         const btns = globeEl.querySelectorAll('button.globe-chrome-btn');
-        expect(btns.length).to.equal(7);
+        expect(btns.length).to.equal(8);
+        const syncBtn = globeEl.querySelector('#globe-sync-btn');
+        expect(syncBtn.getAttribute('aria-label')).to.equal('Sync 3D to Main View');
+        expect(syncBtn.disabled).to.equal(true);
+        expect(vmt.syncToMainView()).to.equal(null);
         btns.forEach((btn) => {
             expect(btn.querySelector('svg')).to.exist;
             expect(btn.querySelector('.sr-only')).to.exist;
