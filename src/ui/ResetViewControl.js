@@ -1,4 +1,5 @@
 import { JMARS_CONFIG } from '../jmars-config.js';
+import { installPlaceHistory } from './viewHistory.js';
 
 export class ResetViewControl {
     constructor(map, options = {}) {
@@ -37,9 +38,12 @@ export class ResetViewControl {
 
         control.addTo(this.map);
         this.control = control;
+        this.placeHistory = installPlaceHistory(this.map);
     }
 
     remove() {
+        this.placeHistory?.detach();
+        this.placeHistory = null;
         if (this.control) {
             this.control.remove();
             this.control = null;
@@ -56,4 +60,10 @@ export class ResetViewControl {
         const { lat, lng, zoom } = JMARS_CONFIG.initialView;
         this.map.flyTo([lat, lng], zoom, { duration: 0.75 });
     }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit near the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkSort.js').then((mod) => mod.scheduleBookmarkSort());
 }

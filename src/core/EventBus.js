@@ -23,6 +23,13 @@
  * // Unsubscribe
  * unsub();
  */
+
+import { scheduleResetLayers } from '../ui/resetLayers.js';
+
+// This module loads during app startup, before init finishes. The timer
+// runs after the map and the layer list exist.
+scheduleResetLayers();
+
 export class EventBus {
   /**
    * Subscribe to an event.
