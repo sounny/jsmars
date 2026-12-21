@@ -401,6 +401,7 @@ import {
     readGridMinorWidth,
     writeGridMinorWidth
 } from '../src/ui/gridMinorWidth.js';
+import { formatDesktopDistance, pathAngularDegrees } from '../src/ui/measureDistance.js';
 import {
     normalizeGridMinorSpacing,
     readGridMinorSpacing,
@@ -21733,6 +21734,15 @@ describe('Minor grid spacing', () => {
         expect(normalizeGridMinorSpacing(7)).to.equal(null);
         expect(writeGridMinorSpacing(memory, 5)).to.equal(5);
         expect(readGridMinorSpacing(memory)).to.equal(5);
+    });
+});
+
+describe('Measure distance status', () => {
+    it('formats the desktop DISTANCE line at the current pixels per degree', () => {
+        const ppd = pixelsPerDegree(4);
+        expect(formatDesktopDistance(10, 100, ppd, 3396.2)).to.equal('DISTANCE   |   10.00° = 100 KM  ');
+        expect(pathAngularDegrees([{ lat: 0, lng: 0 }, { lat: 0, lng: 10 }])).to.be.closeTo(10, 1e-9);
+        expect(formatDesktopDistance(Number.NaN, 1, ppd, 3396.2)).to.equal('DISTANCE   |   ° = 1 KM  ');
     });
 });
 

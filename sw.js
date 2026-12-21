@@ -269,6 +269,7 @@ const PRECACHE_ASSETS = [
   './src/ui/gridMinorWidth.js',
   './src/ui/gridLabelOutline.js',
   './src/ui/gridMinorSpacing.js',
+  './src/ui/measureDistance.js',
 ];
 
 // 1x1 transparent PNG fallback for missing offline tiles
