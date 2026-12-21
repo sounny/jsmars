@@ -852,6 +852,43 @@ html {
   border-radius: 3px;
 }
 
+.crater-diam-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.crater-diam-panel[hidden] {
+  display: none !important;
+}
+
+.crater-diam-panel label {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.crater-diam-panel input {
+  font: inherit;
+  color: #f8fafc;
+  background: #0f172a;
+  border: 1px solid #555;
+  border-radius: 3px;
+  padding: 4px 6px;
+  min-height: 28px;
+}
+
+.crater-diam-error {
+  margin: 0;
+  min-height: 0;
+  color: #f87171;
+  font-size: 11px;
+}
+
+.crater-diam-error:empty {
+  display: none;
+}
+
 /* ==========================================================================
    12. Accordion
    ========================================================================== */
@@ -2042,6 +2079,25 @@ html {
 @media (max-width: 360px) {
   #status-bar #status-load-text {
     display: none;
+  }
+}
+
+/* 361–414px phones (e.g. 375/390/414): the "Loaded" / "Loading (12)" label
+   pushed the pill past the right edge, so it was cut off. Keep the pill
+   icon-only on screen there; the label stays available to screen readers
+   (role="status" + aria-live) via a visually-hidden span. */
+@media (min-width: 361px) and (max-width: 414px) {
+  #status-bar #status-load-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 }
 

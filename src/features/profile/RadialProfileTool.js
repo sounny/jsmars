@@ -4,6 +4,7 @@ import { molaDem } from '../../util/mola-dem.js';
 import { EVENTS } from '../../constants.js';
 import { getPlanetaryRadius, haversineDistance } from '../../util/geo.js';
 import { EnhancedProfileTool } from './EnhancedProfileTool.js';
+import { normalizeProfileLineWidth } from './profileLineWidth.js';
 
 /**
  * @module RadialProfileTool
@@ -29,6 +30,7 @@ export class RadialProfileTool {
         // Config
         this.numLines = 8; // Number of radiating lines
         this.stepSize = 1000; // Meters between samples
+        this.lineWidth = 2; // Desktop default stroke, pixels
         this.elevationSources = {
             mars: [
                 {
@@ -169,7 +171,11 @@ export class RadialProfileTool {
         if (this.center) {
             // Draw preview radius line
             if (!this.previewLine) {
-                this.previewLine = L.polyline([this.center, e.latlng], { color: '#0ff', dashArray: '5, 5' }).addTo(this.map);
+                this.previewLine = L.polyline([this.center, e.latlng], {
+                    color: '#0ff',
+                    weight: this.lineWidth,
+                    dashArray: '5, 5'
+                }).addTo(this.map);
             } else {
                 this.previewLine.setLatLngs([this.center, e.latlng]);
             }
@@ -178,6 +184,18 @@ export class RadialProfileTool {
 
     setElevationSource(sourceId) {
         this.currentSourceId = sourceId;
+    }
+
+    /**
+     * Set the desktop profile stroke width and restyle lines already on the map.
+     * @param {number} value - Pixel width from 1 to 10.
+     */
+    setLineWidth(value) {
+        this.lineWidth = normalizeProfileLineWidth(value);
+        this.layerGroup.eachLayer((layer) => {
+            if (layer instanceof L.Polyline) layer.setStyle({ weight: this.lineWidth });
+        });
+        if (this.previewLine) this.previewLine.setStyle({ weight: this.lineWidth });
     }
 
     /**
@@ -218,7 +236,7 @@ export class RadialProfileTool {
             const linePoints = [center, L.latLng(endLat, endLng)];
 
             // Draw line
-            L.polyline(linePoints, { color: this.getColor(i), weight: 2 }).addTo(this.layerGroup);
+            L.polyline(linePoints, { color: this.getColor(i), weight: this.lineWidth }).addTo(this.layerGroup);
 
             // Generate Data (async)
             profiles.push({

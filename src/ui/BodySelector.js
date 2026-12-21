@@ -2,6 +2,7 @@ import { JMARS_CONFIG } from '../jmars-config.js';
 import { jmarsState } from '../jmars-state.js';
 import { EVENTS } from '../constants.js';
 import { switchActiveBody } from '../util/body.js';
+import { installGeorefLinkTable } from '../features/export/georefLinkTable.js';
 
 /**
  * @module BodySelector
@@ -19,6 +20,7 @@ export class BodySelector {
     constructor(containerId, jmarsMap) {
         this.container = document.getElementById(containerId);
         this.jmarsMap = jmarsMap;
+        installGeorefLinkTable();
         if (!this.container) return;
 
         this.init();
@@ -78,4 +80,10 @@ export class BodySelector {
 
         this.container.appendChild(select);
     }
+}
+
+// Loaded with the map app. The dynamic import keeps this append clear of
+// the other open edit at the top of this file.
+if (typeof document !== 'undefined' && document.getElementById('map')) {
+  import('./bookmarkZoomRestore.js').then((mod) => mod.scheduleBookmarkZoomRestore());
 }
