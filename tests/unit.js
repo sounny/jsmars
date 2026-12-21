@@ -32,7 +32,7 @@ import {
     applyProvenanceKind
 } from '../src/ui/ScienceProvenance.js';
 import { BookmarksTool } from '../src/features/bookmarks/BookmarksTool.js';
-import { formatDragDistance, pathAngularDegrees, pixelsPerDegree } from '../src/ui/measureDragStatus.js';
+import { formatDragDistance, pathAngularDegrees, pixelsPerDegree as measurePixelsPerDegree } from '../src/ui/measureDragStatus.js';
 import { isInvestigateShortcut } from '../src/ui/investigateShortcut.js';
 import { ThreeDEngine } from '../src/features/threed/ThreeDEngine.js';
 import {
@@ -21739,7 +21739,7 @@ describe('Minor grid spacing', () => {
 
 describe('Live measure distance', () => {
     it('formats the desktop DISTANCE line while a path is being drawn', () => {
-        const ppd = pixelsPerDegree(4);
+        const ppd = measurePixelsPerDegree(4);
         const degrees = pathAngularDegrees([{ lat: 0, lng: 0 }, { lat: 0, lng: 10 }]);
         expect(degrees).to.be.closeTo(10, 1e-9);
         const kilometers = degrees * (2 * Math.PI * 3396.2) / 360;
