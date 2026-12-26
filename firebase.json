@@ -14,6 +14,7 @@
       "tickets/**",
       "verification/**",
       "scripts/**",
+      "demos/**",
       "server.log",
       "server.pid",
       "moon_test.jpg",

@@ -91,6 +91,7 @@
       "coCreators": [
         {
           "name": "Dr. Moulay Anwar Sounny-Slitine",
+          "url": "https://sounny.com",
           "avatar": "assets/spacecamp/anwar-avatar.jpg",
           "avatarPosition": "60% 18%",
           "en": {
@@ -104,6 +105,7 @@
         },
         {
           "name": "Sara Bensalem",
+          "url": "https://sarabensalem.com",
           "avatar": "assets/spacecamp/sara-avatar.jpg",
           "avatarPosition": "50% 42%",
           "monogram": "SB",

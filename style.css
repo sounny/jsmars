@@ -940,7 +940,10 @@ html {
 
 /* When a section is expanded, make it take available space */
 .accordion-section.expanded {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
   /* Contain the scrollable content */
 }
@@ -948,7 +951,8 @@ html {
 .accordion-section.expanded .accordion-content {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -2058,8 +2062,9 @@ html {
     white-space: nowrap;
   }
 
-  #status-bar #status-scale {
-    display: none;
+  #status-bar #status-scale,
+  #status-bar #center-of-projection {
+    display: none !important;
   }
 
   #status-bar::-webkit-scrollbar {
@@ -2104,6 +2109,19 @@ html {
     white-space: nowrap;
     border: 0;
   }
+}
+
+/* Keep native color pickers compact inside the dark sidebar */
+#controls input[type="color"] {
+  width: 44px !important;
+  max-width: 44px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 2px !important;
+  border: 1px solid #475569 !important;
+  border-radius: 4px !important;
+  background: #0f172a !important;
+  cursor: pointer;
 }
 
 /* ==========================================================================

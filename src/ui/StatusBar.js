@@ -72,8 +72,8 @@ export class StatusBar {
     // 1. Bottom Status Bar
     this.container.innerHTML = `
       <div class="status-item status-coords-pill" id="status-coords" title="Live Cursor Coordinates (Click to copy)" style="cursor: pointer;">
-        <span id="status-lat-kind" style="color: #38bdf8; font-weight: 600;">Ocentric</span> <span id="status-lat-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span>
-        <span style="color: #fbbf24; font-weight: 600; margin-left: 8px;">Lon:</span> <span id="status-lon-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span>
+        <span id="status-lat-kind" style="color: #38bdf8; font-weight: 600; margin-right: 4px;">Ocentric</span><span id="status-lat-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span>
+        <span style="color: #fbbf24; font-weight: 600; margin-left: 8px; margin-right: 4px;">Lon:</span><span id="status-lon-val" style="color: #e2e8f0; font-family: monospace; font-weight: 600;">0.0000°</span>
       </div>
       <div class="status-item status-elev-pill" id="status-elev" style="font-family: monospace; font-size: 11px; color: #4ade80;">
         <span style="color: #94a3b8;">Elev:</span> <span id="status-elev-val">0 m</span>

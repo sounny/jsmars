@@ -675,7 +675,17 @@ export class SpaceCampOverlay {
                     })
                   : h('div', { class: 'sc-monogram-badge', 'aria-hidden': 'true', text: person.monogram || 'JB' }),
                 h('div', { class: 'sc-cocreator-meta' },
-                  h('div', { class: 'sc-cocreator-name', text: person.name }),
+                  person.url
+                    ? h('div', { class: 'sc-cocreator-name' },
+                        h('a', {
+                          href: person.url,
+                          target: '_blank',
+                          rel: 'noopener noreferrer',
+                          style: 'color: inherit; text-decoration: underline; text-underline-offset: 2px;',
+                          text: person.name
+                        })
+                      )
+                    : h('div', { class: 'sc-cocreator-name', text: person.name }),
                   h('div', { class: 'sc-cocreator-role', text: pCopy.role || '' })
                 )
               ),

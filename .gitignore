@@ -9,6 +9,9 @@ __pycache__/
 server.log
 server.pid
 
+# Local recorded demo videos (YouTube uploads)
+demos/
+
 # OS metadata
 .DS_Store
 Thumbs.db
