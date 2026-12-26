@@ -12575,12 +12575,6 @@ export class KRCEngine {
   }
 }
 
-import { scheduleReportProblem } from '../../ui/reportProblem.js';
-
-// This module loads during app startup, before init finishes. The timer
-// runs after the map and the sidebar exist.
-scheduleReportProblem();
-
 
 
 

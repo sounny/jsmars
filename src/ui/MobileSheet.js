@@ -98,7 +98,7 @@ export class MobileSheet {
       // When dragging downwards from expanded state or upwards from peek
       if (this.state === 'peek' && deltaY < 0) {
         const offset = Math.max(-window.innerHeight * 0.75, deltaY);
-        this.controlsEl.style.transform = `translateY(calc(100% - 64px + ${offset}px))`;
+        this.controlsEl.style.transform = `translateY(calc(100% - 52px + ${offset}px))`;
       } else if (this.state === 'expanded' && deltaY > 0) {
         const offset = Math.min(window.innerHeight * 0.75, deltaY);
         this.controlsEl.style.transform = `translateY(${offset}px)`;

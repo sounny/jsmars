@@ -243,7 +243,6 @@ import { REPORT_COPIED, REPORT_EMAIL_INVALID, REPORT_EMAIL_REQUIRED, buildReport
 import { FILE_CACHE_NOTE, FILE_CACHE_USING, formatCacheMegabytes } from '../src/ui/fileCache.js';
 import { formatLongitudeSystem, normalizeLongitudeSystem } from '../src/ui/longitudeSystem.js';
 import { formatLatitudeSystem, normalizeLatitudeSystem } from '../src/ui/latitudeSystem.js';
-import { ALL_TUTORIALS_LABEL, HELP_TUTORIAL_LIST, JMARS_HOME_LABEL, parseTutorialList } from '../src/ui/helpLinks.js';
 import { STARTUP_EMPTY, STARTUP_LAYERS_TITLE, selectedStartupLayers, startupLayerName, startupLayersForBody } from '../src/ui/startupLayers.js';
 import { J2000_MS, ORBIT_UNAVAILABLE, SCLK_UNAVAILABLE, formatDefaultTime, normalizeTimeFormat } from '../src/ui/timeFormat.js';
 import { CHECK_CANCEL, CHECK_CONTINUE, CHECK_UPDATES_LINES } from '../src/ui/checkUpdates.js';
@@ -20902,18 +20901,6 @@ describe('Latitude System', () => {
         expect(formatLatitudeSystem(10, 'nope', 'mars')).to.equal('');
         expect(normalizeLatitudeSystem('ographic')).to.equal('ographic');
         expect(normalizeLatitudeSystem('nope')).to.equal('ocentric');
-    });
-});
-
-describe('JMARS Help links', () => {
-    it('keeps only JMARS https tutorial links and ignores markup', () => {
-        const items = parseTutorialList('Layer Manager\thttp://jmars.mars.asu.edu/introLayerManager\n<script>\tjavascript:alert(1)\n\nBad\thttps://example.com/nope\n');
-        expect(items).to.deep.equal([{ name: 'Layer Manager', href: 'https://jmars.mars.asu.edu/introLayerManager' }]);
-        const published = parseTutorialList(HELP_TUTORIAL_LIST);
-        expect(published).to.have.length(18);
-        expect(published[0].href).to.match(/^https:\/\/jmars\.mars\.asu\.edu\//);
-        expect(JMARS_HOME_LABEL).to.equal('JMARS HomePage');
-        expect(ALL_TUTORIALS_LABEL).to.equal('All Video Tutorials');
     });
 });
 

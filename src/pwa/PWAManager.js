@@ -3,7 +3,6 @@
  * @description Progressive Web App (PWA) installation, update lifecycle,
  * service worker registration, and network connectivity state management.
  */
-import { installShowLayerManager } from '../ui/showLayerManager.js';
 
 export class PWAManager {
   constructor(options = {}) {
@@ -26,9 +25,6 @@ export class PWAManager {
    * Initialize PWA handlers, register Service Worker, and bind UI events.
    */
   async init() {
-    if (typeof window !== 'undefined' && window.jmars?.map) {
-      installShowLayerManager(window.jmars.map);
-    }
     this._bindNetworkEvents();
     if (!this.options?.suppressInstallPrompt) {
       this._bindInstallPrompt();

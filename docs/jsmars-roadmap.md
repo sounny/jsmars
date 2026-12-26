@@ -36,7 +36,7 @@ This plan outlines how to grow the JSMARS project into a richer browser-based cl
 - [x] **Manage File Cache**: Shows the browser cache size and deletes cache files without clearing saved settings.
 - [x] **Longitude System**: Four desktop longitude ranges for the map center, remembered in the browser.
 - [x] **Latitude System**: Ocentric and Ographic readouts for the map center, remembered in the browser.
-- [x] **JMARS Help links**: Home page, news, and the published video tutorial list.
+- [ ] **JSMARS Video Tutorials**: Author original JSMARS walkthrough videos (external ASU JMARS desktop tutorial links removed).
 - [x] **Select Startup Layers**: Save the checked layers for a body and restore them on the next visit.
 - [x] **Default time format**: ET and UTC readouts, with Orbit+Offset and Sclk left for a spacecraft clock.
 - [x] **Check for Updates**: Warns to save work, then reloads the page.

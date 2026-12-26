@@ -276,6 +276,12 @@
 
 - **Options**: Map Options → **Latitude System** offers **Ocentric** and **Ographic**. Ographic converts the map-center latitude with the body ellipsoid. The choice is saved in this browser. Shell cache `jsmars-shell-v1.8.84`.
 
+## Unreleased — Remove external ASU JMARS video links & mobile HUD polish
+
+- **Help**: Removed external ASU JMARS video tutorial and desktop help links (`src/ui/helpLinks.js`) and the `Original ASU JMARS` button in `about.html` pending original JSMARS tutorials.
+- **UI declutter**: Disabled auto-injected desktop-port `topright` map controls and extra sidebar header buttons on startup.
+- **Mobile**: Tightened mobile HUD buttons, 3D globe bottom dock, and bottom sheet peek height (`52px`); hid the duplicate Leaflet.Draw toolbar on `<= 768px`. Shell cache `jsmars-shell-v1.8.138`.
+
 ## Unreleased — JMARS Help links
 
 - **Help**: **JMARS HomePage**, **JMARS News**, and **Video Tutorials** sit next to About. Tutorials open the published JMARS pages, including **All Video Tutorials**. Shell cache `jsmars-shell-v1.8.85`.

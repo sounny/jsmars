@@ -20,7 +20,6 @@ import { jmarsState } from './jmars-state.js';
 import { EVENTS } from './constants.js';
 import { URLStateEngine } from './util/URLStateEngine.js';
 import { normalizeBodyKey, switchActiveBody } from './util/body.js';
-import { installZoomPpd } from './ui/zoomPpd.js';
 
 /**
  * @class JMARSMap
@@ -497,6 +496,5 @@ export class JMARSMap {
    * Controls are currently handled by external UI modules.
    */
   addControls() {
-    installZoomPpd(this.map);
   }
 }

@@ -8,12 +8,6 @@
  * All methods are static; this is effectively a namespace, not an instantiated class.
  */
 
-import { scheduleWindowBounds } from './ui/windowBounds.js';
-
-// This module loads during app startup, before init finishes. The timer
-// runs after the map exists.
-scheduleWindowBounds();
-
 /**
  * @class JMARSWMS
  * @description Static helper for WMS service interaction.

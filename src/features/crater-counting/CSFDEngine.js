@@ -2256,12 +2256,6 @@ export class CSFDEngine {
   }
 }
 
-import { scheduleLocationInput } from '../../ui/locationInput.js';
-
-// This module loads during app startup, before init finishes. The timer
-// runs after the map exists.
-scheduleLocationInput();
-
 
 
 

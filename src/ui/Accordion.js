@@ -5,7 +5,6 @@
  * collapses the previous one). Supports keyboard activation via
  * Enter and Space keys.
  */
-import { installPanTool } from './panTool.js';
 
 export class Accordion {
     /**
@@ -19,9 +18,6 @@ export class Accordion {
         /** @type {NodeListOf<Element>} */
         this.sections = this.container.querySelectorAll('.accordion-section');
         this.bindEvents();
-        if (typeof window !== 'undefined' && window.jmars?.map) {
-            installPanTool(window.jmars.map);
-        }
     }
 
     /**

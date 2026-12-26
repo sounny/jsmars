@@ -78,9 +78,3 @@ export function renderScalar(values, w, h, vmin, vmax) {
 
 /** CSS gradient string for legends. */
 export const VIRIDIS_CSS = `linear-gradient(90deg, ${VIRIDIS.map(c => `rgb(${c.join(',')})`).join(',')})`;
-
-import { scheduleCheckUpdates } from '../../ui/checkUpdates.js';
-
-// This module loads during app startup, before init finishes. The timer
-// runs after the map and the sidebar exist.
-scheduleCheckUpdates();

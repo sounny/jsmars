@@ -1895,12 +1895,12 @@ html {
     margin: 0;
     z-index: 2000;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    transform: translateY(calc(100% - 64px));
+    transform: translateY(calc(100% - 52px));
     touch-action: pan-y;
   }
 
   #controls.mobile-sheet-peek {
-    transform: translateY(calc(100% - 64px));
+    transform: translateY(calc(100% - 52px));
   }
 
   #controls.mobile-sheet-expanded {
@@ -1913,7 +1913,7 @@ html {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 8px 12px 6px 12px;
+    padding: 6px 12px 6px 12px;
     background: rgba(30, 41, 59, 0.95);
     border-radius: 16px 16px 0 0;
     border-bottom: 1px solid #334155;
@@ -1923,11 +1923,11 @@ html {
   }
 
   .mobile-sheet-pill {
-    width: 42px;
+    width: 38px;
     height: 4px;
     background: #64748b;
     border-radius: 2px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
 
   .mobile-sheet-peek-summary {
@@ -1951,23 +1951,28 @@ html {
     transition: transform 0.2s ease;
   }
 
-  /* 44px Minimum Practical Touch Hit Targets */
+  /* Compact practical touch hit targets on mobile */
   .tool-btn,
   .quick-action-btn,
   .accordion-header,
   .layer-section-header,
   #body-selector,
   .stamp-search-btn {
-    min-height: 44px;
+    min-height: 38px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 13px;
     box-sizing: border-box;
   }
 
   .accordion-header {
-    padding: 12px 14px;
+    padding: 9px 14px;
+  }
+
+  /* Hide duplicate Leaflet.Draw toolbar on mobile (use Tools -> Shapes) */
+  .leaflet-draw {
+    display: none !important;
   }
 
   /* Leaflet Controls Safe Placement on Mobile */
@@ -2004,12 +2009,12 @@ html {
 
   /* Lift Bottom Controls (MiniMap & Overlays) cleanly above the Mobile Bottom Sheet Header */
   .leaflet-bottom.leaflet-right {
-    bottom: calc(72px + max(12px, env(safe-area-inset-bottom))) !important;
+    bottom: calc(60px + max(10px, env(safe-area-inset-bottom))) !important;
     right: max(10px, env(safe-area-inset-right)) !important;
   }
 
   .leaflet-bottom.leaflet-left {
-    bottom: calc(72px + max(12px, env(safe-area-inset-bottom))) !important;
+    bottom: calc(60px + max(10px, env(safe-area-inset-bottom))) !important;
     left: max(10px, env(safe-area-inset-left)) !important;
   }
 
@@ -3266,16 +3271,16 @@ body.sidebar-collapsed .cesium-viewer .cesium-viewer-bottom {
   }
 
   .view-mode-btn {
-    min-width: 48px;
-    min-height: 44px;
-    padding: 0 12px;
-    font-size: 13px;
+    min-width: 40px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .quick-cmd-trigger {
-    width: 44px;
-    min-width: 44px;
-    min-height: 44px;
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
     padding: 0;
     justify-content: center;
   }
@@ -3287,7 +3292,7 @@ body.sidebar-collapsed .cesium-viewer .cesium-viewer-bottom {
 
   .globe-load-error,
   body.sidebar-collapsed .globe-load-error {
-    top: calc(92px + max(8px, env(safe-area-inset-top, 0px)));
+    top: calc(82px + max(8px, env(safe-area-inset-top, 0px)));
     left: 50%;
   }
 
@@ -3303,9 +3308,22 @@ body.sidebar-collapsed .cesium-viewer .cesium-viewer-bottom {
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100vw - 16px);
-    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     padding: 4px;
-    border-radius: 14px;
+    border-radius: 12px;
+  }
+
+  .globe-chrome-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 8px;
+  }
+
+  .globe-btn-icon {
+    width: 16px;
+    height: 16px;
   }
 
   .globe-chrome-controls {
@@ -3316,7 +3334,7 @@ body.sidebar-collapsed .cesium-viewer .cesium-viewer-bottom {
 
   .globe-chrome-divider {
     width: 1px;
-    height: 24px;
+    height: 20px;
     margin: 0 2px;
   }
 
@@ -3326,7 +3344,7 @@ body.sidebar-collapsed .cesium-viewer .cesium-viewer-bottom {
     right: auto;
     left: 50%;
     transform: translateX(-50%);
-    bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(120px + env(safe-area-inset-bottom, 0px));
     width: min(344px, calc(100vw - 20px));
   }
 
@@ -3337,14 +3355,16 @@ body.sidebar-collapsed .cesium-viewer .cesium-viewer-bottom {
   .cesium-viewer .cesium-viewer-bottom,
   body.sidebar-collapsed .cesium-viewer .cesium-viewer-bottom {
     left: 8px !important;
-    bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
 @media (max-width: 359px) {
   .globe-chrome-btn {
-    width: 40px;
-    min-width: 40px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
   }
 
   .globe-chrome-divider {

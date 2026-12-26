@@ -4,12 +4,6 @@
  * Badges use visible text, not color alone. Dynamic values are escaped.
  */
 
-import { scheduleSelectionTool } from './selectionTool.js';
-
-// This module loads during app startup, before init finishes. The timer
-// runs after the map and tool buttons exist.
-scheduleSelectionTool();
-
 export const PROVENANCE_KIND = {
   MODEL: 'model',
   LIVE: 'live',

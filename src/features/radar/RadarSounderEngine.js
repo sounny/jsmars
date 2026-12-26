@@ -2091,12 +2091,6 @@ export class RadarSounderEngine {
   }
 }
 
-import { scheduleEntireSurface } from '../../ui/entireSurface.js';
-
-// This module loads during app startup, before init finishes. The timer
-// runs after the map exists.
-scheduleEntireSurface();
-
 
 
 
